@@ -1,0 +1,58 @@
+.coach {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 360px;
+  padding: 15px 16px 16px;
+  color: var(--text, #f2f1ed);
+  background: var(--panel, #202321);
+  border: 1px solid var(--line, #363a37);
+  border-radius: 14px;
+  font-family: inherit;
+}
+
+.coach__move {
+  margin: 0 0 11px;
+  color: var(--accent, #a8d7a2);
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  line-height: 1.2;
+}
+
+.coach__notes {
+  display: grid;
+  gap: 10px;
+}
+
+.coach__item {
+  min-width: 0;
+}
+
+.coach__label {
+  margin: 0 0 2px;
+  color: var(--muted, #a7aaa5);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.coach__text {
+  margin: 0;
+  color: var(--text, #f2f1ed);
+  font-size: 0.82rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .coach {
+    padding: 13px 14px;
+    border-radius: 12px;
+  }
+
+  .coach__notes {
+    gap: 8px;
+  }
+}

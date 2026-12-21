@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "test": "vitest run src",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "validate": "node scripts/london.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

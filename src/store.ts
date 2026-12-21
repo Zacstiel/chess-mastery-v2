@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import type { Training } from "./training";
 import { replay } from "./game";
 export const defaults = {
   id: "board",
@@ -13,6 +14,7 @@ export const defaults = {
 };
 export type Session = typeof defaults;
 const db = new Dexie("chess-mastery-v2") as Dexie & {
+  progress: EntityTable<Training, "lessonId">;
   sessions: EntityTable<Session, "id">;
 };
 db.version(1).stores({
@@ -32,3 +34,5 @@ export async function loadSession() {
 export function saveSession(session: Session) {
   return db.sessions.put(session);
 }
+
+export const progress = db.progress;

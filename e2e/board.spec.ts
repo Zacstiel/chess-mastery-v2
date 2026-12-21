@@ -7,7 +7,7 @@ test("keyboard, drag, branch, persistence and offline engine", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("/#analysis");
   await page.locator(".board").focus();
   for (const key of ["Enter", "ArrowUp", "ArrowUp", "Enter"])
     await page.keyboard.press(key);
@@ -34,7 +34,7 @@ test("worker failure and manual retry", async ({ page }) => {
   await page.route("**/engine/stockfish.js", (route) => route.abort(), {
     times: 1,
   });
-  await page.goto("/");
+  await page.goto("/#analysis");
   await page.getByText("Retry").click();
   await expect(page.locator(".line b")).toHaveText(/[+-]?\d+\.\d+/);
 });
@@ -50,7 +50,7 @@ test.describe("mobile", () => {
     const address = Object.values(networkInterfaces())
       .flat()
       .find((item) => item?.family === "IPv4" && !item.internal)?.address;
-    await page.goto("http://" + address + ":4173");
+    await page.goto("http://" + address + ":4173/#analysis");
     expect(await page.evaluate(() => typeof SharedArrayBuffer)).toBe(
       "undefined",
     );
@@ -69,7 +69,7 @@ test.describe("mobile", () => {
   });
 });
 test("promotion selection, settings and legal move hints", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#analysis");
   await page.getByRole("switch").click();
   await page.getByLabel("Settings").click();
   await page.getByText("Slate").click();

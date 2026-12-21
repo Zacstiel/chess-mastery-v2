@@ -11,9 +11,18 @@ type Props = {
   game: Chess;
   flipped: boolean;
   theme: number;
+  locked?: boolean;
+  cue?: string;
   onMove: (from: string, to: string, promotion?: string) => boolean;
 };
-export default function Board({ game, flipped, theme, onMove }: Props) {
+export default function Board({
+  game,
+  flipped,
+  theme,
+  onMove,
+  locked = false,
+  cue,
+}: Props) {
   const [selection, select] = useState<Square>();
   const [focus, setFocus] = useState<Square>("e2");
   const [keyboard, setKeyboard] = useState(false);
@@ -32,6 +41,7 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
     const king = game.findPiece({ type: "k", color: game.turn() })[0];
     styles[king] = { background: "radial-gradient(#f34a46,transparent 74%)" };
   }
+  if (cue) styles[cue] = { boxShadow: "inset 0 0 0 4px #e69229" };
   if (selection) {
     styles[selection] = { backgroundColor: "#ffd831aa" };
     for (const move of game.moves({ square: selection, verbose: true })) {
@@ -57,7 +67,7 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
     return onMove(from, to);
   }
   function click(square: Square) {
-    if (game.isGameOver()) return;
+    if (locked || game.isGameOver()) return;
     if (game.get(square)?.color === game.turn())
       select(square === selection ? undefined : square);
     else if (selection) drop(selection, square);
@@ -67,11 +77,13 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
       className="board"
       role="group"
       aria-label={
-        "Chessboard, " +
-        focus +
-        ". Use the arrow keys to navigate and Enter to select."
+        locked
+          ? "Position for White"
+          : "Chessboard, " +
+            focus +
+            ". Use the arrow keys to navigate and Enter to select."
       }
-      tabIndex={0}
+      tabIndex={locked ? -1 : 0}
       onPointerDown={() => setKeyboard(false)}
       onBlur={() => setKeyboard(false)}
       onKeyDown={(e) => {
@@ -125,6 +137,7 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
           allowAutoScroll: false,
           dragActivationDistance: 5,
           canDragPiece: ({ square }) =>
+            !locked &&
             !!square &&
             !game.isGameOver() &&
             game.get(square as Square)?.color === game.turn(),

@@ -1,9 +1,9 @@
 # Lanjutkan sesi
 
-Phase 2 selesai. Berhenti di checkpoint Chessly dan tunggu pengguna mengembalikan kontrol browser sebelum Phase 3.
+Phase 3 selesai. Berhenti di sini untuk review visual dan mobile pengguna. Phase 4 menunggu persetujuan.
 
-1. Di /workspace/chess-mastery-v2, cek git status dan git log -1. Baca skill usage-efficient dan bagian §03 serta §11 MASTER_SPEC dengan rg.
-2. Setelah pengguna selesai login dan memilih Return control, amati alur Learn, Drill dan Quiz di tab Chessly yang sama. Simpan hanya pola UX dan pedagogi di docs/product-research.md. Hindari kredensial, salinan konten dan identitas visual. Jika handoff gagal, minta 3–5 screenshot atau gunakan blueprint yang ada.
-3. Untuk Phase 3, baca bagian relevan §02, §05–08, §10–12 secara selektif. Gunakan master-learning-tutor dan skill antislop yang relevan. Implementasikan placement, Home, London Learn → Guided → Independent → Deviation, satu scenario, Coach, review dan resume. Gunakan validasi deterministik chess.js dan engine.
-4. Jalankan npm ci pada checkout baru, npm run dev untuk pengembangan, npm test, npm run build, lalu npm run e2e. Playwright memakai Chromium sistem jika tersedia. npm run preview menyajikan build produksi di port 3000.
-5. Verifikasi 390×844 dan 1366×768, perbarui checkpoint, commit lokal lalu berhenti untuk review visual pengguna. Phase 4 menunggu persetujuan.
+1. Di /workspace/chess-mastery-v2, baca AGENTS.md, cek git status dan git log -1, lalu baca .agents/skills/usage-efficient/SKILL.md. Baca MASTER_SPEC secara selektif sesuai tugas berikutnya.
+2. Riset dari pengguna dan hasil validasi ada di docs/product-research.md. Checkpoint Chessly sudah dipenuhi lewat materi yang diberikan pengguna.
+3. Jalankan npm ci pada checkout baru. Gunakan npm run dev untuk pengembangan, atau npm run build lalu npm run preview pada port 3000. Latihan dibuka di / dan papan bebas di /#analysis.
+4. Untuk review dari awal, gunakan profil browser baru. Dexie melanjutkan progres yang tersimpan di browser. Alur mencakup Placement → Home → Learn → Guided → Independent → Deviation → Scenario → Quiz → Review.
+5. Setelah perubahan materi, jalankan npm run validate dan tinjau perbedaan hasil. Untuk regresi jalankan npm test, npm run build, dan npm run e2e. QA visual saat ini hanya 390×844 dan 1366×768. Audit lengkap pada Phase 11.

@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import "./training.css";
 import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -29,6 +31,8 @@ import History from "./History";
 import { defaults, loadSession, saveSession, type Session } from "./store";
 import { useAnalysis } from "./engine";
 import { playSound } from "./audio";
+
+const TrainingView = lazy(() => import("./TrainingView"));
 
 function Icon({
   label,
@@ -83,6 +87,12 @@ function App({
   initial: Session;
   loadFailed: boolean;
 }) {
+  const [analysisPage, setPage] = useState(location.hash === "#analysis");
+  useEffect(() => {
+    const changed = () => setPage(location.hash === "#analysis");
+    window.addEventListener("hashchange", changed);
+    return () => window.removeEventListener("hashchange", changed);
+  }, []);
   const [session, setSession] = useState(initial);
   const [error, setError] = useState(loadFailed);
   const [modal, setModal] = useState<"settings" | "reset" | "copy">();
@@ -92,7 +102,10 @@ function App({
   const game = useMemo(() => replay(moves, cursor), [moves, cursor]);
   const fen = game.fen();
   const ended = game.isGameOver();
-  const { result, retry } = useAnalysis(fen, analysis && !ended);
+  const { result, retry } = useAnalysis(
+    fen,
+    analysisPage && analysis && !ended,
+  );
   const score = result?.score;
   const label = score
     ? score.mate
@@ -174,6 +187,9 @@ function App({
             Chess <span>Mastery</span>
           </b>
         </div>
+        <a className="pageLink" href={analysisPage ? "#training" : "#analysis"}>
+          {analysisPage ? "Training" : "Analysis"}
+        </a>
         <div className="tools">
           <Icon
             label={sound ? "Mute sound" : "Enable sound"}
@@ -197,131 +213,137 @@ function App({
           Local storage is unavailable. Your session may not be saved.
         </div>
       )}
-      <main>
-        <section className="playarea" aria-label={status(game)}>
-          {player(flipped)}
-          <div className="boardrow">
-            {analysis && bar && !ended && (
-              <div
-                className={"bar" + (flipped ? " reverse" : "")}
-                aria-label={"Evaluation " + label}
-              >
-                <div style={{ height: percent + "%" }} />
+      {analysisPage ? (
+        <main>
+          <section className="playarea" aria-label={status(game)}>
+            {player(flipped)}
+            <div className="boardrow">
+              {analysis && bar && !ended && (
+                <div
+                  className={"bar" + (flipped ? " reverse" : "")}
+                  aria-label={"Evaluation " + label}
+                >
+                  <div style={{ height: percent + "%" }} />
+                </div>
+              )}
+              <Board
+                key={String(flipped)}
+                game={game}
+                flipped={flipped}
+                theme={theme}
+                onMove={move}
+              />
+              <div className="files" aria-hidden="true">
+                {Array.from(flipped ? "hgfedcba" : "abcdefgh", (file) => (
+                  <span key={file}>{file}</span>
+                ))}
               </div>
-            )}
-            <Board
-              key={String(flipped)}
-              game={game}
-              flipped={flipped}
-              theme={theme}
-              onMove={move}
-            />
-            <div className="files" aria-hidden="true">
-              {Array.from(flipped ? "hgfedcba" : "abcdefgh", (file) => (
-                <span key={file}>{file}</span>
-              ))}
             </div>
-          </div>
-          {player(!flipped)}
-        </section>
-        <aside>
-          <section className="engine">
-            <div className="row">
-              <h1>
-                <ChartNoAxesColumn />
-                Analysis
-              </h1>
+            {player(!flipped)}
+          </section>
+          <aside>
+            <section className="engine">
+              <div className="row">
+                <h1>
+                  <ChartNoAxesColumn />
+                  Analysis
+                </h1>
+                <button
+                  role="switch"
+                  aria-label="Stockfish analysis"
+                  aria-checked={analysis}
+                  onClick={() => update({ analysis: !analysis })}
+                >
+                  <span />
+                </button>
+              </div>
+              {analysis && !ended && (
+                <>
+                  <div className="row stats">
+                    <strong>Stockfish 17.1</strong>
+                    <small>
+                      {score
+                        ? "Depth " + score.depth
+                        : result?.failed
+                          ? "Paused"
+                          : "Analyzing…"}
+                    </small>
+                  </div>
+                  {result?.failed ? (
+                    <button className="secondary" onClick={retry}>
+                      Retry
+                    </button>
+                  ) : (
+                    <div className="line">
+                      <b>{label}</b>
+                      <span>{score?.line || "Finding the best line…"}</span>
+                    </div>
+                  )}
+                </>
+              )}
+              {ended && <p>{status(game)}</p>}
+            </section>
+            <section className="history">
+              <div className="row">
+                <h2>
+                  <Clock />
+                  Move history
+                </h2>
+                <Icon
+                  label={copied ? "Copied" : "Copy PGN"}
+                  icon={copied ? Check : Copy}
+                  disabled={!moves.length}
+                  action={copy}
+                />
+              </div>
+              <History moves={moves} cursor={cursor} onJump={jump} />
+              <div className="navigation">
+                <Icon
+                  label="Starting position"
+                  icon={ChevronFirst}
+                  disabled={!cursor}
+                  action={() => jump(0)}
+                />
+                <Icon
+                  label="Previous move"
+                  icon={ChevronLeft}
+                  disabled={!cursor}
+                  action={() => jump(cursor - 1)}
+                />
+                <Icon
+                  label="Next move"
+                  icon={ChevronRight}
+                  disabled={cursor === moves.length}
+                  action={() => jump(cursor + 1)}
+                />
+                <Icon
+                  label="Last position"
+                  icon={ChevronLast}
+                  disabled={cursor === moves.length}
+                  action={() => jump(moves.length)}
+                />
+              </div>
+            </section>
+            <div className="actions">
+              <button className="primary" onClick={() => setModal("reset")}>
+                <Plus />
+                New board
+              </button>
               <button
-                role="switch"
-                aria-label="Stockfish analysis"
-                aria-checked={analysis}
-                onClick={() => update({ analysis: !analysis })}
+                className="secondary"
+                onClick={() => update({ flipped: !flipped })}
               >
-                <span />
+                <ArrowDownUp />
+                Flip board
               </button>
             </div>
-            {analysis && !ended && (
-              <>
-                <div className="row stats">
-                  <strong>Stockfish 17.1</strong>
-                  <small>
-                    {score
-                      ? "Depth " + score.depth
-                      : result?.failed
-                        ? "Paused"
-                        : "Analyzing…"}
-                  </small>
-                </div>
-                {result?.failed ? (
-                  <button className="secondary" onClick={retry}>
-                    Retry
-                  </button>
-                ) : (
-                  <div className="line">
-                    <b>{label}</b>
-                    <span>{score?.line || "Finding the best line…"}</span>
-                  </div>
-                )}
-              </>
-            )}
-            {ended && <p>{status(game)}</p>}
-          </section>
-          <section className="history">
-            <div className="row">
-              <h2>
-                <Clock />
-                Move history
-              </h2>
-              <Icon
-                label={copied ? "Copied" : "Copy PGN"}
-                icon={copied ? Check : Copy}
-                disabled={!moves.length}
-                action={copy}
-              />
-            </div>
-            <History moves={moves} cursor={cursor} onJump={jump} />
-            <div className="navigation">
-              <Icon
-                label="Starting position"
-                icon={ChevronFirst}
-                disabled={!cursor}
-                action={() => jump(0)}
-              />
-              <Icon
-                label="Previous move"
-                icon={ChevronLeft}
-                disabled={!cursor}
-                action={() => jump(cursor - 1)}
-              />
-              <Icon
-                label="Next move"
-                icon={ChevronRight}
-                disabled={cursor === moves.length}
-                action={() => jump(cursor + 1)}
-              />
-              <Icon
-                label="Last position"
-                icon={ChevronLast}
-                disabled={cursor === moves.length}
-                action={() => jump(moves.length)}
-              />
-            </div>
-          </section>
-          <div className="actions">
-            <button className="primary" onClick={() => setModal("reset")}>
-              <Plus />
-              New board
-            </button>
-            <button
-              className="secondary"
-              onClick={() => update({ flipped: !flipped })}
-            >
-              <ArrowDownUp />
-              Flip board
-            </button>
-          </div>
-        </aside>
-      </main>
+          </aside>
+        </main>
+      ) : (
+        <Suspense fallback={<p role="status">Loading training…</p>}>
+          <TrainingView theme={theme} sound={sound} />
+        </Suspense>
+      )}
       {modal === "settings" && (
         <Modal title="Settings" close={close}>
           <h3>Board theme</h3>

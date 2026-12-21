@@ -14,3 +14,11 @@
 - Dexie versi 1 menyimpan sesi papan dan preferensi. Tabel latihan disiapkan untuk Phase 3. Service worker memerlukan HTTPS atau localhost. Papan dan engine dapat berjalan lewat HTTP lokal.
 - Pengguna memajukan checkpoint Chessly ke akhir Phase 2 dan membatasi QA Phase 2–3 ke 390×844 serta 1366×768. Audit lengkap pada Phase 11.
 - Dua sub-agent gpt-6-luna menangani daftar langkah, aturan sesi dan tes dasar. Integrasi dan verifikasi dilakukan agen utama.
+
+## Phase 3
+
+- Riset dari pengguna menjadi dasar studi satu unit. Hasil validasi dan koreksi skenario tercatat di product-research.md.
+- Aplikasi membuka latihan di / dan mempertahankan papan bebas di /#analysis. Posisi latihan dan balasan engine disiapkan lewat npm run validate. Coach berjalan lokal.
+- Penilaian memakai selisih evaluasi dalam centipawn dari sudut Putih. Alternatif hingga 65 cp diterima. Batas awal Inaccuracy, Mistake, dan Blunder adalah 66, 125, dan 300 cp. Alternatif mendapat kredit dan latihan berikutnya kembali ke jalur contoh. Kecocokan strategi dinilai terpisah.
+- Dexie menyimpan satu rekaman progres unit berisi posisi sesi, jawaban, bantuan, hasil dan jadwal. Interval 1/3/7/14/30 hari, mundur satu tingkat saat dibantu, ulang 10 menit setelah salah. Target durasi menjadi pengingat waktu.
+- Dua sub-agent gpt-6-luna mengerjakan draf anotasi, tampilan Coach, penjadwalan dan tes. Anotasi diperiksa dan dikoreksi sebelum integrasi.
