@@ -1,0 +1,32 @@
+# Node, Vite, tests
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.local
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+.netrc
+.auth/
+auth.json
+credentials.json
+cookies.json
+storage-state.json
+*.pem
+*.key
