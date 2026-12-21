@@ -1,0 +1,136 @@
+import { describe, it, expect } from "vitest";
+import { daily, day, breakdown, startSession } from "./director";
+import {
+  initial,
+  advance,
+  migrate,
+  park,
+  openStage,
+  type Training,
+  type RecordOfPlay,
+} from "./training";
+import { transfers } from "./transfer";
+const now = Date.UTC(2026, 3, 1);
+const plan = { started: now, goal: "Opening recall", days: 90 };
+const failed: RecordOfPlay = {
+  stage: "Independent",
+  id: "m5",
+  outcome: "failed",
+  san: "c3",
+  at: now - 60000,
+};
+describe("daily training", () => {
+  it("preserves progress, due time and cursor from an old session", () => {
+    const t = migrate(
+      {
+        ...initial,
+        stage: "Independent",
+        index: 4,
+        hint: 2,
+        log: [failed],
+        due: { m5: { dueAt: now } },
+      },
+      now,
+    );
+    expect(t.due.m5.dueAt).toBe(now);
+    expect(t.due.m5.memory?.reps).toBe(1);
+    expect(t.index).toBe(4);
+    expect(t.hint).toBe(2);
+    expect(migrate(t, now)).toBe(t);
+  });
+  it("keeps daily cursor separate when a single stage is replayed", () => {
+    const t = startSession(initial, daily(initial, now).tasks, now);
+    const paused = park(advance({ ...t, played: "d4" }, now));
+    const single = openStage(paused, "Deviation", now);
+    const back = advance({ ...single, index: 2, played: "axb3" }, now);
+    expect(back.stage).toBe("Home");
+    expect(back.daily?.index).toBe(1);
+    expect(back.log).toHaveLength(2);
+  });
+  it("prioritizes a prerequisite on a repeated failure and limits work by time", () => {
+    const t: Training = {
+      ...initial,
+      log: [failed, { ...failed, at: now }],
+      minutes: 5,
+      due: { m5: { dueAt: now } },
+    };
+    expect(daily(t, now).tasks.slice(0, 2)).toEqual([
+      { stage: "Guided", id: "m1" },
+      { stage: "Review", id: "m5" },
+    ]);
+    expect(daily(t, now).tasks.length).toBeLessThan(
+      daily({ ...t, minutes: 15 }, now).tasks.length,
+    );
+  });
+  it("measures unseen transfer once per week, separately from recall", () => {
+    let t: Training = { ...initial, plan };
+    expect(transfers.length).toBeGreaterThanOrEqual(13);
+    for (let week = 1; week <= 13; week++) {
+      const at = now + day * 7 * week;
+      const tasks = daily(t, at).tasks;
+      expect(tasks[0].stage).toBe("Transfer");
+      expect(t.log.some((e) => e.id === tasks[0].id)).toBe(false);
+      t = advance(startSession(t, [tasks[0]], at), at);
+      expect(
+        daily(t, at + day).tasks.some((task) => task.stage === "Transfer"),
+      ).toBe(false);
+    }
+    expect(
+      breakdown(t, now + day * 91).every(
+        (s) => s.independent === "Not measured",
+      ),
+    ).toBe(true);
+  });
+  it("does not count help or premature repeats as independent reviews", () => {
+    const t = advance(
+      { ...initial, stage: "Independent", played: "d4", hint: 1 },
+      now,
+    );
+    const replayed = advance({ ...t, index: 0, played: "d4" }, now + 500);
+    expect(replayed.due.m1.memory?.reps).toBe(1);
+    const center = breakdown(replayed, now + 500)[0];
+    expect(center.assisted).toBe("1 / 1");
+    expect(center.independent).toBe("1 / 1");
+  });
+});
+
+it("protects a paused daily session when the review queue is opened separately", () => {
+  const session = startSession(initial, daily(initial, now).tasks, now);
+  const paused = park(advance({ ...session, played: "d4" }, now));
+  const review = startSession(paused, [{ stage: "Review", id: "d5" }], now);
+  expect(park(review).daily).toEqual(paused.daily);
+});
+
+it("prioritizes the chosen goal during its term and keeps space for new material", () => {
+  const practice: RecordOfPlay[] = [
+    { ...failed, id: "m1", outcome: "clean" },
+    { ...failed, id: "d5", stage: "Deviation", outcome: "clean" },
+  ];
+  const t: Training = {
+    ...initial,
+    log: practice,
+    plan: { ...plan, days: 7, goal: "Threat recognition" },
+    lastTransfer: now + 6 * day,
+  };
+  expect(daily(t, now).tasks[0].id).toBe("d5");
+  expect(daily(t, now + 8 * day).tasks[0].id).toBe("m1");
+  expect(
+    daily(
+      { ...t, minutes: 1, log: practice.map((a) => ({ ...a, seconds: 60 })) },
+      now,
+    ).tasks,
+  ).toEqual([{ stage: "Learn", id: "m1" }]);
+});
+
+it("puts a due relearning step ahead of older ordinary reviews", () => {
+  const t = advance({ ...initial, stage: "Independent", played: "d4" }, now);
+  const lapse = advance(
+    { ...t, index: 0, played: "d4", missed: true },
+    t.due.m1.dueAt,
+  );
+  const at = lapse.due.m1.dueAt;
+  expect(lapse.due.m1.memory?.lapses).toBe(1);
+  const queue = { ...lapse, due: { ...lapse.due, m2: { dueAt: at - 5000 } } };
+  expect(daily(queue, at - 1).tasks[0].id).toBe("m2");
+  expect(daily(queue, at).tasks[0].id).toBe("m1");
+});

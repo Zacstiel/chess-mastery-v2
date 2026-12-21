@@ -1,5 +1,7 @@
+import Details from "./Details";
+import { daily, breakdown, reviews, startSession } from "./director";
 import Unit from "./Unit";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   ArrowRight,
   ArrowLeft,
@@ -10,7 +12,7 @@ import {
 } from "lucide-react";
 import Board from "./Board";
 import Coach from "./Coach";
-import { progress } from "./store";
+import { loadTraining, commitTraining } from "./store";
 import { replay } from "./game";
 import { playSound } from "./audio";
 import { notes } from "./notes";
@@ -25,7 +27,7 @@ import {
   lessons,
   path,
   prompts,
-  resetStep,
+  migrate,
   stages,
   type Training,
 } from "./training";
@@ -43,6 +45,7 @@ const goals: Record<string, string> = {
   Independent: "Reconstruct the setup from memory.",
   Deviation: "Adapt to early queen pressure.",
   Scenario: "Prepare the central break.",
+  Transfer: "Apply the idea in a new position.",
   Review: "Recall the move from your last session.",
 };
 export default function TrainingView({
@@ -56,17 +59,15 @@ export default function TrainingView({
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    progress.get(initial.lessonId).then(
-      (saved) => setState(saved ?? initial),
-      () => {
-        setState(initial);
-        setError(true);
-      },
-    );
+    loadTraining(initial, migrate).then(setState, () => {
+      setState(migrate(initial, Date.now()));
+      setError(true);
+    });
   }, []);
   function save(next: Training) {
-    setState(next);
-    void progress.put(next).then(
+    const snapshot = { ...next, revision: (next.revision ?? 0) + 1 };
+    setState(snapshot);
+    void commitTraining(snapshot).then(
       () => setError(false),
       () => setError(true),
     );
@@ -76,7 +77,7 @@ export default function TrainingView({
     <>
       {error && (
         <p role="alert">
-          Training progress could not be saved. Keep this tab open.
+          Progress could not be saved. Reload to recover the last saved session.
         </p>
       )}
       {state.stage === "Home" || state.stage === "Summary" ? (
@@ -88,6 +89,7 @@ export default function TrainingView({
         />
       ) : (
         <Exercise
+          key={state.stage + state.index}
           t={state}
           save={save}
           theme={theme}
@@ -111,19 +113,12 @@ function Home({
     return () => clearInterval(timer);
   }, []);
   const score = t.answers.filter(Boolean).length;
-  const focus =
-    score <= 2
-      ? "Center control"
-      : score < 5
-        ? "Threat recognition"
-        : "Middlegame planning";
-  const reviews = Object.keys(t.due).sort(
-    (a, b) => t.due[a].dueAt - t.due[b].dueAt,
-  );
-  const ready = reviews.filter((id) => t.due[id].dueAt <= now);
-  const last = t.log.slice(t.start);
+  const cards = reviews(t, now);
+  const ready = cards.filter((c) => c.dueAt <= now);
+  const today = daily(t, now);
+  const last = t.log.slice(t.start).filter((a) => !a.solo);
   const recall = last.filter(
-    (a) => a.stage !== "Learn" && a.stage !== "Guided",
+    (a) => !a.firstTransfer && a.stage !== "Learn" && a.stage !== "Guided",
   );
   const clean = recall.filter((a) => a.outcome === "clean").length;
   const assisted = recall.filter((a) => a.outcome === "assisted").length;
@@ -132,28 +127,23 @@ function Home({
   ).length;
   const mastered =
     last.filter((a) => a.stage === "Scenario").length === 7 &&
+    last.filter((a) => a.stage === "Quiz").length === 4 &&
     last
       .filter((a) => a.stage === "Scenario" || a.stage === "Quiz")
       .every(
         (a) => a.outcome === "clean" && (!a.san || meetsPlan(a.id, a.san)),
       );
   const summary = t.stage === "Summary";
-  const weak = recall.find((a) => a.outcome !== "clean");
-  const nextFocus = weak ? notes[weak.id][0] : null;
-  function start(review: boolean) {
-    const next = resetStep(t, review ? "Review" : "Learn");
-    save({
-      ...next,
-      queue: review ? ready : [],
-      start: t.log.length,
-      startedAt: Date.now(),
-    });
+  function begin() {
+    save(startSession(t, today.tasks, Date.now()));
   }
   return (
     <main className="home">
       <section>
         <div className="kicker">
-          <GraduationCap size={20} /> {summary ? "Session complete" : "Home"}
+          <GraduationCap size={20} />
+          {summary ? "Session complete" : "Home"} · Placement{" "}
+          <span>{score} / 5</span>
         </div>
         <h1>
           {summary
@@ -162,53 +152,46 @@ function Home({
               : "Session recap"
             : "Your London System"}
         </h1>
-        <p>
-          {summary
-            ? mastered
-              ? "You timed the break and explained the plan without hints."
-              : "Review the moments that needed help. Aim to play the plan and explain the timing without hints."
-            : score <= 2
-              ? "Start with the pawn center. Watch how each piece supports it."
-              : score < 5
-                ? "Check what Black’s last move changed before you continue the setup."
-                : "Your placement answers show strong awareness. Focus on when to open the center."}
-        </p>
-        {nextFocus && (
-          <p>
-            <strong>Practice next</strong> · {nextFocus}
-          </p>
-        )}
-        <div className="metrics">
-          <div>
-            <small>Placement</small>
-            <strong>{score} / 5</strong>
-          </div>
-          <div>
-            <small>Training focus</small>
-            <strong>{focus}</strong>
-          </div>
-        </div>
-        {recall.length > 0 && (
-          <p>
+        <p>{paused ? "Pick up where you left off." : today.reason}</p>
+        {summary && recall.length > 0 && (
+          <small>
             {clean} independent · {assisted} assisted ·{" "}
             {recall.length - clean - assisted} to revisit
-          </p>
+          </small>
         )}
         {summary && last.some((a) => a.stage === "Scenario") && (
-          <p>Central plan · {planScore} of 7 decisions matched the goal</p>
+          <small>Central plan · {planScore} of 7 decisions</small>
         )}
-        {reviews.length > 0 && (
-          <p>
+        {cards.length > 0 && (
+          <small>
             {ready.length
               ? ready.length +
                 (ready.length === 1 ? " position due" : " positions due")
-              : "Next review · " + date(t.due[reviews[0]].dueAt)}
-          </p>
+              : "Next review · " + date(cards[0].dueAt)}
+          </small>
         )}
+        <Details
+          reviews={cards}
+          skills={breakdown(t, now)}
+          plan={t.plan!}
+          onPlan={(days, goal) =>
+            save({ ...t, plan: { days, goal, started: Date.now() } })
+          }
+          onReview={() =>
+            save(
+              startSession(
+                t,
+                ready.map((c) => c.task),
+                Date.now(),
+              ),
+            )
+          }
+        />
       </section>
       <section className="unit">
         <div className="kicker">
-          <BookOpen size={18} /> London System · Unit 1
+          <BookOpen size={18} />
+          London System · Unit 1
         </div>
         <h2>Building a Flexible London Setup</h2>
         <Unit
@@ -251,15 +234,10 @@ function Home({
                 <option value={0}>Custom</option>
               </select>
             </label>
-            <button className="primary" onClick={() => start(ready.length > 0)}>
+            <button className="primary" onClick={begin}>
               Start Today's Training
               <ArrowRight size={18} />
             </button>
-            {ready.length > 0 && (
-              <button className="secondary" onClick={() => start(false)}>
-                Practice the full unit
-              </button>
-            )}
           </>
         )}
       </section>
@@ -273,6 +251,25 @@ function Exercise({
   sound,
   home,
 }: Props & { theme: number; sound: boolean; home: () => void }) {
+  const activeSince = useRef(performance.now());
+  const elapsed = useRef(0);
+  useEffect(() => {
+    function visibility() {
+      if (document.hidden)
+        elapsed.current += performance.now() - activeSince.current;
+      else activeSince.current = performance.now();
+    }
+    document.addEventListener("visibilitychange", visibility);
+    return () => document.removeEventListener("visibilitychange", visibility);
+  }, []);
+  function responseTime() {
+    return (
+      t.seconds ??
+      Math.round(
+        (elapsed.current + performance.now() - activeSince.current) / 100,
+      ) / 10
+    );
+  }
   const ids = path(t),
     id = ids[t.index],
     lesson = lessons[id],
@@ -316,7 +313,7 @@ function Exercise({
     const type = grade(id, candidate.san);
     const missed =
       t.missed || !["Valid Alternative", "Repertoire move"].includes(type);
-    save({ ...t, played: candidate.san, missed });
+    save({ ...t, played: candidate.san, missed, seconds: responseTime() });
     if (sound) playSound(candidate.san);
     return true;
   }
@@ -327,15 +324,17 @@ function Exercise({
   }
   const last = t.index === ids.length - 1;
   const nextLabel =
-    last && t.manual
-      ? "Back to Home"
-      : last
-        ? placement
-          ? "View my plan"
-          : t.stage === "Quiz" || t.stage === "Review"
-            ? "View recap"
-            : "Start " + stages[stages.findIndex((s) => s === t.stage) + 1]
-        : "Continue";
+    last && t.tasks
+      ? "View recap"
+      : last && t.manual
+        ? "Back to Home"
+        : last
+          ? placement
+            ? "View my plan"
+            : t.stage === "Quiz" || t.stage === "Review"
+              ? "View recap"
+              : "Start " + stages[stages.findIndex((s) => s === t.stage) + 1]
+          : "Continue";
   return (
     <main className="lesson">
       <section className="playarea">
@@ -408,7 +407,9 @@ function Exercise({
                           ? "wrong"
                           : ""
                     }
-                    onClick={() => save({ ...t, answer: index })}
+                    onClick={() =>
+                      save({ ...t, answer: index, seconds: responseTime() })
+                    }
                   >
                     {answer}
                   </button>
@@ -475,7 +476,7 @@ function Exercise({
                   )}
                   {t.stage === "Scenario" && (
                     <p>
-                      {t.index === 0
+                      {id === "s9"
                         ? "Both kings are safe. Black attacks d4. Improve a piece before breaking in the center."
                         : "Black played " +
                           lesson.moves.at(-1) +
@@ -497,6 +498,12 @@ function Exercise({
                     <p>
                       Play White’s next move. Check Black’s last reply before
                       you decide.
+                    </p>
+                  )}
+                  {t.stage === "Transfer" && (
+                    <p>
+                      Black played {lesson.moves.at(-1)}. Find a sound response
+                      without relying on the usual move order.
                     </p>
                   )}
                   {t.stage === "Review" && (

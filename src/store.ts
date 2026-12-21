@@ -35,4 +35,25 @@ export function saveSession(session: Session) {
   return db.sessions.put(session);
 }
 
-export const progress = db.progress;
+const progress = db.progress;
+export function loadTraining(
+  initial: Training,
+  migrate: (value: Training, now: number) => Training,
+) {
+  return db.transaction("rw", progress, async () => {
+    const saved = await progress.get(initial.lessonId);
+    const next = migrate(saved ?? initial, Date.now());
+    if (saved !== next) await progress.put(next);
+    return next;
+  });
+}
+
+// The session, skill evidence and card updates share one atomic unit record.
+export function commitTraining(next: Training) {
+  return db.transaction("rw", progress, async () => {
+    const current = await progress.get(next.lessonId);
+    if ((current?.revision ?? 0) + 1 !== next.revision)
+      throw Error("Another tab saved this session.");
+    await progress.put(next);
+  });
+}

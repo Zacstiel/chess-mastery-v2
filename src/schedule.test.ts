@@ -1,44 +1,25 @@
-import { describe, expect, it } from "vitest";
-import { schedule } from "./schedule";
-
-const DAY = 24 * 60 * 60 * 1000;
-const now = 1_700_000_000_000;
-
-describe("schedule", () => {
-  it("starts unseen clean reviews at level zero for one day", () => {
-    expect(schedule(-1, "clean", now)).toEqual({ level: 0, dueAt: now + DAY });
-  });
-
-  it("advances clean reviews through the interval ladder and caps at level four", () => {
-    expect(schedule(0, "clean", now)).toEqual({
-      level: 1,
-      dueAt: now + 3 * DAY,
-    });
-    expect(schedule(3, "clean", now)).toEqual({
-      level: 4,
-      dueAt: now + 30 * DAY,
-    });
-    expect(schedule(4, "clean", now)).toEqual({
-      level: 4,
-      dueAt: now + 30 * DAY,
-    });
-  });
-
-  it("steps assisted reviews back no lower than level zero", () => {
-    expect(schedule(3, "assisted", now)).toEqual({
-      level: 2,
-      dueAt: now + 7 * DAY,
-    });
-    expect(schedule(0, "assisted", now)).toEqual({
-      level: 0,
-      dueAt: now + DAY,
-    });
-  });
-
-  it("resets failed reviews and schedules a retry in ten minutes", () => {
-    expect(schedule(4, "failed", now)).toEqual({
-      level: 0,
-      dueAt: now + 10 * 60 * 1000,
-    });
-  });
+import { it, expect } from "vitest";
+import { retention, schedule } from "./schedule";
+const now = Date.UTC(2026, 0, 10);
+it("orders new-card intervals by the four grades", () => {
+  const again = schedule("m1", undefined, "failed", now);
+  const hard = schedule("m1", undefined, "assisted", now);
+  const good = schedule("m1", undefined, "clean", now);
+  const easy = schedule("m1", undefined, "clean", now, true);
+  expect(again.dueAt - now).toBe(600000);
+  expect(hard.dueAt).toBeGreaterThan(again.dueAt);
+  expect(good.dueAt).toBeGreaterThan(hard.dueAt);
+  expect(easy.dueAt).toBeGreaterThan(good.dueAt);
+});
+it("decays with elapsed time, remembers clean recall and relearns a lapse", () => {
+  const first = schedule("m1", undefined, "clean", now);
+  expect(retention(first, now)).toBeGreaterThan(retention(first, first.dueAt)!);
+  const second = schedule("m1", structuredClone(first), "clean", first.dueAt);
+  expect(second.memory!.stability).toBeGreaterThan(first.memory!.stability);
+  const lapse = schedule("m1", second, "failed", second.dueAt);
+  expect(lapse.memory!.lapses).toBe(1);
+  expect(lapse.dueAt - second.dueAt).toBe(600000);
+  expect(
+    schedule("m1", lapse, "clean", lapse.dueAt).memory!.scheduleStatus,
+  ).toBe("review");
 });

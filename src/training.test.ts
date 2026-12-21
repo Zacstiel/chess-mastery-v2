@@ -50,3 +50,39 @@ describe("London training", () => {
     expect(scenario).toHaveLength(7);
   });
 });
+
+it("verifies the transfer coach's tactical cues on the exact boards", () => {
+  const checks = [
+    ["x1", "e3", "d4"],
+    ["x2", "f3", "d4"],
+    ["x4", "c2", "b2"],
+    ["x7", "c4", "d5"],
+    ["x8", "f3", "d4"],
+    ["x10", "f3", "f4"],
+    ["x11", "e2", "e3"],
+    ["x12", "c2", "e4"],
+  ] as const;
+  for (const [id, from, to] of checks) {
+    const l = lessons[id],
+      g = replay(l.moves, l.moves.length);
+    g.move(l.san, { strict: true });
+    expect(g.attackers(to, "w"), id).toContain(from);
+  }
+  for (const [id, from, to] of [
+    ["x3", "d6", "f4"],
+    ["x5", "d6", "f4"],
+    ["x6", "h5", "f4"],
+    ["x9", "h5", "f4"],
+    ["x12", "c4", "d3"],
+  ] as const) {
+    const l = lessons[id],
+      g = replay(l.moves, l.moves.length);
+    expect(g.attackers(to, "b"), id).toContain(from);
+  }
+  for (const id of ["x13", "x14", "x15"]) {
+    const l = lessons[id],
+      g = replay(l.moves, l.moves.length);
+    expect(g.move(l.san, { strict: true }).captured).toBe("p");
+    expect(g.get("c1")?.type).toBe("r");
+  }
+});

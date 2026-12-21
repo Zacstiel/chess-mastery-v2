@@ -1,7 +1,8 @@
 import { Chess } from "chess.js";
 import { notes } from "./notes";
 import data from "./london.json" with { type: "json" };
-import { schedule, type Outcome } from "./schedule";
+import transfer from "./transfer";
+import { schedule, type Outcome, type ReviewCard } from "./schedule";
 
 type Choice = { loss: number; reply: string; capture: string | null };
 type Lesson = {
@@ -11,7 +12,7 @@ type Lesson = {
   to: string;
   choices: Record<string, Choice>;
 };
-export const lessons: Record<string, Lesson> = data;
+export const lessons: Record<string, Lesson> = { ...data, ...transfer };
 export const core = Object.keys(lessons).filter((k) => k.startsWith("m"));
 const deviation = ["d4", "d5", "d6"];
 export const scenario = Object.keys(lessons).filter((k) => k.startsWith("s"));
@@ -24,7 +25,12 @@ export const stages = [
   "Quiz",
 ] as const;
 export type Stage =
-  (typeof stages)[number] | "Placement" | "Home" | "Review" | "Summary";
+  | (typeof stages)[number]
+  | "Placement"
+  | "Home"
+  | "Review"
+  | "Transfer"
+  | "Summary";
 export const prompts: Record<
   string,
   [string, string, string, string, number, string]
@@ -132,6 +138,11 @@ export type RecordOfPlay = {
   outcome: Outcome;
   san: string;
   at: number;
+  seconds?: number;
+  assisted?: boolean;
+  solo?: boolean;
+  firstTransfer?: boolean;
+  cardKey?: string;
 };
 type Cursor = Pick<
   Training,
@@ -144,8 +155,17 @@ type Cursor = Pick<
   | "queue"
   | "start"
   | "startedAt"
+  | "tasks"
+  | "seconds"
 >;
+export type Task = { stage: Stage; id: string };
 export type Training = {
+  tasks?: Task[];
+  seconds?: number;
+  plan?: { days: number; goal: string; started: number };
+  lastTransfer?: number;
+  version?: number;
+  revision?: number;
   manual?: boolean;
   daily?: Cursor;
   bookmarks?: Partial<Record<Stage, Cursor>>;
@@ -158,7 +178,7 @@ export type Training = {
   played: string;
   answer?: number;
   log: RecordOfPlay[];
-  due: Record<string, { level: number; dueAt: number }>;
+  due: Record<string, ReviewCard>;
   queue: string[];
   start: number;
   minutes: number;
@@ -180,6 +200,7 @@ export const initial: Training = {
   startedAt: 0,
 };
 export function path(t: Training) {
+  if (t.tasks?.length) return t.tasks.map((task) => task.id);
   switch (t.stage) {
     case "Placement":
       return placementPath(t.answers);
@@ -288,6 +309,7 @@ export function resetStep(t: Training, stage: Stage, index = 0): Training {
     ...t,
     stage,
     index,
+    seconds: undefined,
     played: "",
     hint: 0,
     missed: false,
@@ -305,6 +327,8 @@ function cursor(t: Training): Cursor {
     queue,
     start,
     startedAt,
+    tasks,
+    seconds,
   } = t;
   return {
     stage,
@@ -316,18 +340,21 @@ function cursor(t: Training): Cursor {
     queue,
     start,
     startedAt,
+    tasks,
+    seconds,
   };
 }
 export function park(t: Training): Training {
   const saved = t.manual
     ? { bookmarks: { ...t.bookmarks, [t.stage]: cursor(t) } }
-    : { daily: cursor(t) };
-  return { ...resetStep(t, "Home"), ...saved, manual: false };
+    : { daily: t.daily ?? cursor(t) };
+  return { ...resetStep(t, "Home"), ...saved, tasks: undefined, manual: false };
 }
 export function openStage(t: Training, stage: Stage, now: number): Training {
   const saved = t.bookmarks?.[stage];
   return {
     ...resetStep(t, stage),
+    tasks: undefined,
     start: t.log.length,
     startedAt: now,
     ...saved,
@@ -348,17 +375,49 @@ export function advance(t: Training, now: number): Training {
         : t.hint || t.stage === "Learn" || t.stage === "Guided"
           ? "assisted"
           : "clean";
-    next.log = [
-      ...t.log,
-      { id, stage: t.stage, outcome, san: t.played, at: now },
-    ];
-    if (t.stage !== "Learn" && t.stage !== "Guided") {
-      const previous = t.due[id];
-      const plan = schedule(previous?.level ?? -1, outcome, now);
-      // A quiz in the same session cannot promote a review twice.
-      if (!previous || outcome !== "clean" || previous.dueAt <= now)
-        next.due = { ...t.due, [id]: plan };
+    const assisted = !!t.hint || t.stage === "Learn" || t.stage === "Guided";
+    const firstTransfer = t.stage === "Transfer";
+    const cardKey = t.stage === "Quiz" ? "quiz:" + id : id;
+    const entry: RecordOfPlay = {
+      id,
+      stage: t.stage,
+      outcome,
+      san: t.played,
+      at: now,
+      seconds: t.seconds,
+      assisted,
+      solo: t.manual,
+      firstTransfer,
+      cardKey,
+    };
+    next.log = [...t.log, entry];
+    if (firstTransfer) next.lastTransfer = now;
+    if (!["Guided", "Learn"].includes(t.stage)) {
+      const previous = t.due[cardKey];
+      const recent = t.log
+        .filter(
+          (a) =>
+            a.cardKey === cardKey && !["Learn", "Guided"].includes(a.stage),
+        )
+        .slice(-2);
+      const easy =
+        (t.seconds ?? Infinity) < 8 &&
+        recent.length === 2 &&
+        recent.every(
+          (a) => a.outcome === "clean" && (a.seconds ?? Infinity) < 12,
+        );
+      if (!previous || previous.dueAt <= now || outcome === "failed") {
+        next.due = {
+          ...t.due,
+          [cardKey]: schedule(cardKey, previous, outcome, now, easy),
+        };
+      }
     }
+  }
+  if (t.tasks?.length) {
+    const following = t.tasks[t.index + 1];
+    if (following) return resetStep(next, following.stage, t.index + 1);
+    return { ...resetStep(next, "Summary"), tasks: undefined };
   }
   if (t.index + 1 < ids.length) return resetStep(next, t.stage, t.index + 1);
   if (t.manual) {
@@ -371,4 +430,31 @@ export function advance(t: Training, now: number): Training {
     return resetStep(next, "Summary");
   const index = stages.findIndex((stage) => stage === t.stage);
   return resetStep(next, stages[index + 1]);
+}
+
+// Preserve the original deadline even when Phase 3 did not record enough attempts to estimate memory.
+export function migrate(saved: Training, now: number): Training {
+  if (saved.version === 4) return saved;
+  const due: Training["due"] = {};
+  for (const [id, legacy] of Object.entries(saved.due)) {
+    let card: ReviewCard | undefined;
+    for (const event of saved.log.filter(
+      (x) => x.id === id && !["Learn", "Guided", "Quiz"].includes(x.stage),
+    )) {
+      if (!card || event.at >= card.dueAt || event.outcome === "failed")
+        card = schedule(id, card, event.outcome, event.at);
+    }
+    due[id] = {
+      dueAt: legacy.dueAt,
+      memory: card?.memory
+        ? { ...card.memory, dueAt: new Date(legacy.dueAt) }
+        : undefined,
+    };
+  }
+  return {
+    ...saved,
+    due,
+    version: 4,
+    plan: { goal: "Opening recall", days: 30, started: now },
+  };
 }

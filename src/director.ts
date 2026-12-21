@@ -1,0 +1,246 @@
+import { retention } from "./schedule";
+import { transfers } from "./transfer";
+import {
+  initial,
+  path,
+  placementPath,
+  stages,
+  resetStep,
+  type Training,
+  type Task,
+  type RecordOfPlay,
+} from "./training";
+
+export const day = 86400000;
+const graph = [
+  {
+    name: "Center control",
+    ids: ["m1", "m3", "m5", "d4", "x1", "x7"],
+    prerequisite: "m1",
+  },
+  {
+    name: "Piece development",
+    ids: ["m2", "m4", "m6", "m7", "x2", "x3", "x5", "x8"],
+    prerequisite: "m3",
+  },
+  { name: "King safety", ids: ["m8"], prerequisite: "m7" },
+  {
+    name: "Threat recognition",
+    ids: ["d5", "s12", "s15", "x4", "x12"],
+    prerequisite: "m5",
+  },
+  { name: "Opening recall", ids: ["d6"], prerequisite: "m2" },
+  {
+    name: "Calculation",
+    ids: ["s10", "s13", "x6", "x9", "x13", "x14", "x15"],
+    prerequisite: "d5",
+  },
+  {
+    name: "Middlegame planning",
+    ids: ["s9", "s11", "s14", "x10", "x11"],
+    prerequisite: "m8",
+  },
+];
+function skill(id: string) {
+  return graph.find((item) => item.ids.includes(id))!;
+}
+function belongs(item: (typeof graph)[number], id: string) {
+  return (
+    item.ids.includes(id) ||
+    (item.name === "Opening recall" && /^[md]/.test(id))
+  );
+}
+function ratio(events: RecordOfPlay[]) {
+  return events.length
+    ? events.filter((a) => a.outcome !== "failed").length +
+        " / " +
+        events.length
+    : "Not measured";
+}
+const avg = (values: number[]) =>
+  values.length ? values.reduce((sum, n) => sum + n, 0) / values.length : null;
+export function breakdown(t: Training, now: number) {
+  return graph.map((item) => {
+    const log = t.log.filter((a) => belongs(item, a.id) && a.stage !== "Learn");
+    const recall = log.filter((a) => !a.firstTransfer);
+    const assisted = recall.filter(
+      (a) => a.assisted ?? a.outcome === "assisted",
+    );
+    const independent = recall.filter((a) => !assisted.includes(a));
+    const transfer = log.filter((a) => a.firstTransfer);
+    const cards = Object.entries(t.due)
+      .filter(([key]) => belongs(item, key.replace("quiz:", "")))
+      .map(([, c]) => c);
+    const memory = avg(
+      cards.map((c) => retention(c, now)).filter((n) => n !== null),
+    );
+    const scores = log
+      .slice(-12)
+      .map((a) =>
+        a.outcome === "failed" ? 0 : a.outcome === "assisted" ? 0.45 : 1,
+      );
+    const accuracy = avg(scores);
+    const time = avg(
+      log.flatMap((a) => (a.seconds === undefined ? [] : [a.seconds])),
+    );
+    return {
+      name: item.name,
+      mastery:
+        accuracy === null
+          ? null
+          : 100 * (accuracy * 0.75 + (memory ?? accuracy) * 0.25),
+      confidence:
+        100 * Math.min(1, (independent.length + transfer.length) / 10),
+      independent: ratio(independent),
+      assisted: ratio(assisted),
+      transfer: ratio(transfer),
+      retention: memory === null ? null : memory * 100,
+      seconds: time === null ? null : Math.round(time),
+      failures: log.slice(-3).filter((a) => a.outcome === "failed").length,
+      next: cards.length ? Math.min(...cards.map((c) => c.dueAt)) : null,
+    };
+  });
+}
+export function reviews(t: Training, now = Date.now()) {
+  return Object.entries(t.due)
+    .sort(([, a], [, b]) => {
+      const relearning = (card: typeof a) =>
+        card.memory?.scheduleStatus === "learning" && card.dueAt <= now;
+      return Number(relearning(b)) - Number(relearning(a)) || a.dueAt - b.dueAt;
+    })
+    .map(([key, card]) => {
+      const id = key.replace("quiz:", "");
+      const stage = key.startsWith("quiz:") ? "Quiz" : "Review";
+      const unit = id.startsWith("m")
+        ? "Setup"
+        : id.startsWith("d")
+          ? "Deviation"
+          : id.startsWith("s")
+            ? "Scenario"
+            : "Transfer";
+      return {
+        task: { stage, id } as Task,
+        label:
+          (stage === "Quiz" ? "Quiz · " : "") +
+          unit +
+          " " +
+          id.slice(1) +
+          " · " +
+          skill(id).name,
+        dueAt: card.dueAt,
+      };
+    });
+}
+export function daily(t: Training, now: number) {
+  const active = t.plan && now - t.plan.started < t.plan.days * day;
+  const goal = active ? t.plan?.goal : undefined;
+  const skills = breakdown(t, now);
+  const weak = skills
+    .filter((s) => s.mastery !== null)
+    .sort((a, b) => a.mastery! - b.mastery!)[0];
+  const due = reviews(t, now)
+    .filter((r) => r.dueAt <= now)
+    .map((r) => r.task);
+  const tasks: Task[] = [];
+  const samples = t.log.flatMap((a) => (a.seconds ? [a.seconds] : []));
+  const seconds = Math.max(12, Math.min(60, avg(samples.slice(-20)) ?? 22));
+  const limit = Math.max(1, Math.floor((t.minutes * 60) / seconds));
+  function add(task: Task) {
+    if (
+      tasks.length < limit &&
+      !tasks.some((a) => a.stage === task.stage && a.id === task.id)
+    )
+      tasks.push(task);
+  }
+  const failures = skills.find(
+    (s) => s.failures >= 2 && s.name !== "Opening recall",
+  );
+  if (failures) {
+    const prerequisite = graph.find(
+      (s) => s.name === failures.name,
+    )!.prerequisite;
+    const missed = t.log.findLast(
+      (a) => a.outcome === "failed" && skill(a.id).name === failures.name,
+    );
+    if (missed) {
+      const guided = t.log.findLast(
+        (a) => a.stage === "Guided" && a.id === prerequisite,
+      );
+      if (!guided || guided.at <= missed.at)
+        add({ stage: "Guided", id: prerequisite });
+      if (t.due[missed.id]?.dueAt <= now)
+        add({ stage: "Review", id: missed.id });
+    }
+  }
+  const unseen = transfers.find((id) => !t.log.some((a) => a.id === id));
+  const weekly =
+    unseen && t.plan && now - (t.lastTransfer ?? t.plan.started) >= 7 * day;
+  if (weekly) add({ stage: "Transfer", id: unseen });
+  for (const task of due) add(task);
+  const unit = stages.flatMap((stage) =>
+    path({ ...initial, stage }).map((id) => ({ stage, id })),
+  );
+  const fresh = unit.filter(
+    (task) => !t.log.some((a) => a.stage === task.stage && a.id === task.id),
+  );
+  const focus = graph.find((s) => s.name === goal);
+  const practice = unit.filter(
+    (a) =>
+      ["Independent", "Deviation", "Scenario"].includes(a.stage) &&
+      t.log.some((e) => e.id === a.id && e.stage === a.stage),
+  );
+  if (!due.length && practice.length) {
+    const priority = practice
+      .filter(
+        (a) =>
+          skill(a.id).name === weak?.name || (focus && belongs(focus, a.id)),
+      )
+      .sort(
+        (a, b) =>
+          Number(!!focus && belongs(focus, b.id)) -
+            Number(!!focus && belongs(focus, a.id)) ||
+          t.log.findLast((e) => e.id === a.id)!.at -
+            t.log.findLast((e) => e.id === b.id)!.at,
+      );
+    for (const task of priority.slice(
+      0,
+      Math.min(limit - Number(fresh.length > 0), Math.ceil(limit / 4)),
+    ))
+      add(task);
+  }
+  for (const task of fresh) add(task);
+  if (!tasks.length) for (const item of practice) add(item);
+  const placementMiss = t.answers.indexOf(false);
+  const initialFocus =
+    placementMiss < 0
+      ? undefined
+      : skill(placementPath(t.answers)[placementMiss]);
+  const reason = failures
+    ? "Rebuild the foundations for " + failures.name.toLowerCase() + "."
+    : weekly
+      ? "Test your plan in an unfamiliar position."
+      : due.length
+        ? "Recall due positions before continuing the unit."
+        : weak
+          ? "Strengthen " + weak.name.toLowerCase() + " through practice."
+          : initialFocus
+            ? "Your placement suggests focusing on " +
+              initialFocus.name.toLowerCase() +
+              ". Start with the London setup."
+            : "Build your center before opening the position.";
+  return { tasks, reason };
+}
+export function startSession(
+  t: Training,
+  tasks: Task[],
+  now: number,
+): Training {
+  if (!tasks.length) return t;
+  return {
+    ...resetStep(t, tasks[0].stage),
+    tasks,
+    start: t.log.length,
+    startedAt: now,
+    manual: false,
+  };
+}

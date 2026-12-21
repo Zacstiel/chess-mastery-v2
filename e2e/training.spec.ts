@@ -55,3 +55,60 @@ test("adaptive placement, London, hints, recovery, scenario and review", async (
   await next();
   await expect(page.getByText("Session recap")).toBeVisible();
 });
+
+test.describe("mobile training", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  test("Learn gates Continue, plan and both cursors survive reload", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const next = () => page.locator(".bottom button").tap();
+    for (const value of [0, 2, 0, 0, 1]) {
+      await page.locator(".answers button").nth(value).tap();
+      await next();
+    }
+    const plan = page.getByRole("button", { name: "Plan", exact: true });
+    await plan.tap();
+    await page.getByText("90 days").tap();
+    await page
+      .locator(".details__label select")
+      .selectOption("Threat recognition");
+    await page.getByText("Save plan").tap();
+    await page.getByText("Start Today's Training").tap();
+    const move = async (...squares: string[]) => {
+      for (const sq of squares)
+        await page.locator('[data-square="' + sq + '"]').tap();
+    };
+    await move("e2", "e4");
+    await expect(page.getByText(/Valid Alternative/)).toBeVisible();
+    await expect(page.getByText("Continue", { exact: true })).toHaveCount(0);
+    await page.getByText("Try again").tap();
+    await move("d2", "d4");
+    await next();
+    const home = page.locator(".lessonhead button");
+    await home.tap();
+    await expect(page.locator(".unit-row").first()).toContainText("1 / 8");
+    const deviation = page
+      .locator(".unit-row")
+      .filter({ hasText: "Deviation" });
+    await deviation.tap();
+    await move("c2", "c3");
+    await next();
+    await home.tap();
+    await page.reload();
+    await plan.tap();
+    await expect(page.getByText(/of 90 · Threat recognition/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await deviation.tap();
+    await expect(page.locator(".lessonpanel small").first()).toHaveText(
+      "2 of 3",
+    );
+    await home.tap();
+    await page.getByText("Resume Learn").tap();
+    await expect(page.locator(".lessonfoot span").first()).toHaveText("Bf4");
+  });
+});

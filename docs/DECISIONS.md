@@ -22,3 +22,11 @@
 - Penilaian memakai selisih evaluasi dalam centipawn dari sudut Putih. Alternatif hingga 65 cp diterima. Batas awal Inaccuracy, Mistake, dan Blunder adalah 66, 125, dan 300 cp. Alternatif mendapat kredit dan latihan berikutnya kembali ke jalur contoh. Kecocokan strategi dinilai terpisah.
 - Dexie menyimpan satu rekaman progres unit berisi posisi sesi, jawaban, bantuan, hasil dan jadwal. Interval 1/3/7/14/30 hari, mundur satu tingkat saat dibantu, ulang 10 menit setelah salah. Target durasi menjadi pengingat waktu.
 - Dua sub-agent gpt-6-luna mengerjakan draf anotasi, tampilan Coach, penjadwalan dan tes. Anotasi diperiksa dan dikoreksi sebelum integrasi.
+
+## Phase 4
+
+- ts-fsrs 6.0.1 menggunakan FSRS-7 bawaan. Target retensi 90%, variasi acak interval dimatikan, langkah belajar dan belajar ulang 10 menit. Again untuk kesalahan, Hard untuk bantuan, Good untuk ingatan mandiri, Easy untuk jawaban cepat setelah dua keberhasilan cepat. Learn dan Guided tidak memajukan jadwal. Kuis punya kartu terpisah.
+- Migrasi Dexie mempertahankan tenggat dan posisi sesi. Riwayat yang tersedia dipakai untuk membangun memori kartu. Learn pasif lama dan waktu respons yang tidak terekam tidak direka. Pemeriksaan revisi mencegah tab lama menimpa progres terbaru.
+- Program awal 30 hari berfokus pada Opening recall. Pilihan lain mencakup Threat recognition dan Middlegame planning. Durasi sesi dan waktu respons menentukan kapasitas. Dua kegagalan dalam tiga upaya terakhir memicu latihan prasyarat. Mastery menggabungkan performa terkini (75%) dan retensi (25%). Confidence mengukur jumlah bukti hingga sepuluh upaya mandiri atau transfer.
+- Penilaian mingguan memakai 15 posisi London unik. Hasil pertama dicatat terpisah dari recall. Posisi yang sudah dipakai tidak ditawarkan lagi sebagai posisi baru. Tambah bank tervalidasi bila diperlukan setelah habis.
+- Dua sub-agent gpt-6-luna membantu komponen presentasi, teks Inggris dan tes dasar. Integrasi dan verifikasi dilakukan di repo utama.
