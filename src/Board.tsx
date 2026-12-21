@@ -1,0 +1,160 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import { Chessboard } from "react-chessboard";
+import { type Chess, type Square } from "chess.js";
+
+export const themes = [
+  { name: "Klasik", dark: "#779562", light: "#eeeeda" },
+  { name: "Kayu", dark: "#ac7957", light: "#efd4ac" },
+  { name: "Slate", dark: "#6a8496", light: "#dce5ec" },
+];
+type Props = {
+  game: Chess;
+  flipped: boolean;
+  theme: number;
+  onMove: (from: string, to: string, promotion?: string) => boolean;
+};
+export default function Board({ game, flipped, theme, onMove }: Props) {
+  const [selection, select] = useState<Square>();
+  const [focus, setFocus] = useState<Square>("e2");
+  const [keyboard, setKeyboard] = useState(false);
+  const [promotion, promote] = useState<{ from: string; to: string }>();
+  const { dark, light } = themes[theme];
+  useEffect(() => {
+    select(undefined);
+    promote(undefined);
+  }, [game]);
+  const styles: Record<string, CSSProperties> = {};
+  const last = game.history({ verbose: true }).at(-1);
+  if (last)
+    for (const square of [last.from, last.to])
+      styles[square] = { backgroundColor: "#f4db3780" };
+  if (game.isCheck()) {
+    const king = game.findPiece({ type: "k", color: game.turn() })[0];
+    styles[king] = { background: "radial-gradient(#f34a46,transparent 74%)" };
+  }
+  if (selection) {
+    styles[selection] = { backgroundColor: "#ffd831aa" };
+    for (const move of game.moves({ square: selection, verbose: true })) {
+      styles[move.to] = {
+        backgroundImage: move.isCapture()
+          ? "radial-gradient(transparent 57%,#15281366 58%)"
+          : "radial-gradient(#17281655 24%,transparent 26%)",
+      };
+    }
+  }
+  if (keyboard)
+    styles[focus] = { ...styles[focus], boxShadow: "inset 0 0 0 4px #1981eb" };
+  function drop(from: string, to: string) {
+    select(undefined);
+    if (
+      game
+        .moves({ square: from as Square, verbose: true })
+        .some((m) => m.to === to && m.promotion)
+    ) {
+      promote({ from, to });
+      return false;
+    }
+    return onMove(from, to);
+  }
+  function click(square: Square) {
+    if (game.isGameOver()) return;
+    if (game.get(square)?.color === game.turn())
+      select(square === selection ? undefined : square);
+    else if (selection) drop(selection, square);
+  }
+  return (
+    <div
+      className="board"
+      role="group"
+      aria-label={
+        "Papan catur, " + focus + ". Panah untuk navigasi, Enter untuk memilih."
+      }
+      tabIndex={0}
+      onPointerDown={() => setKeyboard(false)}
+      onBlur={() => setKeyboard(false)}
+      onKeyDown={(e) => {
+        if (promotion) return;
+        const vectors: Record<string, number[]> = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowUp: [0, 1],
+          ArrowDown: [0, -1],
+        };
+        const vector = vectors[e.key];
+        if (!vector && !["Enter", " ", "Escape"].includes(e.key)) return;
+        e.preventDefault();
+        setKeyboard(true);
+        if (vector) {
+          const sign = flipped ? -1 : 1;
+          const target =
+            String.fromCharCode(focus.charCodeAt(0) + vector[0] * sign) +
+            (Number(focus[1]) + vector[1] * sign);
+          if (/^[a-h][1-8]$/.test(target)) setFocus(target as Square);
+        } else if (e.key === "Escape") select(undefined);
+        else click(focus);
+      }}
+    >
+      <Chessboard
+        options={{
+          position: game.fen(),
+          boardOrientation: flipped ? "black" : "white",
+          animationDurationInMs: 145,
+          darkSquareStyle: { backgroundColor: dark },
+          lightSquareStyle: { backgroundColor: light },
+          darkSquareNotationStyle: { color: light },
+          lightSquareNotationStyle: { color: dark },
+          alphaNotationStyle: {
+            fontSize: "clamp(10px, 1.1vw, 12px)",
+            fontWeight: 700,
+            right: 1,
+            bottom: 0,
+            lineHeight: 1,
+          },
+          numericNotationStyle: {
+            fontSize: "clamp(10px, 1.1vw, 12px)",
+            fontWeight: 700,
+            left: 1,
+            top: 1,
+            lineHeight: 1,
+          },
+          squareStyles: styles,
+          allowDrawingArrows: true,
+          allowAutoScroll: false,
+          dragActivationDistance: 5,
+          canDragPiece: ({ square }) =>
+            !!square &&
+            !game.isGameOver() &&
+            game.get(square as Square)?.color === game.turn(),
+          onPieceDrag: ({ square }) => select(square as Square),
+          onPieceDrop: ({ sourceSquare, targetSquare }) =>
+            targetSquare ? drop(sourceSquare, targetSquare) : false,
+          onSquareClick: ({ square }) => click(square as Square),
+        }}
+      />
+      {promotion && (
+        <div className="promote">
+          <div>
+            <strong>Promosi pion</strong>
+            {Object.entries({
+              q: "Menteri",
+              r: "Benteng",
+              b: "Gajah",
+              n: "Kuda",
+            }).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => {
+                  onMove(promotion.from, promotion.to, key);
+                  promote(undefined);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <button onClick={() => promote(undefined)}>Batal</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

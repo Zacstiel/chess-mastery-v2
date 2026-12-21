@@ -6,3 +6,11 @@
 - Skill berbasis file yang ditemukan di `~/.codex/skills/builtins/` meliputi `spreadsheets`, `presentations`, `pdf`, dan `documents`. Skill repo yang ditambahkan adalah `usage-efficient`.
 - Katalog cloud sesi juga menyediakan `master-learning-tutor`, `antislop`, `antislop-code`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-pixel`, `antislop-ui`, serta `cloud-environment-runtime` dan `cloud-desktop`. Muat sesuai fase.
 - Model override yang dilaporkan oleh alat sesi: `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.5`, dan `gpt-5.6-luna`. Model induk menjadi default untuk delegasi. Temukan ulang opsi saat dibutuhkan. Setup memakai satu agen.
+
+## Phase 2
+
+- React, Vite, TypeScript, react-chessboard dan chess.js. Riwayat SAN dan indeks langkah membentuk posisi yang dipulihkan. Cabang baru mengganti lanjutan dari posisi yang dipilih.
+- Stockfish.js 17.1 Lite single-threaded dalam Dedicated Worker menggunakan hash 16 MiB. Hanya posisi terbaru diproses, hasil disimpan untuk 64 FEN, skor ditampilkan dari sisi Putih. Vite menyalin JS, WASM dan GPL dari versi di lockfile. Tautan lisensi dan sumber tersedia di Pengaturan.
+- Dexie versi 1 menyimpan sesi papan dan preferensi. Tabel latihan disiapkan untuk Phase 3. Service worker memerlukan HTTPS atau localhost. Papan dan engine dapat berjalan lewat HTTP lokal.
+- Pengguna memajukan checkpoint Chessly ke akhir Phase 2 dan membatasi QA Phase 2–3 ke 390×844 serta 1366×768. Audit lengkap pada Phase 11.
+- Dua sub-agent gpt-6-luna menangani daftar langkah, aturan sesi dan tes dasar. Integrasi dan verifikasi dilakukan agen utama.

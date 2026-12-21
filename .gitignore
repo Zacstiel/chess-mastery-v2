@@ -30,3 +30,4 @@ cookies.json
 storage-state.json
 *.pem
 *.key
+public/engine/

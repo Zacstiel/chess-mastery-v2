@@ -1,0 +1,37 @@
+import { copyFileSync, mkdirSync } from "node:fs";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+
+mkdirSync("public/engine", { recursive: true });
+for (const ext of ["js", "wasm"]) {
+  copyFileSync(
+    "node_modules/stockfish/src/stockfish-17.1-lite-single-03e3232." + ext,
+    "public/engine/stockfish." + ext,
+  );
+}
+copyFileSync("node_modules/stockfish/Copying.txt", "public/engine/GPL.txt");
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: "autoUpdate",
+      manifest: {
+        name: "Chess Mastery",
+        short_name: "Chess Mastery",
+        lang: "id",
+        background_color: "#16181a",
+        theme_color: "#16181a",
+        icons: [192, 512].map((size) => ({
+          src: "/icon" + size + ".png",
+          sizes: size + "x" + size,
+          type: "image/png",
+        })),
+      },
+      workbox: {
+        maximumFileSizeToCacheInBytes: 9000000,
+        globPatterns: ["**/*.{html,js,css,wasm,png,woff2,txt}"],
+      },
+    }),
+  ],
+});
