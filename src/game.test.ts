@@ -35,12 +35,12 @@ describe("play", () => {
 });
 
 describe("status", () => {
-  it("reports turn, check, and checkmate in Indonesian", () => {
-    expect(status(new Chess())).toBe("Giliran Putih");
+  it("reports turn, check, and checkmate in English", () => {
+    expect(status(new Chess())).toBe("White to move");
     const checked = new Chess();
     checked.load("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1");
-    expect(status(checked)).toBe("Giliran Putih — skak");
+    expect(status(checked)).toBe("White to move in check");
     const mate = replay(["f3", "e5", "g4", "Qh4#"], 4);
-    expect(status(mate)).toBe("Skakmat — Hitam menang");
+    expect(status(mate)).toBe("Checkmate. Black wins");
   });
 });

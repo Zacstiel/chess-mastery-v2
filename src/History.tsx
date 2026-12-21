@@ -20,15 +20,15 @@ export default function History({ moves, cursor, onJump }: HistoryProps) {
 
   if (moves.length === 0) {
     return (
-      <section className="move-history" aria-label="Riwayat langkah">
+      <section className="move-history" aria-label="Move history">
         <div className="move-history__empty">
           <ListOrdered
             aria-hidden="true"
             className="move-history__empty-icon"
           />
-          <p className="move-history__empty-title">Belum ada langkah</p>
+          <p className="move-history__empty-title">No moves yet</p>
           <p className="move-history__empty-copy">
-            Gerakkan bidak untuk memulai.
+            Move a piece to get started.
           </p>
         </div>
       </section>
@@ -41,11 +41,11 @@ export default function History({ moves, cursor, onJump }: HistoryProps) {
   );
 
   return (
-    <section className="move-history" aria-label="Riwayat langkah">
+    <section className="move-history" aria-label="Move history">
       <div className="move-history__table-head" aria-hidden="true">
         <span>No.</span>
-        <span>Putih</span>
-        <span>Hitam</span>
+        <span>White</span>
+        <span>Black</span>
       </div>
       <div className="move-history__scroll">
         <table className="move-history__table">

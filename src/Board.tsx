@@ -3,8 +3,8 @@ import { Chessboard } from "react-chessboard";
 import { type Chess, type Square } from "chess.js";
 
 export const themes = [
-  { name: "Klasik", dark: "#779562", light: "#eeeeda" },
-  { name: "Kayu", dark: "#ac7957", light: "#efd4ac" },
+  { name: "Classic", dark: "#779562", light: "#eeeeda" },
+  { name: "Wood", dark: "#ac7957", light: "#efd4ac" },
   { name: "Slate", dark: "#6a8496", light: "#dce5ec" },
 ];
 type Props = {
@@ -67,7 +67,9 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
       className="board"
       role="group"
       aria-label={
-        "Papan catur, " + focus + ". Panah untuk navigasi, Enter untuk memilih."
+        "Chessboard, " +
+        focus +
+        ". Use the arrow keys to navigate and Enter to select."
       }
       tabIndex={0}
       onPointerDown={() => setKeyboard(false)}
@@ -104,6 +106,7 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
           darkSquareNotationStyle: { color: light },
           lightSquareNotationStyle: { color: dark },
           alphaNotationStyle: {
+            display: "var(--file-display, block)",
             fontSize: "clamp(10px, 1.1vw, 12px)",
             fontWeight: 700,
             right: 1,
@@ -134,12 +137,12 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
       {promotion && (
         <div className="promote">
           <div>
-            <strong>Promosi pion</strong>
+            <strong>Promote your pawn</strong>
             {Object.entries({
-              q: "Menteri",
-              r: "Benteng",
-              b: "Gajah",
-              n: "Kuda",
+              q: "Queen",
+              r: "Rook",
+              b: "Bishop",
+              n: "Knight",
             }).map(([key, label]) => (
               <button
                 key={key}
@@ -151,7 +154,7 @@ export default function Board({ game, flipped, theme, onMove }: Props) {
                 {label}
               </button>
             ))}
-            <button onClick={() => promote(undefined)}>Batal</button>
+            <button onClick={() => promote(undefined)}>Cancel</button>
           </div>
         </div>
       )}

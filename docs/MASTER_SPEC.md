@@ -3,7 +3,7 @@
 
 ## §01. Identity, Constraints & Greenfield Rule
 - **Working Name:** Chess Mastery (personal, local-first PWA).
-- **Primary Language:** Bahasa Indonesia (keep standard English chess terms with clear Indonesian explanations).
+- **Primary Language:** Use natural English and standard chess terminology throughout the UI, curriculum, and Coach. Keep chat and user reports in concise Bahasa Indonesia.
 - **Greenfield:** Build in a fresh repo. Never modify or delete the user's previous chess project. Brief inspection of the old project is allowed only to avoid past mistakes; reuse code only if independently justified.
 - **Zero-Cost Operation (Rp0/month):** No paid AI APIs, no paid DB/hosting, no mandatory cloud accounts. Core features must work offline once cached.
 - **Honesty & Quality Floor:** No fake buttons, no dummy stats, no unverified chess content marked verified, no fabricated AI explanations.
@@ -26,7 +26,7 @@
 - **Content Validation Pipeline:** Every FEN, PGN, move sequence, checkmate claim, and eval orientation MUST be validated deterministically via `chess.js` + engine scripts before entering production data. Separate unverified vs verified content.
 
 ## §05. Adaptive Learning Engine & Daily Director
-- **Homepage Priority:** Must answer what to practice today, why, current weaknesses, real progress, and offer one primary CTA: **"Mulai latihan hari ini"** (5, 10, 15, 30, 45, 60, 90 min, or custom).
+- **Homepage Priority:** Must answer what to practice today, why, current weaknesses, real progress, and offer one primary CTA: **"Start today's training"** (5, 10, 15, 30, 45, 60, 90 min, or custom).
 - **Prerequisite Skill Graph:** Track mastery, confidence, independent vs assisted accuracy, response time, recent failures, retention, next review, and transfer performance.
 - **Spaced Repetition:** Use open, testable scheduling (evaluate FSRS or SM-2). Differentiate pattern recall vs transfer to unfamiliar positions. Trigger prerequisite fallback on repeated failures.
 - **Long-Term Plans:** 7 / 30 / 90-day goal-based plans + weekly unseen-position reassessments.
@@ -47,9 +47,9 @@
 - **Calculation & Visualization:** Lock board until variation is entered, compare predicted vs actual position, coordinate/blindfold drills.
 - **Positional Trainer:** Curated explanations for strategic positions where engine score alone is insufficient.
 
-## §08. Free Personal Coach (Bahasa Indonesia)
+## §08. Free Personal Coach (English)
 - **Architecture:** Deterministic rules + Stockfish PV + tactical motif detection (hanging piece, fork, pin, skewer, missed mate, eval drop above 150cp) + curated lesson templates. Zero paid LLM dependency.
-- **Behavior:** Natural Indonesian, 5-level progressive hints (guiding question -> highlight area -> concept -> candidates -> solution). If a nuanced move cannot be explained reliably, show concrete verified variation and admit uncertainty—never hallucinate prose.
+- **Behavior:** Natural English, 5-level progressive hints (guiding question -> highlight area -> concept -> candidates -> solution). If a nuanced move cannot be explained reliably, show concrete verified variation and admit uncertainty—never hallucinate prose.
 
 ## §09. Puzzles, Game Review, Sparring & Endgame Lab
 - **Puzzles:** Scalable ingestion pipeline using open datasets (e.g., Lichess puzzle DB, verify license). Downloadable offline packs (never bloat initial bundle). Adaptive rating, themes, survival, weak-theme focus.
@@ -60,14 +60,14 @@
 ## §10. UI/UX Standards (Anti-Slop, Mobile-First)
 - **Aesthetic:** Focused, calm, premium, intentional. Board visually dominant; zero unnecessary scrolling during a move.
 - **Strict Bans:** Generic AI gradients, glassmorphism everywhere, decorative clutter, fake feeds, emoji navigation, bloated dashboard cards, non-functional menus.
-- **Navigation:** Beranda, Belajar, Opening, Latihan, Bermain, Analisis, Progres (adapted cleanly for mobile—do not cram 7 items into one tiny bottom bar).
+- **Navigation:** Home, Learn, Openings, Practice, Play, Analysis, Progress (adapted cleanly for mobile—do not cram 7 items into one tiny bottom bar).
 - **Visual QA:** Verify via real browser screenshots on `360x800`, `390x844`, `412x915`, `768x1024`, `1366x768`, `1920x1080` (check overflow, touch targets, contrast, board visibility).
 
 ## §11. 11-Phase Roadmap & Hard Stop
 - **Phase 0:** Isolated repo, skills discovery, Git, `ROADMAP.md`, `PROGRESS.md`, `DECISIONS.md`, `RESUME.md`.
 - **Phase 1:** Concise product research (`docs/product-research.md`) + UX blueprint.
 - **Phase 2:** Functional foundation (Board, `chess.js`, Stockfish Worker, Dexie, responsive shell, tests).
-- **Phase 3 (VERTICAL SLICE + HARD STOP):** Complete polished loop: Placement Assessment -> Beranda ("Mulai latihan hari ini") -> London System (Learn, Guided, Independent, Deviation) -> 1 Scenario -> Indonesian Coach feedback -> Dexie persistence + Review scheduling -> Resume. **STOP HERE FOR USER VISUAL & MOBILE REVIEW.**
+- **Phase 3 (VERTICAL SLICE + HARD STOP):** Complete polished loop: Placement Assessment -> Home ("Start today's training") -> London System (Learn, Guided, Independent, Deviation) -> 1 Scenario -> English Coach feedback -> Dexie persistence + Review scheduling -> Resume. **STOP HERE FOR USER VISUAL & MOBILE REVIEW.**
 - **Phase 4–11 (Post-Approval):** 4. Adaptive Engine/FSRS -> 5. Opening Academy (Italian, English, Black + optional Chessly UX handoff) -> 6. Scenario/Thinking/Blunder/Positional/Calc -> 7. Puzzle Pipeline -> 8. Game Review & Mistake Lab -> 9. Sparring & Endgame Lab -> 10. Curriculum Expansion -> 11. Polish, PWA Offline & Full Regression QA.
 
 ## §12. Testing & Checkpoint Files

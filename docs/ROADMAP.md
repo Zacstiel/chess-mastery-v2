@@ -5,7 +5,7 @@
 | 0 | Repo terisolasi, Git, inventaris skill dan model | Dokumen dasar dan checkpoint masuk commit lokal |
 | 1 | Riset produk dan blueprint UX | Pola produk, alur latihan, dan kriteria UX terdokumentasi |
 | 2 | Papan, chess.js, Stockfish Worker, Dexie, shell responsif | Langkah legal, analisis dan pembatalan, pemulihan worker, serta persistensi lolos pemeriksaan |
-| 3 | Placement, Beranda, London, satu scenario, Coach, review dan resume | Alur lengkap lolos E2E dan QA visual. Berhenti untuk review visual dan mobile pengguna |
+| 3 | Placement, Home, London, satu scenario, Coach, review dan resume | Alur lengkap lolos E2E dan QA visual. Berhenti untuk review visual dan mobile pengguna |
 | 4 | Adaptive Engine dan penjadwalan | Prasyarat, retensi, dan jadwal review diperbarui dari hasil latihan dan teruji |
 | 5 | Opening Academy | Italian, English, dan repertoar Black prioritas punya latihan dan data tervalidasi. Studi Chessly opsional sesuai §03 |
 | 6 | Scenario, Thinking, Blunder, Positional, Calculation | Setiap trainer punya sesi lengkap dan umpan balik yang bisa ditindaklanjuti |

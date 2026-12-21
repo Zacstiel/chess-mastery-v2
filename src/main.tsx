@@ -70,7 +70,7 @@ function Modal({
     <dialog ref={ref} onCancel={close} aria-label={title}>
       <div className="row">
         <h2>{title}</h2>
-        <Icon icon={X} label="Tutup" action={close} />
+        <Icon icon={X} label="Close" action={close} />
       </div>
       {children}
     </dialog>
@@ -130,7 +130,7 @@ function App({
         <span className={white ? "white king" : "king"}>
           <ChessKing size={21} />
         </span>
-        {white ? "Putih" : "Hitam"}
+        {white ? "White" : "Black"}
         <span className="taken">
           {taken
             .map(
@@ -145,10 +145,10 @@ function App({
           <span className="turn">
             <i />
             {game.isCheck()
-              ? "Skak"
+              ? "Check"
               : white
-                ? "Giliran Putih"
-                : "Giliran Hitam"}
+                ? "White to move"
+                : "Black to move"}
           </span>
         )}
         {ended && white && <span className="turn">{status(game)}</span>}
@@ -176,17 +176,17 @@ function App({
         </div>
         <div className="tools">
           <Icon
-            label={sound ? "Matikan suara" : "Nyalakan suara"}
+            label={sound ? "Mute sound" : "Enable sound"}
             icon={sound ? Volume2 : VolumeX}
             action={() => update({ sound: !sound })}
           />
           <Icon
-            label={light ? "Mode gelap" : "Mode terang"}
+            label={light ? "Dark mode" : "Light mode"}
             icon={light ? Moon : Sun}
             action={() => update({ light: !light })}
           />
           <Icon
-            label="Pengaturan"
+            label="Settings"
             icon={Settings2}
             action={() => setModal("settings")}
           />
@@ -194,7 +194,7 @@ function App({
       </header>
       {error && (
         <div role="alert">
-          Penyimpanan lokal bermasalah. Sesi mungkin tidak tersimpan.
+          Local storage is unavailable. Your session may not be saved.
         </div>
       )}
       <main>
@@ -204,7 +204,7 @@ function App({
             {analysis && bar && !ended && (
               <div
                 className={"bar" + (flipped ? " reverse" : "")}
-                aria-label={"Evaluasi " + label}
+                aria-label={"Evaluation " + label}
               >
                 <div style={{ height: percent + "%" }} />
               </div>
@@ -216,6 +216,11 @@ function App({
               theme={theme}
               onMove={move}
             />
+            <div className="files" aria-hidden="true">
+              {Array.from(flipped ? "hgfedcba" : "abcdefgh", (file) => (
+                <span key={file}>{file}</span>
+              ))}
+            </div>
           </div>
           {player(!flipped)}
         </section>
@@ -224,11 +229,11 @@ function App({
             <div className="row">
               <h1>
                 <ChartNoAxesColumn />
-                Analisis
+                Analysis
               </h1>
               <button
                 role="switch"
-                aria-label="Analisis Stockfish"
+                aria-label="Stockfish analysis"
                 aria-checked={analysis}
                 onClick={() => update({ analysis: !analysis })}
               >
@@ -241,20 +246,20 @@ function App({
                   <strong>Stockfish 17.1</strong>
                   <small>
                     {score
-                      ? "Kedalaman " + score.depth
+                      ? "Depth " + score.depth
                       : result?.failed
-                        ? "Terhenti"
-                        : "Menganalisis…"}
+                        ? "Paused"
+                        : "Analyzing…"}
                   </small>
                 </div>
                 {result?.failed ? (
                   <button className="secondary" onClick={retry}>
-                    Coba lagi
+                    Retry
                   </button>
                 ) : (
                   <div className="line">
                     <b>{label}</b>
-                    <span>{score?.line || "Menyiapkan variasi…"}</span>
+                    <span>{score?.line || "Finding the best line…"}</span>
                   </div>
                 )}
               </>
@@ -265,10 +270,10 @@ function App({
             <div className="row">
               <h2>
                 <Clock />
-                Riwayat langkah
+                Move history
               </h2>
               <Icon
-                label={copied ? "Tersalin" : "Salin PGN"}
+                label={copied ? "Copied" : "Copy PGN"}
                 icon={copied ? Check : Copy}
                 disabled={!moves.length}
                 action={copy}
@@ -277,25 +282,25 @@ function App({
             <History moves={moves} cursor={cursor} onJump={jump} />
             <div className="navigation">
               <Icon
-                label="Posisi awal"
+                label="Starting position"
                 icon={ChevronFirst}
                 disabled={!cursor}
                 action={() => jump(0)}
               />
               <Icon
-                label="Langkah sebelumnya"
+                label="Previous move"
                 icon={ChevronLeft}
                 disabled={!cursor}
                 action={() => jump(cursor - 1)}
               />
               <Icon
-                label="Langkah berikutnya"
+                label="Next move"
                 icon={ChevronRight}
                 disabled={cursor === moves.length}
                 action={() => jump(cursor + 1)}
               />
               <Icon
-                label="Posisi terakhir"
+                label="Last position"
                 icon={ChevronLast}
                 disabled={cursor === moves.length}
                 action={() => jump(moves.length)}
@@ -305,21 +310,21 @@ function App({
           <div className="actions">
             <button className="primary" onClick={() => setModal("reset")}>
               <Plus />
-              Papan baru
+              New board
             </button>
             <button
               className="secondary"
               onClick={() => update({ flipped: !flipped })}
             >
               <ArrowDownUp />
-              Balik papan
+              Flip board
             </button>
           </div>
         </aside>
       </main>
       {modal === "settings" && (
-        <Modal title="Pengaturan" close={close}>
-          <h3>Tema papan</h3>
+        <Modal title="Settings" close={close}>
+          <h3>Board theme</h3>
           <div className="themes">
             {themes.map((t, i) => (
               <button
@@ -351,26 +356,26 @@ function App({
               checked={bar}
               onChange={() => update({ bar: !bar })}
             />{" "}
-            Tampilkan bilah evaluasi saat analisis
+            Show evaluation bar during analysis
           </label>
           <p>
-            Klik kanan dan seret untuk menggambar panah. Gunakan tombol panah
-            dan Enter untuk memindahkan bidak.
+            Right-click and drag to draw arrows. Use the arrow keys and Enter to
+            move pieces.
           </p>
           <small>
             Stockfish.js 17.1 Lite · <a href="/engine/GPL.txt">GPLv3</a> ·{" "}
             <a href="https://github.com/nmrugg/stockfish.js/tree/602fd7e1a571a2be71f242942db90483731f2a1f">
-              Kode sumber
+              Source code
             </a>
           </small>
         </Modal>
       )}
       {modal === "reset" && (
-        <Modal title="Mulai papan baru?" close={close}>
-          <p>Posisi kembali ke awal dan riwayat langkah sesi ini dihapus.</p>
+        <Modal title="Start a new board?" close={close}>
+          <p>This resets the position and clears your move history.</p>
           <div className="actions">
             <button className="secondary" onClick={close}>
-              Batal
+              Cancel
             </button>
             <button
               className="primary"
@@ -379,13 +384,13 @@ function App({
                 close();
               }}
             >
-              Mulai ulang
+              Reset board
             </button>
           </div>
         </Modal>
       )}
       {modal === "copy" && (
-        <Modal title="Salin PGN" close={close}>
+        <Modal title="Copy PGN" close={close}>
           <textarea
             readOnly
             onFocus={(e) => e.target.select()}

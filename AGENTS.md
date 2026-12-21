@@ -2,7 +2,7 @@
 
 ## Project Identity
 - **App:** Chess Mastery — greenfield, zero-cost (Rp0/month), local-first PWA chess training platform.
-- **Language:** UI & Coach in Bahasa Indonesia (standard English chess terms with clear Indonesian explanations). Communicate with the user in concise Bahasa Indonesia.
+- **Language:** Use natural English and standard chess terminology for all UI, curriculum, and Coach feedback. Communicate with the user in concise Bahasa Indonesia.
 - **Isolation:** Never modify, overwrite, or delete the user's previous chess project.
 
 ## Session Start Protocol (MANDATORY)

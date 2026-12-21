@@ -19,7 +19,7 @@ export default defineConfig({
       manifest: {
         name: "Chess Mastery",
         short_name: "Chess Mastery",
-        lang: "id",
+        lang: "en",
         background_color: "#16181a",
         theme_color: "#16181a",
         icons: [192, 512].map((size) => ({

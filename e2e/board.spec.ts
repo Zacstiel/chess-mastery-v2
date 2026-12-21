@@ -14,28 +14,28 @@ test("keyboard, drag, branch, persistence and offline engine", async ({
   await expect(current(page)).toHaveText("e4");
   await square(page, "e7").dragTo(square(page, "e5"), { steps: 10 });
   await expect(current(page)).toHaveText("e5");
-  await page.getByLabel("Langkah sebelumnya").click();
+  await page.getByLabel("Previous move").click();
   await square(page, "c7").click();
   await square(page, "c5").click();
   await expect(current(page)).toHaveText("c5");
   await expect(page.locator(".history")).not.toContainText("e5");
-  await page.getByText("Balik papan").click();
+  await page.getByText("Flip board").click();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);
   await page.reload();
   await expect(current(page)).toHaveText("c5");
-  await expect(page.locator(".player").first()).toContainText("Putih");
+  await expect(page.locator(".player").first()).toContainText("White");
   await expect(page.locator(".line b")).toHaveText(/[+-]?\d+\.\d+/);
-  await page.getByText("Papan baru").click();
-  await page.getByText("Mulai ulang").click();
-  await expect(page.getByText("Belum ada langkah")).toBeVisible();
+  await page.getByText("New board").click();
+  await page.getByText("Reset board").click();
+  await expect(page.getByText("No moves yet")).toBeVisible();
 });
 test("worker failure and manual retry", async ({ page }) => {
   await page.route("**/engine/stockfish.js", (route) => route.abort(), {
     times: 1,
   });
   await page.goto("/");
-  await page.getByText("Coba lagi").click();
+  await page.getByText("Retry").click();
   await expect(page.locator(".line b")).toHaveText(/[+-]?\d+\.\d+/);
 });
 test.describe("mobile", () => {
@@ -57,12 +57,12 @@ test.describe("mobile", () => {
     await expect(page.locator(".line b")).toHaveText(/[+-]?\d+\.\d+/);
     await square(page, "d2").tap();
     await square(page, "d5").tap();
-    await expect(page.getByText("Belum ada langkah")).toBeVisible();
+    await expect(page.getByText("No moves yet")).toBeVisible();
     for (const sq of ["d2", "d4", "d7", "d5", "g1", "f3"])
       await square(page, sq).tap();
     await expect(current(page)).toHaveText("Nf3");
     await expect(page.locator(".line b")).toHaveText(/[+-]?\d+\.\d+/);
-    await expect(page.getByText("Balik papan")).toBeInViewport();
+    await expect(page.getByText("Flip board")).toBeInViewport();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
@@ -71,9 +71,9 @@ test.describe("mobile", () => {
 test("promotion selection, settings and legal move hints", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("switch").click();
-  await page.getByLabel("Pengaturan").click();
+  await page.getByLabel("Settings").click();
   await page.getByText("Slate").click();
-  await page.getByLabel("Tutup").click();
+  await page.getByLabel("Close").click();
   await square(page, "a2").click();
   await expect(square(page, "a4").locator(":scope > div")).toHaveCSS(
     "background-image",
@@ -99,7 +99,7 @@ test("promotion selection, settings and legal move hints", async ({ page }) => {
     "a8",
   ])
     await square(page, sq).click();
-  await page.getByText("Kuda").click();
+  await page.getByText("Knight").click();
   await expect(current(page)).toHaveText("bxa8=N");
   await page.reload();
   await expect(current(page)).toHaveText("bxa8=N");

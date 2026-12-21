@@ -3,7 +3,7 @@ import { Chess } from "chess.js";
 /** Replay a strict SAN prefix from the initial position. Cursor is a ply count. */
 export function replay(moves: string[], cursor: number): Chess {
   if (!Number.isInteger(cursor) || cursor < 0 || cursor > moves.length) {
-    throw new RangeError("Cursor sesi tidak valid");
+    throw new RangeError("Invalid session cursor");
   }
 
   const game = new Chess();
@@ -11,9 +11,7 @@ export function replay(moves: string[], cursor: number): Chess {
     try {
       game.move(moves[i], { strict: true });
     } catch {
-      throw new Error(
-        `Langkah sesi tidak valid pada ply ${i + 1}: ${moves[i]}`,
-      );
+      throw new Error(`Invalid session move at ply ${i + 1}: ${moves[i]}`);
     }
   }
   return game;
@@ -41,15 +39,15 @@ export function play(
   }
 }
 
-/** A short Indonesian summary of whose turn it is and the position outcome. */
+/** A short English summary of whose turn it is and the position outcome. */
 export function status(game: Chess): string {
   if (game.isCheckmate()) {
     return game.turn() === "w"
-      ? "Skakmat — Hitam menang"
-      : "Skakmat — Putih menang";
+      ? "Checkmate. Black wins"
+      : "Checkmate. White wins";
   }
-  if (game.isStalemate()) return "Remis — pat";
-  if (game.isDraw()) return "Remis";
-  const turn = game.turn() === "w" ? "Giliran Putih" : "Giliran Hitam";
-  return game.isCheck() ? `${turn} — skak` : turn;
+  if (game.isStalemate()) return "Stalemate";
+  if (game.isDraw()) return "Draw";
+  const turn = game.turn() === "w" ? "White to move" : "Black to move";
+  return game.isCheck() ? `${turn} in check` : turn;
 }
