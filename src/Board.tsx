@@ -13,6 +13,7 @@ type Props = {
   theme: number;
   locked?: boolean;
   cue?: string;
+  guide?: { from: string; to: string };
   onMove: (from: string, to: string, promotion?: string) => boolean;
 };
 export default function Board({
@@ -22,6 +23,7 @@ export default function Board({
   onMove,
   locked = false,
   cue,
+  guide,
 }: Props) {
   const [selection, select] = useState<Square>();
   const [focus, setFocus] = useState<Square>("e2");
@@ -52,6 +54,13 @@ export default function Board({
       };
     }
   }
+  if (guide)
+    for (const square of [guide.from, guide.to]) {
+      styles[square] = {
+        ...styles[square],
+        boxShadow: "inset 0 0 0 4px #f6b445",
+      };
+    }
   if (keyboard)
     styles[focus] = { ...styles[focus], boxShadow: "inset 0 0 0 4px #1981eb" };
   function drop(from: string, to: string) {
@@ -133,7 +142,17 @@ export default function Board({
             lineHeight: 1,
           },
           squareStyles: styles,
-          allowDrawingArrows: true,
+          allowDrawingArrows: !guide,
+          arrows: guide
+            ? [
+                {
+                  startSquare: guide.from,
+                  endSquare: guide.to,
+                  color: "#eb8c17",
+                },
+              ]
+            : undefined,
+          clearArrowsOnClick: !guide,
           allowAutoScroll: false,
           dragActivationDistance: 5,
           canDragPiece: ({ square }) =>

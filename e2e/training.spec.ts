@@ -14,14 +14,16 @@ test("adaptive placement, London, hints, recovery, scenario and review", async (
   for (const value of [0, 2, 0, 0, 1]) await answer(value);
   await expect(page.getByText("5 / 5")).toBeVisible();
   await page.getByText("Start Today's Training").click();
-  for (const id of core) {
-    await expect(page.locator(".coach__move")).toContainText(lessons[id].san);
-    await next();
-  }
   const move = async (from: string, to: string) => {
     for (const sq of [from, to])
       await page.locator('[data-square="' + sq + '"]').click();
   };
+  for (const id of core) {
+    await expect(page.locator(".bottom button")).toHaveCount(0);
+    await move(lessons[id].from, lessons[id].to);
+    await expect(page.locator(".coach__move")).toContainText(lessons[id].san);
+    await next();
+  }
   await move("e2", "e4");
   await expect(page.getByText(/Valid Alternative/)).toBeVisible();
   await next();

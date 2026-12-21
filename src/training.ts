@@ -133,7 +133,22 @@ export type RecordOfPlay = {
   san: string;
   at: number;
 };
+type Cursor = Pick<
+  Training,
+  | "stage"
+  | "index"
+  | "hint"
+  | "missed"
+  | "played"
+  | "answer"
+  | "queue"
+  | "start"
+  | "startedAt"
+>;
 export type Training = {
+  manual?: boolean;
+  daily?: Cursor;
+  bookmarks?: Partial<Record<Stage, Cursor>>;
   lessonId: string;
   stage: Stage;
   index: number;
@@ -279,6 +294,46 @@ export function resetStep(t: Training, stage: Stage, index = 0): Training {
     answer: undefined,
   };
 }
+function cursor(t: Training): Cursor {
+  const {
+    stage,
+    index,
+    hint,
+    missed,
+    played,
+    answer,
+    queue,
+    start,
+    startedAt,
+  } = t;
+  return {
+    stage,
+    index,
+    hint,
+    missed,
+    played,
+    answer,
+    queue,
+    start,
+    startedAt,
+  };
+}
+export function park(t: Training): Training {
+  const saved = t.manual
+    ? { bookmarks: { ...t.bookmarks, [t.stage]: cursor(t) } }
+    : { daily: cursor(t) };
+  return { ...resetStep(t, "Home"), ...saved, manual: false };
+}
+export function openStage(t: Training, stage: Stage, now: number): Training {
+  const saved = t.bookmarks?.[stage];
+  return {
+    ...resetStep(t, stage),
+    start: t.log.length,
+    startedAt: now,
+    ...saved,
+    manual: true,
+  };
+}
 export function advance(t: Training, now: number): Training {
   const ids = path(t);
   const id = ids[t.index];
@@ -286,18 +341,18 @@ export function advance(t: Training, now: number): Training {
   const quiz = t.stage === "Quiz" || t.stage === "Placement";
   const correct = quiz ? t.answer === prompts[id][4] : true;
   if (t.stage === "Placement") next.answers = [...t.answers, correct];
-  else if (t.stage !== "Learn") {
+  else {
     const outcome: Outcome =
       !correct || t.missed
         ? "failed"
-        : t.hint || t.stage === "Guided"
+        : t.hint || t.stage === "Learn" || t.stage === "Guided"
           ? "assisted"
           : "clean";
     next.log = [
       ...t.log,
       { id, stage: t.stage, outcome, san: t.played, at: now },
     ];
-    if (t.stage !== "Guided") {
+    if (t.stage !== "Learn" && t.stage !== "Guided") {
       const previous = t.due[id];
       const plan = schedule(previous?.level ?? -1, outcome, now);
       // A quiz in the same session cannot promote a review twice.
@@ -306,6 +361,11 @@ export function advance(t: Training, now: number): Training {
     }
   }
   if (t.index + 1 < ids.length) return resetStep(next, t.stage, t.index + 1);
+  if (t.manual) {
+    const bookmarks = { ...t.bookmarks };
+    delete bookmarks[t.stage];
+    return { ...resetStep(next, "Home"), manual: false, bookmarks };
+  }
   if (t.stage === "Placement") return resetStep(next, "Home");
   if (t.stage === "Review" || t.stage === "Quiz")
     return resetStep(next, "Summary");

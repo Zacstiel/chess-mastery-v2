@@ -1,9 +1,9 @@
+import Unit from "./Unit";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   ArrowLeft,
   Lightbulb,
-  Check,
   BookOpen,
   RotateCcw,
   GraduationCap,
@@ -16,6 +16,8 @@ import { playSound } from "./audio";
 import { notes } from "./notes";
 import {
   advance,
+  park,
+  openStage,
   meetsPlan,
   feedback,
   grade,
@@ -52,7 +54,7 @@ export default function TrainingView({
 }) {
   const [state, setState] = useState<Training>();
   const [error, setError] = useState(false);
-  const [paused, pause] = useState(false);
+
   useEffect(() => {
     progress.get(initial.lessonId).then(
       (saved) => setState(saved ?? initial),
@@ -77,12 +79,12 @@ export default function TrainingView({
           Training progress could not be saved. Keep this tab open.
         </p>
       )}
-      {paused || state.stage === "Home" || state.stage === "Summary" ? (
+      {state.stage === "Home" || state.stage === "Summary" ? (
         <Home
           t={state}
           save={save}
-          paused={paused}
-          resume={() => pause(false)}
+          paused={!!state.daily}
+          resume={() => save({ ...state, ...state.daily, daily: undefined })}
         />
       ) : (
         <Exercise
@@ -90,7 +92,7 @@ export default function TrainingView({
           save={save}
           theme={theme}
           sound={sound}
-          home={() => pause(true)}
+          home={() => save(park(state))}
         />
       )}
     </>
@@ -120,7 +122,9 @@ function Home({
   );
   const ready = reviews.filter((id) => t.due[id].dueAt <= now);
   const last = t.log.slice(t.start);
-  const recall = last.filter((a) => a.stage !== "Guided");
+  const recall = last.filter(
+    (a) => a.stage !== "Learn" && a.stage !== "Guided",
+  );
   const clean = recall.filter((a) => a.outcome === "clean").length;
   const assisted = recall.filter((a) => a.outcome === "assisted").length;
   const planScore = last.filter(
@@ -207,39 +211,14 @@ function Home({
           <BookOpen size={18} /> London System · Unit 1
         </div>
         <h2>Building a Flexible London Setup</h2>
-        <ol>
-          {stages.map((stage, i) => (
-            <li key={stage}>
-              <span>{stage}</span>
-              {paused && stage === t.stage ? (
-                <strong>
-                  {t.index + 1} / {path(t).length}
-                </strong>
-              ) : (last.some((a) => a.stage === stage) &&
-                  !(paused && t.stage === stage)) ||
-                (stage === "Learn" &&
-                  last.some((a) => a.stage === "Guided")) ? (
-                <Check size={17} />
-              ) : (
-                <small>
-                  {
-                    [
-                      "8 moves",
-                      "8 moves",
-                      "8 moves",
-                      "3 moves",
-                      "7 moves",
-                      "4 questions",
-                    ][i]
-                  }
-                </small>
-              )}
-            </li>
-          ))}
-        </ol>
+        <Unit
+          log={t.log}
+          active={t.daily?.stage}
+          onSelect={(stage) => save(openStage(t, stage, Date.now()))}
+        />
         {paused ? (
           <button className="primary" onClick={resume}>
-            Resume {t.stage}
+            Resume {t.daily?.stage}
             <ArrowRight size={18} />
           </button>
         ) : (
@@ -306,13 +285,13 @@ function Exercise({
   const kind = played ? grade(id, played) : "";
   const accepted = kind === "Valid Alternative" || kind === "Repertoire move";
   const answered = t.answer !== undefined;
-  const complete = quiz ? answered : learn || accepted;
-  const locked = quiz || learn || !!played;
+  const complete = quiz ? answered : learn ? played === lesson.san : accepted;
+  const locked = quiz || !!played;
   const game = useMemo(() => {
     const g = replay(lesson.moves, lesson.moves.length);
-    if (learn || played) g.move(played || lesson.san);
+    if (played) g.move(played);
     return g;
-  }, [lesson, learn, played]);
+  }, [lesson, played]);
   const hints = [
     ...note.slice(5),
     "Look at " + lesson.to + ".",
@@ -347,13 +326,16 @@ function Exercise({
     window.scrollTo(0, 0);
   }
   const last = t.index === ids.length - 1;
-  const nextLabel = last
-    ? placement
-      ? "View my plan"
-      : t.stage === "Quiz" || t.stage === "Review"
-        ? "View recap"
-        : "Start " + stages[stages.findIndex((s) => s === t.stage) + 1]
-    : "Continue";
+  const nextLabel =
+    last && t.manual
+      ? "Back to Home"
+      : last
+        ? placement
+          ? "View my plan"
+          : t.stage === "Quiz" || t.stage === "Review"
+            ? "View recap"
+            : "Start " + stages[stages.findIndex((s) => s === t.stage) + 1]
+        : "Continue";
   return (
     <main className="lesson">
       <section className="playarea">
@@ -370,11 +352,13 @@ function Exercise({
         </div>
         <div className="boardrow">
           <Board
+            key={t.stage + id}
             game={before ? original : game}
             flipped={false}
             theme={theme}
             onMove={move}
             locked={locked}
+            guide={learn && !played ? lesson : undefined}
             cue={!played && t.hint === 4 ? lesson.to : undefined}
           />
           <div className="files" aria-hidden="true">
@@ -385,7 +369,7 @@ function Exercise({
         </div>
         <div className="lessonfoot">
           <span>{learn ? lesson.san : played || "White to move"}</span>
-          {learn ? (
+          {learn && complete ? (
             <button onClick={() => preview(!before)}>
               <RotateCcw size={15} />
               {before ? "Show move" : "Before move"}
@@ -452,7 +436,7 @@ function Exercise({
                       ? "Building a Flexible London Setup"
                       : goals[t.stage]}
               </h1>
-              {learn ? (
+              {learn && complete ? (
                 <Coach
                   note={note}
                   san={String(lesson.moves.length / 2 + 1) + ". " + lesson.san}
@@ -468,17 +452,27 @@ function Exercise({
                     <>
                       <p>{feedback(id, played)}</p>
                       <p>
-                        {accepted
-                          ? "Credit earned. Return to the model move " +
+                        {learn
+                          ? "Try the highlighted repertoire move " +
                             lesson.san +
-                            " in the model line."
-                          : note[1]}
+                            " to continue."
+                          : accepted
+                            ? "Credit earned. Return to the model move " +
+                              lesson.san +
+                              " in the model line."
+                            : note[1]}
                       </p>
                     </>
                   )}
                 </div>
               ) : (
                 <>
+                  {learn && (
+                    <p>
+                      Play <strong>{lesson.san}</strong> on the board. Follow
+                      the arrow from {lesson.from} to {lesson.to}.
+                    </p>
+                  )}
                   {t.stage === "Scenario" && (
                     <p>
                       {t.index === 0
@@ -527,7 +521,8 @@ function Exercise({
               <ArrowRight size={18} />
             </button>
           ) : (
-            !quiz && (
+            !quiz &&
+            (!learn || !!played) && (
               <button
                 className="secondary"
                 disabled={!played && t.hint === 5}
