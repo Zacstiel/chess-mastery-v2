@@ -94,3 +94,7 @@
 - P11.5 · Prepare and verify offline runtime assets and optional puzzle packs.
 - P11.6 · Ship full-bleed knight icons, deferred PWA updates and accessible recovery.
 - P11.7 · Verify responsive screens and legacy restores, fix focus and board sizing.
+- P11.8 · Dokumentasi instalasi, backup, pembaruan, dan persiapan offline selesai di README.md. Phase 11 selesai.
+- Lulus TypeScript, build produksi, 141 tes unit (28 file), kelima perintah validasi konten dan 39 tes Playwright, termasuk restore v1–v5, penolakan v5 tidak lengkap, update tertunda dan buka ulang offline di tab baru.
+- QA Chromium mencakup sembilan layar × enam viewport (360×800, 390×844, 412×915, 768×1024, 1366×768, 1920×1080). Simulasi 360×680 dan 390×720 memakai inset bawah 24 px. Ikon lolos pemeriksaan opasitas dan zona aman. Launcher Android fisik belum diuji.
+- Precache Workbox 68 entri, 1.240,79 KiB dari batas 1.280 KiB. Sebanyak 26 aset runtime terverifikasi terpisah dari precache. Entry 235,39 kB (75,20 kB gzip).

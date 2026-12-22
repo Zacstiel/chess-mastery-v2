@@ -99,3 +99,12 @@
 - Pada `Curriculum.tsx`, parameter `?review=1&lesson=Y` melompat langsung ke tahap `Transfer` dan mencatat percobaan dengan stage `"review"`, sementara kartu statistik hub (`Completed`, `Due reviews`) disembunyikan di dalam runner pelajaran agar papan catur 8×8 muat utuh di atas lipatan layar `390×844`. Dua sub-agent `flash` membantu unit test `director.test.ts` dan ekstensi E2E `e2e/curriculum.spec.ts`.
 
 
+
+## Phase 11 — Navigasi, data, dan PWA
+
+- Home, Play, Train, Analyze menjadi empat tujuan utama. Quick check dapat dilewati dan dilanjutkan. Penanda opsional `welcome` dan `unitPending` memisahkan pengguna baru dari sesi lama tanpa migrasi. London tetap dapat dipilih, tanpa menentukan pembukaan pengguna baru. Dua agen gpt-6-luna membantu komponen navigasi dan sambutan.
+- Pertahankan react-chessboard. Umpan balik pointer muncul saat disentuh, eksekusi langkah tetap mengikuti input legal. Gunakan tinggi dinamis dan inset bawah untuk perangkat pendek. Kembalikan fokus ke pemicu setelah dialog ditutup.
+- Dexie dan JSON tetap v5. Tolak arsip v5 tanpa `curriculum` sebelum transaksi penggantian data. Pertahankan jalur impor v1–v4.
+- Workbox membatasi precache pada 1.280 KiB. Inventaris dari worker terpasang memakai pola URL yang sama dengan CacheFirst. Periksa ukuran dan SHA-256 aset statis lokal, unduh berurutan, simpan hasil selesai bila dibatalkan. Paket puzzle opsional masuk IndexedDB. Status siap diperiksa ulang saat Settings dibuka.
+- Pembaruan menunggu persetujuan di luar permainan dan dialog. Update now menunggu antrean tulis, meminta aktivasi worker dan memuat ulang tab peminta. Later menunda pembaruan.
+- Logo kuda putih berlatar penuh #174d39 mengikuti arah visual Chess Mentor. Sumber `public/mark.svg` dan generator `node scripts/icons.mjs` menghasilkan favicon 48, Apple 180 serta any dan maskable 192/512. Generator memeriksa opasitas dan radius aman 40% pada maskable.

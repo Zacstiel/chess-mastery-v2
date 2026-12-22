@@ -1,10 +1,9 @@
 # Lanjutkan sesi
 
-Phase 11 berjalan. P11.7 selesai. Lanjutkan P11.8. Verifikasi tes dan push setiap checkpoint.
+Phase 11 selesai sampai P11.8 di master. Berhenti sampai ada arahan baru.
 
-1. Baca `AGENTS.md`, cek `git status`, `git fetch origin`, `git log -8 --oneline`, lalu baca `.agents/skills/usage-efficient/SKILL.md`, `docs/PROGRESS.md`, dan `docs/ROADMAP.md`. Gunakan `rg` untuk `docs/MASTER_SPEC.md` khusus bagian **Phase 11** / QA & PWA checklist.
-2. Route aktif: `/`, `/#train`, `/#openings`, `/#puzzles`, `/#review`, `/#play`, `/#endgame`, `/#curriculum` (mendukung `?module=A..J`, `&testout=1`, `&review=1&lesson=ID`), dan `/#analysis`. Home tetap bersih tanpa tombol baru; review kurikulum jatuh tempo terintegrasi ke `Daily Director` & drawer `Skills`.
-3. Seluruh **10 modul (A–J)** di `src/modules/` aktif (`src/modules/data/module-{a..j}.json`, **30 pelajaran, 30 demo, 90 latihan unik terverifikasi `chess.js` + Stockfish 17.1 Lite**), lazy-loaded dinamis via `src/modules/loader.ts`, dengan prasyarat adaptif (kredit otomatis dari Placement, Opening Academy, Puzzles, Phase 6 Trainers, Endgame Lab, Sparring, dan Game Review) + tombol `Test out` pada seluruh modul.
-4. Skema Dexie **version 5** (`curriculumProgress`, `curriculumAttempts`) dan backup **`schemaVersion: 5`** kompatibel mundur dengan impor v1–v4. Semua chunk `Curriculum*` dan `module-*` masuk `globIgnores` + `runtimeCaching` `CacheFirst` (`curriculum`), menjaga precache di **1.207,21 KiB** (batas ≤ 1,25 MiB) dan entry `index` di **230,94 kB** (`73,55 kB` gzip).
-5. Regresi penuh lulus: `npx tsc --noEmit`, `npm test` (28 file / 140 tes), `npm run validate`, `npm run validate:puzzles`, `npm run validate:review`, `npm run validate:endgames`, `npm run validate:curriculum`, `npm run build`, dan `npm run e2e` (25/25 Playwright lulus).
-6. Langkah berikutnya (**Phase 11 — Polish, PWA Offline & Full Regression QA**): audit responsif lintas 6 ukuran viewport (mobile hingga desktop lebar), audit aksesibilitas keyboard/kontras/screen-reader, uji menyeluruh offline PWA & restore backup v1–v5, optimasi performa cold-start & interaksi, serta pemeriksaan final sebelum rilis.
+- Awali dengan `git status -sb`, `git fetch origin`, `git log -8 --oneline`, protokol AGENTS.md, dan bagian spesifikasi yang relevan saja. Perintah lokal dan regresi ada di README.md.
+- Navigasi utama Home, Play, Train, Analyze. Pengguna baru dapat melewati quick check, masuk Play, atau memilih pembukaan sendiri. Sesi lama tetap dapat dilanjutkan.
+- Dexie dan JSON v5. Backup v1–v4 dapat diimpor. Backup v5 wajib memuat curriculum. Tidak ada migrasi Phase 11.
+- Produksi di HTTPS atau localhost. Settings → Prepare for offline mengunduh aset runtime untuk worker aktif. Paket puzzle opsional. Periksa lagi setelah update atau pembersihan cache.
+- Lihat docs/PROGRESS.md untuk hasil QA dan docs/DECISIONS.md untuk batas precache serta perilaku update. Verifikasi Android memakai emulasi Chromium. Tampilan launcher perangkat fisik belum diperiksa.
