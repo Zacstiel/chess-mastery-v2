@@ -17,6 +17,7 @@ type DetailsProps = {
     next: number | null;
   }[];
   plan: { days: number; goal: string; started: number };
+  patterns?: Record<string, number>;
   onPlan: (days: number, goal: string) => void;
   onReview: () => void;
 };
@@ -47,6 +48,7 @@ export default function Details({
   reviews,
   skills,
   plan,
+  patterns,
   onPlan,
   onReview,
 }: DetailsProps) {
@@ -63,6 +65,10 @@ export default function Details({
     1,
     Math.floor((Date.now() - plan.started) / 86_400_000) + 1,
   );
+  const topPatterns = Object.entries(patterns ?? {})
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name);
 
   function open(next: Panel) {
     setPanel(next);
@@ -199,6 +205,20 @@ export default function Details({
         )}
         {panel === "skills" && (
           <section className="details__body details__skills">
+            <p className="details__pattern">
+              <span>Recurring pattern</span>
+              <span
+                className={
+                  topPatterns.length
+                    ? "details__pattern-value"
+                    : "details__muted"
+                }
+              >
+                {topPatterns.length
+                  ? topPatterns.slice(0, 2).join(" · ")
+                  : "None recorded yet"}
+              </span>
+            </p>
             {skills.length ? (
               skills.map((skill) => (
                 <details className="details__skill" key={skill.name}>

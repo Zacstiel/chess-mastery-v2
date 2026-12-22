@@ -367,6 +367,32 @@ textarea {
   text-align: center;
   padding: 8px;
 }
+.backup {
+  margin: 20px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.backup h3 {
+  margin: 0 0 10px;
+}
+.backup .actions {
+  gap: 8px;
+}
+.backup .secondary {
+  height: 42px;
+  font-size: 14px;
+}
+.backup-status {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+.backup-status.is-error {
+  color: #ec917e;
+}
+.light .backup-status.is-error {
+  color: #9b3724;
+}
 @media (max-width: 900px), (max-height: 600px) {
   header {
     height: 56px;

@@ -2,6 +2,7 @@ import TrainHub from "./TrainHub";
 import { lazy, Suspense } from "react";
 const DrillView = lazy(() => import("./DrillView"));
 import { beginDrill, drillIndex, drills, hub, loadDrillModule } from "./drills";
+import { riskProfile } from "./blunder";
 import { loadLesson, loadUnit } from "./content";
 import Details from "./Details";
 import { daily, breakdown, reviews, startSession } from "./director";
@@ -352,6 +353,7 @@ function Home({
         <Details
           reviews={cards}
           skills={breakdown(t, now)}
+          patterns={riskProfile(t, drillIndex)}
           plan={t.plan!}
           onPlan={(days, goal) =>
             save({ ...t, plan: { days, goal, started: Date.now() } })
@@ -399,43 +401,116 @@ function Home({
             </button>
           </>
         ) : (
-          <>
-            <label className="budget">
-              Time goal{" "}
-              <select
-                value={t.minutes}
-                onChange={(e) => {
-                  const choice = Number(e.target.value);
-                  if (choice) {
-                    save({ ...t, minutes: choice });
-                    return;
-                  }
-                  const minutes = Number(
-                    window.prompt("Time goal in minutes", String(t.minutes)),
-                  );
-                  if (Number.isSafeInteger(minutes) && minutes > 0)
-                    save({ ...t, minutes });
-                }}
-              >
-                {[5, 10, 15, 30, 45, 60, 90].map((n) => (
-                  <option key={n} value={n}>
-                    {n} min
-                  </option>
-                ))}
-                {![5, 10, 15, 30, 45, 60, 90].includes(t.minutes) && (
-                  <option value={t.minutes}>{t.minutes} min</option>
-                )}
-                <option value={0}>Custom</option>
-              </select>
-            </label>
-            <button className="primary" onClick={begin}>
-              Start Today's Training
-              <ArrowRight size={18} />
-            </button>
-          </>
+          <BudgetControl
+            minutes={t.minutes}
+            onChange={(minutes) => save({ ...t, minutes })}
+            onStart={begin}
+          />
         )}
       </section>
     </main>
+  );
+}
+function BudgetControl({
+  minutes,
+  onChange,
+  onStart,
+}: {
+  minutes: number;
+  onChange: (value: number) => void;
+  onStart: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [custom, setCustom] = useState(String(minutes));
+  const [budgetErr, setBudgetErr] = useState("");
+
+  function applyCustom() {
+    const value = Number(custom);
+    if (!Number.isSafeInteger(value) || value < 1 || value > 240) {
+      setBudgetErr("Enter a whole number from 1 to 240.");
+      return;
+    }
+    setBudgetErr("");
+    setEditing(false);
+    onChange(value);
+  }
+
+  return (
+    <>
+      <label className="budget">
+        Time goal{" "}
+        <select
+          value={editing ? 0 : minutes}
+          onChange={(e) => {
+            const choice = Number(e.target.value);
+            if (choice) {
+              setEditing(false);
+              setBudgetErr("");
+              onChange(choice);
+              return;
+            }
+            setCustom(String(minutes));
+            setBudgetErr("");
+            setEditing(true);
+          }}
+        >
+          {[5, 10, 15, 30, 45, 60, 90].map((n) => (
+            <option key={n} value={n}>
+              {n} min
+            </option>
+          ))}
+          {![5, 10, 15, 30, 45, 60, 90].includes(minutes) && (
+            <option value={minutes}>{minutes} min</option>
+          )}
+          <option value={0}>Custom</option>
+        </select>
+      </label>
+      {editing && (
+        <div className="custom-budget">
+          <input
+            type="number"
+            min={1}
+            max={240}
+            inputMode="numeric"
+            aria-label="Custom time goal in minutes"
+            value={custom}
+            autoFocus
+            onChange={(e) => {
+              setCustom(e.target.value);
+              setBudgetErr("");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") applyCustom();
+              if (e.key === "Escape") {
+                setEditing(false);
+                setBudgetErr("");
+              }
+            }}
+          />
+          <button type="button" className="budget-apply" onClick={applyCustom}>
+            Apply
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(false);
+              setBudgetErr("");
+            }}
+          >
+            Cancel
+          </button>
+          {budgetErr && (
+            <p role="alert" className="budget-error">
+              {budgetErr}
+            </p>
+          )}
+        </div>
+      )}
+      <button className="primary" onClick={onStart}>
+        Start Today's Training
+        <ArrowRight size={18} />
+      </button>
+    </>
   );
 }
 function Exercise({
@@ -497,6 +572,24 @@ function Exercise({
     () => replay(lesson.moves, lesson.moves.length),
     [lesson],
   );
+  const [refutation, setRefutation] = useState(false);
+  useEffect(() => {
+    setRefutation(false);
+  }, [played, id, t.stage]);
+  const replySan = played ? lesson.choices[played]?.reply : undefined;
+  const canRefute = Boolean(
+    played && (kind === "Mistake" || kind === "Blunder") && replySan,
+  );
+  const shownBoard = useMemo(() => {
+    if (before) return original;
+    if (canRefute && refutation && replySan) {
+      const g = replay(lesson.moves, lesson.moves.length);
+      g.move(played);
+      g.move(replySan);
+      return g;
+    }
+    return game;
+  }, [before, original, canRefute, refutation, replySan, lesson, played, game]);
   const [now, tick] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => tick(Date.now()), 15000);
@@ -517,6 +610,7 @@ function Exercise({
   }
   function next() {
     preview(false);
+    setRefutation(false);
     save(advance(t, Date.now()));
     window.scrollTo(0, 0);
   }
@@ -554,7 +648,7 @@ function Exercise({
         <div className="boardrow">
           <Board
             key={t.stage + id}
-            game={before ? original : game}
+            game={shownBoard}
             flipped={black}
             theme={theme}
             onMove={move}
@@ -680,6 +774,18 @@ function Exercise({
                               " in the model line."
                             : note[1]}
                       </p>
+                      {canRefute && (
+                        <button
+                          type="button"
+                          className="refutation-btn"
+                          aria-pressed={refutation}
+                          onClick={() => setRefutation((v) => !v)}
+                        >
+                          {refutation
+                            ? "Hide refutation"
+                            : "Show refutation (" + replySan + ")"}
+                        </button>
+                      )}
                     </>
                   )}
                 </div>

@@ -390,3 +390,42 @@ progress::-webkit-progress-value {
 .lessonhead span:last-child {
   text-align: right;
 }
+.refutation-btn {
+  margin-top: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 13px;
+}
+.custom-budget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.custom-budget input {
+  width: 84px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.custom-budget button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.custom-budget .budget-apply {
+  color: var(--accent);
+}
+.budget-error {
+  margin: 0;
+  font-size: 13px;
+  color: #ec917e;
+}
+.light .budget-error {
+  color: #9b3724;
+}

@@ -28,7 +28,14 @@ import "./style.css";
 import { play, replay, status } from "./game";
 import Board, { themes } from "./Board";
 import History from "./History";
-import { defaults, loadSession, saveSession, type Session } from "./store";
+import {
+  defaults,
+  exportBackupData,
+  loadSession,
+  restoreBackupData,
+  saveSession,
+  type Session,
+} from "./store";
 import { useAnalysis } from "./engine";
 import { playSound } from "./audio";
 
@@ -93,10 +100,21 @@ function App({
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
   }, []);
+  useEffect(() => {
+    document.title = analysisPage
+      ? "Chess Mastery · Analysis"
+      : "Chess Mastery";
+  }, [analysisPage]);
   const [session, setSession] = useState(initial);
   const [error, setError] = useState(loadFailed);
   const [modal, setModal] = useState<"settings" | "reset" | "copy">();
   const [copied, setCopied] = useState(false);
+  const [restoreKey, setRestoreKey] = useState(0);
+  const [backupMsg, setBackupMsg] = useState<{
+    text: string;
+    error?: boolean;
+  }>();
+  const fileRef = useRef<HTMLInputElement>(null);
   const { moves, cursor, flipped, sound, light, theme, analysis, bar } =
     session;
   const game = useMemo(() => replay(moves, cursor), [moves, cursor]);
@@ -177,7 +195,51 @@ function App({
       setModal("copy");
     }
   }
-  const close = () => setModal(undefined);
+  async function exportBackup() {
+    try {
+      const [{ serializeBackup }, { initial: initialTraining }] =
+        await Promise.all([import("./backup"), import("./training")]);
+      const data = await exportBackupData(initialTraining);
+      const blob = new Blob([serializeBackup(data.session, data.training)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download =
+        "chess-mastery-backup-" +
+        new Date().toISOString().slice(0, 10) +
+        ".json";
+      link.click();
+      URL.revokeObjectURL(url);
+      setBackupMsg({ text: "Backup downloaded." });
+    } catch {
+      setBackupMsg({ text: "Could not export backup.", error: true });
+    }
+  }
+  async function importBackup(file: File | undefined) {
+    if (!file) return;
+    try {
+      const { parseBackup } = await import("./backup");
+      const parsed = parseBackup(await file.text());
+      if (!parsed.ok) {
+        setBackupMsg({ text: parsed.error, error: true });
+        return;
+      }
+      await restoreBackupData(parsed.session, parsed.training);
+      setSession(parsed.session);
+      setRestoreKey((n) => n + 1);
+      setBackupMsg({ text: "Backup restored." });
+    } catch {
+      setBackupMsg({ text: "Could not restore backup.", error: true });
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+  const close = () => {
+    setBackupMsg(undefined);
+    setModal(undefined);
+  };
   return (
     <div className={"app" + (light ? " light" : "")}>
       <header>
@@ -341,7 +403,7 @@ function App({
         </main>
       ) : (
         <Suspense fallback={<p role="status">Loading training…</p>}>
-          <TrainingView theme={theme} sound={sound} />
+          <TrainingView key={restoreKey} theme={theme} sound={sound} />
         </Suspense>
       )}
       {modal === "settings" && (
@@ -384,6 +446,38 @@ function App({
             Right-click and drag to draw arrows. Use the arrow keys and Enter to
             move pieces.
           </p>
+          <div className="backup">
+            <h3>Local backup</h3>
+            <div className="actions">
+              <button className="secondary" onClick={exportBackup}>
+                Export JSON
+              </button>
+              <button
+                className="secondary"
+                onClick={() => fileRef.current?.click()}
+              >
+                Import JSON
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                aria-label="Import backup JSON file"
+                onChange={(e) => void importBackup(e.target.files?.[0])}
+              />
+            </div>
+            {backupMsg && (
+              <p
+                role="status"
+                className={
+                  "backup-status" + (backupMsg.error ? " is-error" : "")
+                }
+              >
+                {backupMsg.text}
+              </p>
+            )}
+          </div>
           <small>
             Stockfish.js 17.1 Lite · <a href="/engine/GPL.txt">GPLv3</a> ·{" "}
             <a href="https://github.com/nmrugg/stockfish.js/tree/602fd7e1a571a2be71f242942db90483731f2a1f">

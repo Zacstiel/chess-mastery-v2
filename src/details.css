@@ -192,6 +192,23 @@
 .details__skills {
   gap: 0.55rem;
 }
+.details__pattern {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.details__pattern-value {
+  color: var(--accent);
+  font-weight: 650;
+  text-align: right;
+}
 .details__skill {
   flex: 0 0 auto;
   border: 1px solid var(--line);

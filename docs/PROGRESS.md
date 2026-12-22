@@ -33,3 +33,10 @@
 - Train memuat 40 latihan dalam lima modul. Delapan skenario memiliki lima keputusan per skenario. Thinking, Blunder, Positional dan Calculation masing-masing memuat delapan latihan. Hints, FSRS, skill dan Daily Director terintegrasi.
 - chess.js dan Stockfish memvalidasi 72 keputusan baru dan 2.559 pilihan legal. TypeScript, build PWA, 62 tes Vitest dan 10 tes Playwright lulus. QA visual Chromium pada 390×844 dan 1366×768 mencakup Home, Train, Scenario, Thinking dan Calculation.
 - Berhenti setelah Phase 6.
+
+## Pre-Phase 7 Hardening
+
+- Commit `df9ea3e` memperbaiki antrean serial `save()` dan debounce/state in-memory (`Type SAN`, timer skenario), empat bug `Calculation` (sinkronisasi `Tap board ↔ Type SAN` + notasi bernomor, validasi warna & legalitas promosi, forgiving SAN tanpa penalti FSRS untuk salah sintaks, fallback `assess()`/`parseInfo()` untuk forced mate & `mate 0`), spoiler Check 7 `Thinking Process`, pengecualian tahap `Guided` dari `mastery`, label transposisi lintas-course dan backfill `cardKey` migrasi v4, pemindahan CSS `.train-link`, tombol dismiss sesi/review yang diparkir, serta perbaikan minor `DrillView`.
+- Commit `83187d7` menghadirkan persistent singleton Stockfish worker (`searchPosition` dengan antrean `stop` tanpa `Clear Hash` antar-ply), `CacheFirst` runtime caching PWA untuk `/engine/*` (`stockfish-engine`), lazy-load JSON per unit/modul (`src/units/*.json`, `src/unit-skills.json`), dan `safeSan` tervalidasi pada `drills-blunder.json` untuk memutus ketergantungan `blunder.ts → lessons`.
+- Commit 3 menambahkan tombol interaktif `Show refutation` pada kesalahan (`Mistake`/`Blunder`) di `TrainingView` dan `DrillView`, ringkasan `Recurring pattern` dari `riskProfile()` di `Skills`, input inline pengganti `window.prompt()`, `<title>` dinamis, serta backup lokal `Export / Import JSON` tervalidasi dengan pemulihan `Date` `ts-fsrs`.
+- Seluruh pemeriksaan lulus (`tsc --noEmit`, `npm run validate`, Vitest 15 file / 75 tes, `vite build`, Playwright E2E 10/10, serta QA visual Chromium `390×844` dan `1366×768` tanpa overflow horizontal). Siap lanjut ke Phase 7.

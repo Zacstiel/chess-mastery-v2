@@ -187,12 +187,25 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     if (sound) playSound(m.san);
     return true;
   }
+  const [refutation, setRefutation] = useState(false);
+  useEffect(() => {
+    setRefutation(false);
+  }, [d.id, t.played]);
+  const replySan = t.played ? d.choices[t.played]?.reply : undefined;
+  const canRefute = Boolean(
+    showing &&
+      !finished &&
+      t.played &&
+      (d.choices[t.played]?.loss ?? 0) >= 125 &&
+      replySan,
+  );
   const shown = useMemo(() => {
     if (!t.played || d.module === "calculation") return game;
     const g = new Chess(game.fen());
     g.move(t.played);
+    if (canRefute && refutation && replySan) g.move(replySan);
     return g;
-  }, [game, t.played]);
+  }, [game, t.played, d.module, canRefute, refutation, replySan]);
   const last = t.index === t.tasks!.length - 1;
   function leave(extraDraft?: Partial<Draft>) {
     const mergedDraft =
@@ -207,6 +220,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     if (t.manual) location.hash = "train";
   }
   function next() {
+    setRefutation(false);
     save(advance(t, Date.now()));
     if (last && t.manual) location.hash = "train";
     window.scrollTo(0, 0);
@@ -297,10 +311,24 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
                       : " · Try again")}
               </h2>
               {!finished ? (
-                <p>
-                  After {t.played}, consider {d.choices[t.played].reply}.{" "}
-                  {info.cue}
-                </p>
+                <>
+                  <p>
+                    After {t.played}, consider {d.choices[t.played].reply}.{" "}
+                    {info.cue}
+                  </p>
+                  {canRefute && (
+                    <button
+                      type="button"
+                      className="refutation-btn"
+                      aria-pressed={refutation}
+                      onClick={() => setRefutation((v) => !v)}
+                    >
+                      {refutation
+                        ? "Hide refutation"
+                        : "Show refutation (" + replySan + ")"}
+                    </button>
+                  )}
+                </>
               ) : (
                 <>
                   {solved && t.played !== answer && (
@@ -353,7 +381,10 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           ) : showing ? (
             <button
               className="secondary"
-              onClick={() => update({}, { played: "" })}
+              onClick={() => {
+                setRefutation(false);
+                update({}, { played: "" });
+              }}
             >
               Try again
             </button>

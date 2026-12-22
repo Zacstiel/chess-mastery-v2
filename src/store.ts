@@ -57,18 +57,63 @@ export function createWriteQueue<T>(writer: (value: T) => Promise<void>) {
   };
 }
 
+const enqueueDbWrite = createWriteQueue<() => Promise<unknown>>((task) =>
+  task().then(() => undefined),
+);
+
 // The session, skill evidence and card updates share one atomic unit record.
-function commitTrainingRaw(next: Training) {
-  return db.transaction("rw", progress, async () => {
-    const current = await progress.get(next.lessonId);
-    if ((current?.revision ?? 0) + 1 !== next.revision)
-      throw Error("Another tab saved this session.");
-    await progress.put(next);
-  });
+export function commitTraining(next: Training) {
+  return enqueueDbWrite(() =>
+    db.transaction("rw", progress, async () => {
+      const current = await progress.get(next.lessonId);
+      if ((current?.revision ?? 0) + 1 !== next.revision)
+        throw Error("Another tab saved this session.");
+      await progress.put(next);
+    }),
+  );
 }
 
-const enqueueTraining = createWriteQueue(commitTrainingRaw);
+export async function exportBackupData(fallbackTraining: Training) {
+  const [session, training] = await db.transaction(
+    "r",
+    [db.sessions, progress],
+    () =>
+      Promise.all([
+        db.sessions.get("board"),
+        progress.get(fallbackTraining.lessonId),
+      ]),
+  );
+  return {
+    session: session ? { ...defaults, ...session } : defaults,
+    training: training ?? fallbackTraining,
+  };
+}
 
-export function commitTraining(next: Training) {
-  return enqueueTraining(next);
+export function restoreBackupData(
+  session: Session,
+  training: Training,
+): Promise<Training> {
+  return new Promise<Training>((resolve, reject) => {
+    void enqueueDbWrite(async () => {
+      try {
+        const restored = await db.transaction(
+          "rw",
+          [db.sessions, progress],
+          async () => {
+            const current = await progress.get(training.lessonId);
+            const next: Training = {
+              ...training,
+              revision: (current?.revision ?? 0) + 1,
+            };
+            await db.sessions.put(session);
+            await progress.put(next);
+            return next;
+          },
+        );
+        resolve(restored);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
 }
