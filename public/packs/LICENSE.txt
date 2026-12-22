@@ -1,0 +1,19 @@
+Puzzle Data License & Attribution
+================================
+
+All puzzle positions and move sequences bundled under public/packs/ are
+derived from the Lichess Open Puzzle Database:
+
+  Source:  https://database.lichess.org/#puzzles
+  Mirror:  https://github.com/mcognetta/lichess-combined-puzzle-game-db
+  License: Creative Commons Zero v1.0 Universal (CC0 1.0)
+           https://creativecommons.org/publicdomain/zero/1.0/
+
+Under CC0 1.0 Universal, the original dataset has been dedicated to the
+public domain worldwide without copyright or database rights restrictions.
+All puzzles in these packs were filtered to ratings 600-1600, validated for
+full legality and checkmate accuracy with chess.js, and verified with local
+Stockfish 17.1 Lite (MultiPV 2) analysis.
+
+No raw game archives or player account metadata are redistributed in these
+offline puzzle packs.

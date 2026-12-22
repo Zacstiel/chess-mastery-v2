@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "source": "Lichess Open Puzzle Database (via CC0 GitHub mirror)",
+  "generatedAt": "2026-12-22T07:47:25.854Z",
+  "packs": [
+    {
+      "id": "starter-fundamentals",
+      "version": 1,
+      "title": "Starter Tactics",
+      "description": "Build instant tactical vision with hanging pieces, forks, and simple checkmates.",
+      "ratingRange": [
+        600,
+        1000
+      ],
+      "themes": [
+        "hangingPiece",
+        "mateIn1",
+        "fork",
+        "backRankMate"
+      ],
+      "count": 60,
+      "bytes": 26408,
+      "checksum": "9e2ed0d2ef119a23f503e0099b4490f270238bb7a7953cbcf5a116123c806c6f",
+      "url": "/packs/starter-fundamentals.json"
+    },
+    {
+      "id": "forks-loose-pieces",
+      "version": 1,
+      "title": "Forks & Loose Pieces",
+      "description": "Punish undefended pieces and double attacks across club-level positions.",
+      "ratingRange": [
+        800,
+        1400
+      ],
+      "themes": [
+        "fork",
+        "hangingPiece"
+      ],
+      "count": 55,
+      "bytes": 24499,
+      "checksum": "3b5bf7aaf33f31ca85645a7dead44c2c11120a7bb5ed2812a39a406137920768",
+      "url": "/packs/forks-loose-pieces.json"
+    },
+    {
+      "id": "pins-skewers-discovery",
+      "version": 1,
+      "title": "Pins, Skewers & Discovery",
+      "description": "Spot tactical geometry along files, ranks, and diagonals to win material.",
+      "ratingRange": [
+        900,
+        1500
+      ],
+      "themes": [
+        "pin",
+        "skewer",
+        "discoveredAttack",
+        "xRayAttack"
+      ],
+      "count": 55,
+      "bytes": 25094,
+      "checksum": "694e9d2d7824e7219efbc3f51d537fb45338207b4d66f6f48af42bb6864b0ee5",
+      "url": "/packs/pins-skewers-discovery.json"
+    },
+    {
+      "id": "checkmate-patterns",
+      "version": 1,
+      "title": "Checkmate Patterns",
+      "description": "Sharpen forcing finishes including mate in one, mate in two, and back-rank mates.",
+      "ratingRange": [
+        700,
+        1500
+      ],
+      "themes": [
+        "mateIn1",
+        "mateIn2",
+        "backRankMate",
+        "smotheredMate"
+      ],
+      "count": 55,
+      "bytes": 24270,
+      "checksum": "2526e3d7cee85a3c7c29158520e2d33d0e6cccf2398f2d7c3f4cc40be0127b01",
+      "url": "/packs/checkmate-patterns.json"
+    },
+    {
+      "id": "club-defense-calculation",
+      "version": 1,
+      "title": "Club Defense & Calculation",
+      "description": "Solve defensive saves, trapped pieces, deflections, sacrifices, and endgame tactics.",
+      "ratingRange": [
+        1100,
+        1600
+      ],
+      "themes": [
+        "defensiveMove",
+        "trappedPiece",
+        "deflection",
+        "attraction",
+        "sacrifice",
+        "endgame"
+      ],
+      "count": 55,
+      "bytes": 25142,
+      "checksum": "713c6d875437dfbeaddd73581b9496feff880488d51bb5a96ffd18f0131a8b48",
+      "url": "/packs/club-defense-calculation.json"
+    }
+  ]
+}

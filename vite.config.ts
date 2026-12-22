@@ -32,7 +32,7 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         globPatterns: ["**/*.{html,js,css,png,woff2,txt}"],
-        globIgnores: ["engine/stockfish.*"],
+        globIgnores: ["engine/stockfish.*", "packs/**"],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith("/engine/"),
