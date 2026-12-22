@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import "./details.css";
@@ -86,6 +87,17 @@ export default function Details({
     .sort((a, b) => b[1] - a[1])
     .map(([name]) => name);
 
+  useEffect(() => {
+    const show = () => {
+      if (location.hash === "#training?reviews") {
+        open("review");
+        history.replaceState(null, "", "#training");
+      }
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
+  }, [plan.days, plan.goal]);
   function open(next: Panel) {
     setPanel(next);
     setDays(plan.days);
@@ -244,7 +256,9 @@ export default function Details({
                   onOpenWeakPuzzles(weakPuzzleFocus.theme);
                 }}
               >
-                <span>Practice {weakPuzzleFocus.label.toLowerCase()} puzzles</span>
+                <span>
+                  Practice {weakPuzzleFocus.label.toLowerCase()} puzzles
+                </span>
                 <span aria-hidden="true">→</span>
               </button>
             )}

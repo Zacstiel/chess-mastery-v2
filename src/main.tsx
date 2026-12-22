@@ -27,6 +27,7 @@ import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
 import { play, replay, status } from "./game";
 import Board, { themes } from "./Board";
+import Navigation from "./Navigation";
 import History from "./History";
 import {
   defaults,
@@ -102,6 +103,7 @@ function App({
   const [analysisPage, setPage] = useState(location.hash === "#analysis");
   useEffect(() => {
     const changed = () => {
+      window.scrollTo(0, 0);
       setPage(location.hash === "#analysis");
       setRoute(location.hash);
     };
@@ -280,9 +282,7 @@ function App({
             Chess <span>Mastery</span>
           </b>
         </div>
-        <a className="pageLink" href={analysisPage ? "#training" : "#analysis"}>
-          {analysisPage ? "Training" : "Analysis"}
-        </a>
+        <Navigation route={route} />
         <div className="tools">
           <Icon
             label={sound ? "Mute sound" : "Enable sound"}
@@ -307,7 +307,7 @@ function App({
         </div>
       )}
       {analysisPage ? (
-        <main>
+        <main className="analysisPage">
           <section className="playarea" aria-label={status(game)}>
             {player(flipped)}
             <div className="boardrow">
@@ -336,6 +336,9 @@ function App({
           </section>
           <aside>
             <section className="engine">
+              <p className="analysis-help">
+                Free analysis · Play both sides and explore variations.
+              </p>
               <a className="pageLink" href="#review">
                 Game review
               </a>

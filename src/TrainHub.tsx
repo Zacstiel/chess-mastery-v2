@@ -6,7 +6,6 @@ import {
   ChevronDown,
   CircleDot,
   Dumbbell,
-  Puzzle,
 } from "lucide-react";
 import "./trainhub.css";
 
@@ -62,6 +61,31 @@ export default function TrainHub({ modules, home, start, puzzles }: Props) {
       </section>
 
       <section className="train-hub__modules" aria-label="Training modules">
+        <div className="hub-groups">
+          <section>
+            <h2>Learn</h2>
+            <a href="#curriculum" aria-label="Open Modules A–J →">
+              Curriculum A–J
+            </a>
+            <a href="#openings">Opening Academy</a>
+          </section>
+          <section>
+            <h2>Practice</h2>
+            {puzzles && (
+              <button aria-label="Open puzzles" onClick={puzzles.open}>
+                Tactical Puzzles
+              </button>
+            )}
+            <a href="#endgame">Endgame Lab</a>
+          </section>
+          <section>
+            <h2>Review</h2>
+            <a href="#review">Game Review</a>
+            <a href="#review?mode=mistakes">Mistake Lab</a>
+            <a href="#training?reviews">Scheduled reviews</a>
+          </section>
+        </div>
+        <h2 className="hub-title">Improve your thinking</h2>
         {modules.map((module, index) => {
           const complete = module.total > 0 && module.done >= module.total;
           const isExpanded = expanded === module.id;
@@ -142,57 +166,6 @@ export default function TrainHub({ modules, home, start, puzzles }: Props) {
             </article>
           );
         })}
-        <article className="train-module">
-          <h2>Play &amp; improve</h2>
-          <a className="train-module__puzzles-btn" href="#play">
-            Play against a bot →
-          </a>
-          <a className="train-module__puzzles-btn" href="#endgame">
-            Endgame Lab →
-          </a>
-        </article>
-        <article className="train-module">
-          <h2>Game Review</h2>
-          <a className="train-module__puzzles-btn" href="#review">
-            Review a game →
-          </a>
-          <a className="train-module__puzzles-btn" href="#review?mode=mistakes">
-            Mistake Lab →
-          </a>
-        </article>
-        <article className="train-module">
-          <h2>Academy Curriculum</h2>
-          <a className="train-module__puzzles-btn" href="#curriculum">
-            Open Modules A–J →
-          </a>
-        </article>
-        {puzzles && (
-          <article className="train-module" key="tactical-puzzles">
-            <div className="train-module__top">
-              <span className="train-module__number" aria-hidden="true">
-                <Puzzle size={17} />
-              </span>
-              <div className="train-module__copy">
-                <h2>Tactical Puzzles</h2>
-                <p>
-                  Offline tactical packs, adaptive rating, Survival mode, and
-                  weak-theme focus.
-                </p>
-              </div>
-              <span className="train-module__count">Offline</span>
-            </div>
-            <div className="train-module__actions">
-              <button
-                className="train-module__puzzles-btn"
-                type="button"
-                onClick={puzzles.open}
-              >
-                Open puzzles
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </article>
-        )}
       </section>
     </main>
   );
