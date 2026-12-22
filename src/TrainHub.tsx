@@ -160,6 +160,12 @@ export default function TrainHub({ modules, home, start, puzzles }: Props) {
             Mistake Lab →
           </a>
         </article>
+        <article className="train-module">
+          <h2>Academy Curriculum</h2>
+          <a className="train-module__puzzles-btn" href="#curriculum">
+            Open Modules A–J →
+          </a>
+        </article>
         {puzzles && (
           <article className="train-module" key="tactical-puzzles">
             <div className="train-module__top">

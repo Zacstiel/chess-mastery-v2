@@ -39,6 +39,7 @@ import {
 import { useAnalysis } from "./engine";
 import { playSound } from "./audio";
 
+const Curriculum = lazy(() => import("./modules/Curriculum"));
 const Endgame = lazy(() => import("./endgame/Endgame"));
 const Play = lazy(() => import("./play/Play"));
 const Review = lazy(() => import("./review/Review"));
@@ -112,7 +113,9 @@ function App({
       ? "Chess Mastery · Analysis"
       : route.startsWith("#review")
         ? "Chess Mastery · Game Review"
-        : "Chess Mastery";
+        : route.startsWith("#curriculum")
+          ? "Chess Mastery · Curriculum"
+          : "Chess Mastery";
   }, [analysisPage, route]);
   const [session, setSession] = useState(initial);
   const [error, setError] = useState(loadFailed);
@@ -434,7 +437,9 @@ function App({
         </main>
       ) : (
         <Suspense fallback={<p role="status">Loading training…</p>}>
-          {route.split("?")[0] === "#endgame" ? (
+          {route.split("?")[0] === "#curriculum" ? (
+            <Curriculum theme={theme} sound={sound} key={restoreKey} />
+          ) : route.split("?")[0] === "#endgame" ? (
             <Endgame theme={theme} sound={sound} key={route + restoreKey} />
           ) : route === "#play" ? (
             <Play theme={theme} sound={sound} key={restoreKey} />
