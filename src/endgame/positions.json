@@ -1,0 +1,300 @@
+[
+  {
+    "title": "Close the box",
+    "fen": "7k/8/5K2/6Q1/8/8/8/8 w - - 0 1",
+    "side": "w",
+    "objective": "mate",
+    "tip": "Take away escape squares, then deliver check with the queen protected.",
+    "group": "Queen mate",
+    "limit": 15,
+    "demo": [
+      "Qg7#"
+    ],
+    "score": 10000,
+    "wdl": null,
+    "expected": "w",
+    "checkpoint": ""
+  },
+  {
+    "title": "Bring your king",
+    "fen": "8/8/4k3/8/2K5/5Q2/8/8 w - - 0 1",
+    "side": "w",
+    "objective": "mate",
+    "tip": "Use the queen to restrict the king. Approach with your own king before giving checks.",
+    "group": "Queen mate",
+    "limit": 15,
+    "demo": [
+      "Qf4",
+      "Kd7",
+      "Qf6",
+      "Kc7"
+    ],
+    "score": 980,
+    "wdl": null,
+    "expected": "w",
+    "checkpoint": ""
+  },
+  {
+    "title": "Leave an escape",
+    "fen": "8/8/6q1/8/4k3/8/8/2K5 b - - 1 1",
+    "side": "b",
+    "objective": "mate",
+    "tip": "Leave a legal move until you are ready to deliver mate.",
+    "group": "Queen mate",
+    "limit": 15,
+    "demo": [
+      "Qg2",
+      "Kb1",
+      "Qd2",
+      "Ka1"
+    ],
+    "score": 10000,
+    "wdl": null,
+    "expected": "b",
+    "checkpoint": ""
+  },
+  {
+    "title": "Seal the rank",
+    "fen": "5k2/8/5K2/8/8/8/8/R7 w - - 0 1",
+    "side": "w",
+    "objective": "mate",
+    "tip": "Use the opposition. Check along the back rank when your king covers the exits.",
+    "group": "Rook mate",
+    "limit": 25,
+    "demo": [
+      "Ra8#"
+    ],
+    "score": 10000,
+    "wdl": null,
+    "expected": "w",
+    "checkpoint": ""
+  },
+  {
+    "title": "Shrink the box",
+    "fen": "8/8/4k3/8/7R/1K6/8/8 w - - 0 1",
+    "side": "w",
+    "objective": "mate",
+    "tip": "Protect the rook while reducing the space available to the king.",
+    "group": "Rook mate",
+    "limit": 25,
+    "demo": [
+      "Kb2",
+      "Kf7",
+      "Rh8",
+      "Ke6"
+    ],
+    "score": 462,
+    "wdl": null,
+    "expected": "w",
+    "checkpoint": ""
+  },
+  {
+    "title": "Wait for opposition",
+    "fen": "8/8/6k1/r7/8/8/3K4/8 b - - 1 1",
+    "side": "b",
+    "objective": "mate",
+    "tip": "Use a waiting move to line up the kings before checking.",
+    "group": "Rook mate",
+    "limit": 25,
+    "demo": [
+      "Ra3",
+      "Kc2",
+      "Kf6",
+      "Kd2"
+    ],
+    "score": 444,
+    "wdl": null,
+    "expected": "b",
+    "checkpoint": ""
+  },
+  {
+    "title": "Occupy the sixth rank",
+    "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+    "side": "w",
+    "objective": "win",
+    "tip": "Keep your king ahead of the pawn and use the sixth rank.",
+    "group": "Pawn endings",
+    "limit": 20,
+    "demo": [
+      "Kf6",
+      "Kd8",
+      "Kf7",
+      "Kc7"
+    ],
+    "score": 1147,
+    "wdl": "w",
+    "expected": "w",
+    "checkpoint": ""
+  },
+  {
+    "title": "Take the opposition",
+    "fen": "8/4k3/8/8/4K3/4P3/8/8 b - - 1 1",
+    "side": "b",
+    "objective": "draw",
+    "tip": "Stay in front and mirror the attacking king.",
+    "group": "Pawn endings",
+    "limit": 20,
+    "demo": [
+      "Ke6",
+      "Kd4",
+      "Kd6",
+      "e4"
+    ],
+    "score": -3,
+    "wdl": "draw",
+    "expected": "draw",
+    "checkpoint": ""
+  },
+  {
+    "title": "Find the key square",
+    "fen": "8/4k3/8/2K5/2P5/8/8/8 w - - 0 1",
+    "side": "w",
+    "objective": "win",
+    "tip": "Reach a key square with your king before pushing.",
+    "group": "Pawn endings",
+    "limit": 20,
+    "demo": [
+      "Kc6",
+      "Ke6",
+      "c5",
+      "Ke7"
+    ],
+    "score": 715,
+    "wdl": "w",
+    "expected": "w",
+    "checkpoint": ""
+  },
+  {
+    "title": "Hold the corner",
+    "fen": "k7/8/K7/P7/8/8/8/8 b - - 1 1",
+    "side": "b",
+    "objective": "draw",
+    "tip": "Keep the king near the promotion corner against a rook pawn.",
+    "group": "Pawn endings",
+    "limit": 20,
+    "demo": [
+      "Kb8",
+      "Kb6",
+      "Ka8",
+      "Kc6"
+    ],
+    "score": -4,
+    "wdl": "draw",
+    "expected": "draw",
+    "checkpoint": ""
+  },
+  {
+    "title": "Use a spare tempo",
+    "fen": "8/8/8/8/4p3/4k3/8/4K3 b - - 1 1",
+    "side": "b",
+    "objective": "win",
+    "tip": "Use the pawn tempo to force the opposing king aside.",
+    "group": "Pawn endings",
+    "limit": 20,
+    "demo": [
+      "Kf3",
+      "Kf1",
+      "e3",
+      "Ke1"
+    ],
+    "score": 1157,
+    "wdl": "b",
+    "expected": "b",
+    "checkpoint": ""
+  },
+  {
+    "title": "Block the file",
+    "fen": "8/8/8/8/3k4/3p4/8/3K4 w - - 0 1",
+    "side": "w",
+    "objective": "draw",
+    "tip": "Block the pawn and avoid stepping away from its file too early.",
+    "group": "Pawn endings",
+    "limit": 20,
+    "demo": [
+      "Kd2",
+      "Kc4",
+      "Kd1",
+      "Kc5"
+    ],
+    "score": 0,
+    "wdl": "draw",
+    "expected": "draw",
+    "checkpoint": ""
+  },
+  {
+    "title": "Lucena · build a bridge",
+    "fen": "2K5/2P1k3/8/8/8/8/r7/3R4 w - - 0 1",
+    "side": "w",
+    "objective": "win",
+    "tip": "Cut off the king. Prepare a rook shield on the fourth rank against side checks.",
+    "group": "Rook endings",
+    "limit": 25,
+    "demo": [
+      "Rb1",
+      "Re2",
+      "Kb7",
+      "Rc2"
+    ],
+    "score": 454,
+    "wdl": null,
+    "expected": "w",
+    "checkpoint": "8/1KP1k3/8/8/8/8/4r3/1R6 b - -"
+  },
+  {
+    "title": "Philidor · sixth rank",
+    "fen": "4k3/7r/8/4K3/4P3/8/8/R7 b - - 1 1",
+    "side": "b",
+    "objective": "draw",
+    "tip": "Place the rook on the sixth rank while your king guards the promotion square.",
+    "group": "Rook endings",
+    "limit": 25,
+    "demo": [
+      "Rh6",
+      "Ra8+",
+      "Kf7",
+      "Ra7+"
+    ],
+    "score": -18,
+    "wdl": null,
+    "expected": "draw",
+    "checkpoint": "4k3/8/7r/4K3/4P3/8/8/R7 w - -"
+  },
+  {
+    "title": "Active rook · skewer",
+    "fen": "8/4k2r/8/8/8/3K4/8/R7 w - - 0 1",
+    "side": "w",
+    "objective": "win",
+    "tip": "Look for a forcing capture or check before improving your king.",
+    "group": "Rook endings",
+    "limit": 25,
+    "demo": [
+      "Ra7+",
+      "Kd6",
+      "Rxh7",
+      "Ke6"
+    ],
+    "score": 459,
+    "wdl": null,
+    "expected": "w",
+    "checkpoint": "8/7R/3k4/8/8/3K4/8/8 b - -"
+  },
+  {
+    "title": "Checking distance",
+    "fen": "4k3/8/4K3/4P3/8/8/7r/R7 b - - 1 1",
+    "side": "b",
+    "objective": "draw",
+    "tip": "Check from a distance once the pawn advances. Keep your rook out of reach.",
+    "group": "Rook endings",
+    "limit": 25,
+    "demo": [
+      "Rh6+",
+      "Kd5",
+      "Ke7",
+      "Ra2"
+    ],
+    "score": -12,
+    "wdl": null,
+    "expected": "draw",
+    "checkpoint": "8/4k3/7r/3KP3/8/8/8/R7 w - -"
+  }
+]
