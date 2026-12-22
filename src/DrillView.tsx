@@ -1,3 +1,4 @@
+import { strategy } from "./strategy";
 import { risk } from "./blunder";
 import ScanPanel from "./ScanPanel";
 import { scan } from "./scan";
@@ -49,7 +50,7 @@ function explain(d: Drill) {
     .filter(([, v]) => v.loss >= 150)
     .sort((a, b) => a[1].loss - b[1].loss)[0];
   return [
-    info.goal,
+    strategy(d)[0]?.why ?? info.goal,
     m.san + " moves from " + m.from + " to " + m.to + "." + target,
     "Expect " +
       reply.san +
@@ -106,7 +107,12 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     "Play " + answer + ". " + info.goal,
   ];
   const panel = { d, t, draft, update };
-  const questions = d.module === "blunder" ? risk(d) : scan(d, t);
+  const questions =
+    d.module === "positional"
+      ? strategy(d)
+      : d.module === "blunder"
+        ? risk(d)
+        : scan(d, t);
   const ready = (draft.checks ?? 0) >= questions.length;
   const clock = useRef<() => void>(() => {});
   clock.current = () => {
@@ -246,6 +252,14 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
                     You chose the safer move. Switch sides and punish{" "}
                     {d.moves.at(-1)} on the board.
                   </p>
+                ))}
+              {d.module === "positional" &&
+                (ready ? (
+                  <p>
+                    {questions[0].right}. Play the move that supports your plan.
+                  </p>
+                ) : (
+                  <ScanPanel {...panel} questions={questions} />
                 ))}
               {d.module === "thinking" && (
                 <ScanPanel {...panel} questions={questions} />

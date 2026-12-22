@@ -76,3 +76,10 @@ it("grounds blunder checks in validated alternatives and records recurring error
   const t = advance({ ...beginDrill(home, "blunder"), missed: true }, now);
   expect(riskProfile(t, drills)["Loose piece"]).toBe(2);
 });
+import { strategy } from "./strategy";
+it("provides eight distinct positional plans with board-specific explanations", () => {
+  const questions = Object.values(drills).flatMap(strategy);
+  expect(questions).toHaveLength(8);
+  expect(new Set(questions.map((q) => q.why)).size).toBe(8);
+  for (const q of questions) expect(q.right).not.toBe(q.wrong);
+});
