@@ -157,6 +157,8 @@ type Cursor = Pick<
 >;
 export type Task = { stage: Stage; id: string };
 export type Training = {
+  unitPending?: boolean;
+  welcome?: boolean;
   draft?: Draft;
   drillBookmarks?: Record<string, Cursor>;
   unitId?: string;
@@ -233,6 +235,7 @@ export function switchUnit(t: Training, id: string): Training {
   return {
     ...resetStep(t, "Home"),
     unitId: id,
+    unitPending: false,
     parked,
     bookmarks: target?.bookmarks,
     daily: target?.daily,

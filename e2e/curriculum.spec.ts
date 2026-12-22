@@ -50,6 +50,7 @@ for (const [width, height] of [
 
       // 1. Complete 5-step placement on / (5/5 credits Modules A & B via Placement)
       await page.goto("/");
+      await page.getByRole("button", { name: "Start quick check" }).click();
       for (const i of [0, 2, 0, 0, 1]) {
         await page.locator(".answers button").nth(i).click();
         await page.locator(".bottom button").click();
@@ -91,9 +92,7 @@ for (const [width, height] of [
       await expect(cards.nth(0)).toContainText("Credited via Placement");
       await expect(cards.nth(1)).toContainText("Credited via Placement");
       for (const [code, title] of BATCH_3_MODULES) {
-        await expect(
-          cards.getByRole("heading", { name: title }),
-        ).toBeVisible();
+        await expect(cards.getByRole("heading", { name: title })).toBeVisible();
         await expect(
           page.getByRole("button", { name: `Open Module ${code}: ${title}` }),
         ).toBeVisible();
@@ -118,9 +117,7 @@ for (const [width, height] of [
       // Demo
       await page.getByRole("button", { name: "Step", exact: true }).click();
       await expect(page.locator(".curr-objective")).toHaveText("Step 1 of 1");
-      await page
-        .getByRole("button", { name: /Start Guided practice/ })
-        .click();
+      await page.getByRole("button", { name: /Start Guided practice/ }).click();
 
       // Guided: common mistake O-O (e1 -> g1), Hint, then best Bxd5 (c4 -> d5)
       await page.locator('[data-square="e1"]').click();
@@ -296,6 +293,7 @@ test.describe("Curriculum Batch 3 mobile flows", () => {
 
     // 1. Seed a completed placement on / and a due F1 card in curriculumProgress
     await page.goto("/");
+    await page.getByRole("button", { name: "Start quick check" }).click();
     for (const i of [0, 2, 0, 0, 1]) {
       await page.locator(".answers button").nth(i).click();
       await page.locator(".bottom button").click();
@@ -349,9 +347,9 @@ test.describe("Curriculum Batch 3 mobile flows", () => {
 
     await dialog.getByRole("button", { name: /Review Module F/ }).click();
     await expect(page).toHaveURL(/#curriculum\?module=F&review=1/);
-    await expect(
-      page.locator('.curr-step[aria-current="step"]'),
-    ).toHaveText("Transfer");
+    await expect(page.locator('.curr-step[aria-current="step"]')).toHaveText(
+      "Transfer",
+    );
     await expect(page.locator(".curr-turn strong")).toHaveText(
       "Transfer test (unseen)",
     );
@@ -363,9 +361,8 @@ test.describe("Curriculum Batch 3 mobile flows", () => {
     ).toBeVisible();
     await page.getByRole("button", { name: /Start Today's Training/ }).click();
     await expect(page).toHaveURL(/#curriculum\?module=F&review=1/);
-    await expect(
-      page.locator('.curr-step[aria-current="step"]'),
-    ).toHaveText("Transfer");
+    await expect(page.locator('.curr-step[aria-current="step"]')).toHaveText(
+      "Transfer",
+    );
   });
 });
-

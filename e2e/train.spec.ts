@@ -23,6 +23,7 @@ for (const [width, height] of [
     }) => {
       test.setTimeout(90000);
       await page.goto("/");
+      await page.getByRole("button", { name: "Start quick check" }).click();
       for (const i of [0, 2, 0, 0, 1]) {
         await page.locator(".answers button").nth(i).click();
         await page.locator(".bottom button").click();

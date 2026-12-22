@@ -178,7 +178,10 @@ function validateTraining(raw: unknown): Training | null {
     return null;
   }
   if (
+    (raw.unitPending !== undefined && typeof raw.unitPending !== "boolean") ||
+    (raw.welcome !== undefined && typeof raw.welcome !== "boolean") ||
     !Array.isArray(raw.answers) ||
+    raw.answers.length > 5 ||
     !raw.answers.every((v) => typeof v === "boolean")
   ) {
     return null;

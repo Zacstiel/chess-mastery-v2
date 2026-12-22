@@ -89,3 +89,4 @@
 
 - P11.1 · Reject incomplete v5 archives and enforce the precache budget.
 - P11.2 · Add direct Play and four primary routes with grouped training tools.
+- P11.3 · Make placement optional and let learners choose their opening.

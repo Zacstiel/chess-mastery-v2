@@ -1,0 +1,206 @@
+.welcome {
+  width: 100%;
+  min-height: calc(100dvh - 128px);
+  display: grid;
+  grid-template-columns: minmax(0, 450px) 230px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(42px, 8vw, 112px);
+  padding: 24px 28px 80px;
+}
+.welcome__content {
+  width: 100%;
+  max-width: 450px;
+}
+.welcome__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+.welcome__eyebrow-mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.welcome__content h1 {
+  display: block;
+  margin: 15px 0 10px;
+  max-width: 12ch;
+  font-size: clamp(34px, 4vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+}
+.welcome__lead {
+  max-width: 43ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.welcome__choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.welcome__choice {
+  width: 100%;
+  min-height: 68px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 13px;
+  padding: 11px 14px;
+  text-align: left;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.welcome__choice:hover {
+  border-color: var(--accent);
+}
+.welcome__choice--primary {
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.welcome__choice-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.welcome__choice-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.welcome__choice-copy strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.welcome__choice-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 450;
+}
+.welcome__arrow {
+  flex: none;
+  align-self: center;
+  color: var(--muted);
+}
+.welcome__reassurance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 17px 0 0 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.welcome__reassurance svg {
+  color: var(--accent);
+}
+.welcome__skip {
+  justify-content: flex-start;
+  min-height: 40px;
+  gap: 7px;
+  padding: 0 3px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.welcome__skip:hover {
+  color: var(--text);
+}
+.welcome__art {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.welcome__board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(100%, 220px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.14);
+}
+.welcome__board span {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 27%, var(--panel));
+  font-family: Georgia, serif;
+  font-size: 37px;
+  line-height: 1;
+}
+.welcome__board span.is-dark {
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+}
+.welcome__art-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.welcome__art-caption i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.welcome button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .welcome {
+    grid-template-columns: minmax(0, 440px);
+    gap: 0;
+    min-height: calc(100dvh - 112px);
+    padding: 24px 20px 72px;
+  }
+  .welcome__art {
+    display: none;
+  }
+  .welcome__content h1 {
+    font-size: clamp(34px, 9vw, 42px);
+  }
+  .welcome__choices {
+    margin-top: 20px;
+  }
+}
+@media (max-height: 720px) {
+  .welcome {
+    padding-top: 12px;
+    padding-bottom: 64px;
+  }
+  .welcome__content h1 {
+    margin-top: 11px;
+    margin-bottom: 7px;
+    font-size: clamp(32px, 4vw, 40px);
+  }
+  .welcome__choices {
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .welcome__choice {
+    min-height: 62px;
+  }
+  .welcome__reassurance {
+    margin-top: 12px;
+  }
+}

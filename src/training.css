@@ -429,3 +429,6 @@ progress::-webkit-progress-value {
 .light .budget-error {
   color: #9b3724;
 }
+.check-link{color:var(--accent);font-size:13px;min-height:44px;padding:0 3px}
+.first-unit .academy-link{margin:0 auto}
+.first-unit button.primary{width:100%;min-height:48px}

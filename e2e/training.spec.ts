@@ -15,6 +15,7 @@ test("adaptive placement, London, hints, recovery, scenario and review", async (
 }) => {
   test.setTimeout(120000);
   await page.goto("/");
+  await page.getByRole("button", { name: "Start quick check" }).click();
   const next = () => page.locator(".bottom button").click();
   const answer = async (index: number) => {
     await page.locator(".answers button").nth(index).click();
@@ -22,6 +23,8 @@ test("adaptive placement, London, hints, recovery, scenario and review", async (
   };
   for (const value of [0, 2, 0, 0, 1]) await answer(value);
   await expect(page.getByText("5 / 5")).toBeVisible();
+  await page.getByRole("link", { name: "Choose an opening" }).click();
+  await page.locator(".opening-unit").first().click();
   await page.locator(".budget select").selectOption("30");
   await page.getByText("Start Today's Training").click();
   const move = async (from: string, to: string) => {
@@ -78,11 +81,14 @@ test.describe("mobile training", () => {
     page,
   }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Start quick check" }).click();
     const next = () => page.locator(".bottom button").tap();
     for (const value of [0, 2, 0, 0, 1]) {
       await page.locator(".answers button").nth(value).tap();
       await next();
     }
+    await page.getByRole("link", { name: "Choose an opening" }).click();
+    await page.locator(".opening-unit").first().click();
     const plan = page.getByRole("button", { name: "Plan", exact: true });
     await plan.tap();
     await page.getByText("90 days").tap();

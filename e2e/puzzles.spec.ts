@@ -33,6 +33,7 @@ for (const [width, height] of [
       }
 
       await page.goto("/");
+      await page.getByRole("button", { name: "Start quick check" }).click();
       for (const i of [0, 2, 0, 0, 1]) {
         await page.locator(".answers button").nth(i).click();
         await page.locator(".bottom button").click();
@@ -111,7 +112,7 @@ for (const [width, height] of [
           );
           await page.getByRole("button", { name: "Hint", exact: true }).click();
           await expect(page.locator(".puzzles-feedback.is-hint")).toBeVisible();
-          const cueSquares = page.locator('.board [data-square]').filter({
+          const cueSquares = page.locator(".board [data-square]").filter({
             has: page.locator('[style*="box-shadow"]'),
           });
           await expect(cueSquares).toHaveCount(1);
@@ -142,7 +143,9 @@ for (const [width, height] of [
             await queenPromo.click();
           }
 
-          await expect(page.locator(".puzzles-feedback.is-success")).toBeVisible();
+          await expect(
+            page.locator(".puzzles-feedback.is-success"),
+          ).toBeVisible();
           const doneNow = await page
             .locator(".puzzles-feedback.is-success")
             .filter({ hasText: /Solved|Checkmate/ })
@@ -151,17 +154,18 @@ for (const [width, height] of [
           if (doneNow) break;
         }
 
-        await expect(page.locator(".puzzles-feedback.is-success")).toContainText(
-          /Solved|Checkmate/,
-        );
+        await expect(
+          page.locator(".puzzles-feedback.is-success"),
+        ).toContainText(/Solved|Checkmate/);
         await expect(page.locator(".puzzles-explanation")).toBeVisible();
 
         await page
           .getByRole("button", { name: "Survival", exact: true })
           .click();
-        await expect(
-          page.locator('[aria-label^="Survival "]'),
-        ).toHaveAttribute("aria-label", /3 lives remaining/);
+        await expect(page.locator('[aria-label^="Survival "]')).toHaveAttribute(
+          "aria-label",
+          /3 lives remaining/,
+        );
         await expect(page.locator(".puzzles-turn")).toContainText(
           /White to move|Black to move/,
         );

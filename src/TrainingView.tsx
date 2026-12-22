@@ -1,3 +1,4 @@
+import Welcome from "./Welcome";
 import { retention as endingRetention } from "./schedule";
 import TrainHub from "./TrainHub";
 import { lazy, Suspense } from "react";
@@ -41,6 +42,7 @@ import {
   advance,
   switchUnit,
   park,
+  resetStep,
   openStage,
   meetsPlan,
   feedback,
@@ -85,8 +87,16 @@ export default function TrainingView({
   const [, bump] = useState(0);
 
   useEffect(() => {
-    loadTraining(initial, migrate).then(
+    loadTraining(
+      { ...initial, stage: "Home", welcome: true, unitPending: true },
+      migrate,
+    ).then(
       (loaded) => {
+        if (loaded.welcome && location.hash) {
+          latestRef.current = loaded;
+          save({ ...loaded, welcome: false });
+          return;
+        }
         latestRef.current = loaded;
         setState(loaded);
       },
@@ -128,6 +138,9 @@ export default function TrainingView({
   const [puzzleRoute, setPuzzleRoute] = useState(parsePuzzleHash);
   useEffect(() => {
     const change = () => {
+      const current = latestRef.current;
+      if (current?.welcome && location.hash)
+        save({ ...current, welcome: false });
       setTrain(location.hash === "#train");
       setCatalog(location.hash === "#openings");
       setPuzzleRoute(parsePuzzleHash());
@@ -203,6 +216,23 @@ export default function TrainingView({
   ]);
 
   if (!state) return <p role="status">Loading training…</p>;
+  if (state.welcome && !location.hash)
+    return (
+      <Welcome
+        check={() => save({ ...resetStep(state, "Placement"), welcome: false })}
+        skip={() => save({ ...state, welcome: false })}
+        play={() => {
+          save({ ...state, welcome: false });
+          location.hash = "#play";
+        }}
+      />
+    );
+  const leaveStep = () =>
+    state.stage === "Placement"
+      ? resetStep(state, "Home")
+      : ["Home", "Summary"].includes(state.stage)
+        ? state
+        : park(state);
   const waitingForData =
     !train && !catalog && !puzzleRoute && (needDrill || needLesson);
   return (
@@ -212,7 +242,7 @@ export default function TrainingView({
           Progress could not be saved. Reload to recover the last saved session.
         </p>
       )}
-      {puzzleRoute && state.stage !== "Placement" ? (
+      {puzzleRoute ? (
         <Suspense fallback={<p role="status">Loading puzzles…</p>}>
           <PuzzlesView
             training={state}
@@ -225,7 +255,7 @@ export default function TrainingView({
             }}
           />
         </Suspense>
-      ) : train && state.stage !== "Placement" ? (
+      ) : train ? (
         <TrainHub
           modules={hub(state)}
           puzzles={{
@@ -237,19 +267,13 @@ export default function TrainingView({
             location.hash = "";
           }}
           start={(id, n) => {
-            save(
-              beginDrill(
-                ["Home", "Summary"].includes(state.stage) ? state : park(state),
-                id,
-                n,
-              ),
-            );
+            save(beginDrill(leaveStep(), id, n));
             location.hash = "";
           }}
         />
-      ) : catalog && state.stage !== "Placement" ? (
+      ) : catalog ? (
         <Openings
-          active={activeUnit(state).id}
+          active={state.unitPending ? "" : activeUnit(state).id}
           home={() => {
             location.hash = "";
           }}
@@ -266,12 +290,7 @@ export default function TrainingView({
             ),
           }))}
           onSelect={(id) => {
-            save(
-              switchUnit(
-                ["Home", "Summary"].includes(state.stage) ? state : park(state),
-                id,
-              ),
-            );
+            save(switchUnit(leaveStep(), id));
             location.hash = "";
           }}
         />
@@ -313,7 +332,7 @@ export default function TrainingView({
           save={save}
           theme={theme}
           sound={sound}
-          home={() => save(park(state))}
+          home={() => save(leaveStep())}
         />
       )}
     </>
@@ -424,6 +443,10 @@ function Home({
   useEffect(() => {
     if (location.hash === "#continue-training") {
       history.replaceState(null, "", location.pathname + location.search);
+      if (t.unitPending && !ready.length) {
+        location.hash = currCue?.href || "#curriculum";
+        return;
+      }
       save(startSession(t, today.tasks, Date.now()));
     }
   }, []);
@@ -466,6 +489,10 @@ function Home({
       location.hash = currCue.href;
       return;
     }
+    if (t.unitPending && !ready.length) {
+      location.hash = currCue?.href || "#curriculum";
+      return;
+    }
     save(startSession(t, today.tasks, Date.now()));
   }
   return (
@@ -474,7 +501,23 @@ function Home({
         <div className="kicker">
           <GraduationCap size={20} />
           {summary ? "Session complete" : "Home"} · Placement{" "}
-          <span>{score} / 5</span>
+          {t.answers.length === 5 ? (
+            <span>{score} / 5</span>
+          ) : (
+            <button
+              className="check-link"
+              disabled={paused}
+              onClick={() =>
+                save({
+                  ...resetStep(t, "Placement", t.answers.length),
+                  manual: false,
+                  tasks: undefined,
+                })
+              }
+            >
+              {t.answers.length ? "Resume check" : "Not assessed · Start check"}
+            </button>
+          )}
           <a className="train-link" href="#train">
             Train <ArrowRight size={15} />
           </a>
@@ -486,7 +529,9 @@ function Home({
                 ? "Central break mastered"
                 : "Scenario mastered"
               : "Session recap"
-            : unit.course}
+            : t.unitPending
+              ? "Your training"
+              : unit.course}
         </h1>
         <p>
           {paused
@@ -497,7 +542,9 @@ function Home({
                 ? "Review an endgame from your practice."
                 : curriculumFirst && currCue?.reason
                   ? currCue.reason
-                  : today.reason}
+                  : t.unitPending && !ready.length
+                    ? "Explore the curriculum or choose an opening to train."
+                    : today.reason}
         </p>
         {summary && recall.length > 0 && (
           <small>
@@ -549,44 +596,63 @@ function Home({
           }
         />
       </section>
-      <section className="unit">
-        <div className="kicker">
-          <BookOpen size={18} />
-          {unit.side === "w" ? "White" : "Black"} · Unit {unit.number}
+      {t.unitPending && !paused ? (
+        <section className="unit first-unit">
+          <span className="kicker">Today's practice</span>
+          <h2>
+            {labFirst
+              ? "Mistake Lab"
+              : endingFirst
+                ? "Endgame Lab"
+                : currCue?.nextTitle || "Chess Curriculum"}
+          </h2>
+          <button className="primary" onClick={begin}>
+            Start Today's Training <ArrowRight size={18} />
+          </button>
           <a className="academy-link" href="#openings">
-            Openings <ArrowRight size={15} />
+            Choose an opening <ArrowRight size={15} />
           </a>
-        </div>
-        <h2>{unit.title}</h2>
-        <Unit
-          unitId={unit.id}
-          log={t.log}
-          active={t.daily?.stage}
-          onSelect={(stage) => save(openStage(t, stage, Date.now()))}
-        />
-        {paused ? (
-          <>
-            <button className="primary" onClick={resume}>
-              Resume {t.daily?.stage}
-              <ArrowRight size={18} />
-            </button>
-            <button
-              className="secondary"
-              onClick={() => save({ ...t, daily: undefined })}
-            >
-              {t.daily?.origin === "review"
-                ? "Dismiss paused review"
-                : "Dismiss paused session"}
-            </button>
-          </>
-        ) : (
-          <BudgetControl
-            minutes={t.minutes}
-            onChange={(minutes) => save({ ...t, minutes })}
-            onStart={begin}
+        </section>
+      ) : (
+        <section className="unit">
+          <div className="kicker">
+            <BookOpen size={18} />
+            {unit.side === "w" ? "White" : "Black"} · Unit {unit.number}
+            <a className="academy-link" href="#openings">
+              Openings <ArrowRight size={15} />
+            </a>
+          </div>
+          <h2>{unit.title}</h2>
+          <Unit
+            unitId={unit.id}
+            log={t.log}
+            active={t.daily?.stage}
+            onSelect={(stage) => save(openStage(t, stage, Date.now()))}
           />
-        )}
-      </section>
+          {paused ? (
+            <>
+              <button className="primary" onClick={resume}>
+                Resume {t.daily?.stage}
+                <ArrowRight size={18} />
+              </button>
+              <button
+                className="secondary"
+                onClick={() => save({ ...t, daily: undefined })}
+              >
+                {t.daily?.origin === "review"
+                  ? "Dismiss paused review"
+                  : "Dismiss paused session"}
+              </button>
+            </>
+          ) : (
+            <BudgetControl
+              minutes={t.minutes}
+              onChange={(minutes) => save({ ...t, minutes })}
+              onStart={begin}
+            />
+          )}
+        </section>
+      )}
     </main>
   );
 }
@@ -811,7 +877,10 @@ function Exercise({
       <section className="playarea">
         <div className="lessonhead">
           {placement ? (
-            <span>Skill placement</span>
+            <button onClick={home}>
+              <ArrowLeft size={16} />
+              Skip to Home
+            </button>
           ) : (
             <button onClick={home}>
               <ArrowLeft size={16} />
@@ -820,7 +889,7 @@ function Exercise({
           )}
           <span>
             {placement
-              ? "London System"
+              ? "Skill placement"
               : unit.course + " · Unit " + unit.number}
           </span>
         </div>

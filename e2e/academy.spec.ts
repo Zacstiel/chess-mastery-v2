@@ -22,6 +22,7 @@ for (const [width, height] of [
     }) => {
       test.setTimeout(90000);
       await page.goto("/");
+      await page.getByRole("button", { name: "Start quick check" }).click();
       const shot = async (name: string) => {
         await page.evaluate(async () => {
           await document.fonts.ready;
@@ -40,6 +41,8 @@ for (const [width, height] of [
         await page.locator(".answers button").nth(n).click();
         await next();
       }
+      await page.getByRole("link", { name: "Choose an opening" }).click();
+      await page.locator(".opening-unit").first().click();
       const go = page.locator(".academy-link");
       const stage = (label: string) =>
         page.locator(".unit-row").filter({ hasText: label }).click();

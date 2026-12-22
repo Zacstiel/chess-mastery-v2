@@ -57,7 +57,7 @@ export async function loadCurriculumState(): Promise<{
       ]),
   );
 
-  const placementScore = training
+  const placementScore = training?.answers.length===5
     ? training.answers.filter(Boolean).length
     : 0;
   const openingUnitsCompleted = training
