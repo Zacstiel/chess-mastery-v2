@@ -1,5 +1,12 @@
 import Dexie, { type EntityTable } from "dexie";
 import type { Training } from "./training";
+import type {
+  InstalledPuzzlePack,
+  PuzzleBackupData,
+  PuzzleLogEntry,
+  PuzzleProfile,
+  StoredPuzzle,
+} from "./puzzleTypes";
 import { replay } from "./game";
 export const defaults = {
   id: "board",
@@ -13,9 +20,13 @@ export const defaults = {
   bar: true,
 };
 export type Session = typeof defaults;
-const db = new Dexie("chess-mastery-v2") as Dexie & {
+export const db = new Dexie("chess-mastery-v2") as Dexie & {
   progress: EntityTable<Training, "lessonId">;
   sessions: EntityTable<Session, "id">;
+  puzzlePacks: EntityTable<InstalledPuzzlePack, "id">;
+  puzzles: EntityTable<StoredPuzzle, "id">;
+  puzzleProfile: EntityTable<PuzzleProfile, "id">;
+  puzzleLogs: EntityTable<PuzzleLogEntry, "id">;
 };
 db.version(1).stores({
   sessions: "id",
@@ -23,6 +34,17 @@ db.version(1).stores({
   attempts: "++id,lessonId",
   progress: "lessonId",
   reviews: "lessonId,dueAt",
+});
+db.version(2).stores({
+  sessions: "id",
+  profiles: "id",
+  attempts: "++id,lessonId",
+  progress: "lessonId",
+  reviews: "lessonId,dueAt",
+  puzzlePacks: "id",
+  puzzles: "id,packId,rating,*themes",
+  puzzleProfile: "id",
+  puzzleLogs: "++id,puzzleId,at",
 });
 export async function loadSession() {
   const saved = await db.sessions.get("board");
@@ -57,7 +79,7 @@ export function createWriteQueue<T>(writer: (value: T) => Promise<void>) {
   };
 }
 
-const enqueueDbWrite = createWriteQueue<() => Promise<unknown>>((task) =>
+export const enqueueDbWrite = createWriteQueue<() => Promise<unknown>>((task) =>
   task().then(() => undefined),
 );
 
@@ -74,31 +96,56 @@ export function commitTraining(next: Training) {
 }
 
 export async function exportBackupData(fallbackTraining: Training) {
-  const [session, training] = await db.transaction(
-    "r",
-    [db.sessions, progress],
-    () =>
-      Promise.all([
-        db.sessions.get("board"),
-        progress.get(fallbackTraining.lessonId),
-      ]),
-  );
+  const [session, training, puzzleProfile, puzzleLogs, puzzlePacks] =
+    await db.transaction(
+      "r",
+      [db.sessions, progress, db.puzzleProfile, db.puzzleLogs, db.puzzlePacks],
+      () =>
+        Promise.all([
+          db.sessions.get("board"),
+          progress.get(fallbackTraining.lessonId),
+          db.puzzleProfile.get("main"),
+          db.puzzleLogs.orderBy("at").reverse().limit(500).toArray(),
+          db.puzzlePacks.toArray(),
+        ]),
+    );
+  const puzzles: PuzzleBackupData | undefined =
+    puzzleProfile || puzzleLogs.length > 0 || puzzlePacks.length > 0
+      ? {
+          profile: puzzleProfile ?? {
+            id: "main",
+            rating: 1000,
+            rd: 220,
+            solved: 0,
+            failed: 0,
+            streak: 0,
+            bestStreak: 0,
+            survivalBest: 0,
+            themeStats: {},
+            updatedAt: Date.now(),
+          },
+          logs: [...puzzleLogs].reverse(),
+          installedPackIds: puzzlePacks.map((pack) => pack.id),
+        }
+      : undefined;
   return {
     session: session ? { ...defaults, ...session } : defaults,
     training: training ?? fallbackTraining,
+    puzzles,
   };
 }
 
 export function restoreBackupData(
   session: Session,
   training: Training,
+  puzzles?: PuzzleBackupData,
 ): Promise<Training> {
   return new Promise<Training>((resolve, reject) => {
     void enqueueDbWrite(async () => {
       try {
         const restored = await db.transaction(
           "rw",
-          [db.sessions, progress],
+          [db.sessions, progress, db.puzzleProfile, db.puzzleLogs],
           async () => {
             const current = await progress.get(training.lessonId);
             const next: Training = {
@@ -107,6 +154,16 @@ export function restoreBackupData(
             };
             await db.sessions.put(session);
             await progress.put(next);
+            if (puzzles) {
+              await db.puzzleProfile.put({ ...puzzles.profile, id: "main" });
+              await db.puzzleLogs.clear();
+              const cleanLogs = puzzles.logs
+                .slice(-500)
+                .map(({ id: _ignored, ...entry }) => entry);
+              if (cleanLogs.length > 0) {
+                await db.puzzleLogs.bulkAdd(cleanLogs);
+              }
+            }
             return next;
           },
         );

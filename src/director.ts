@@ -1,4 +1,6 @@
 import { riskProfile, motif } from "./blunder";
+import { resolveWeakThemes } from "./puzzles";
+import type { PuzzleProfile, WeakThemeFocus } from "./puzzleTypes";
 import { drillIndex, item, tasksFor, type DrillMeta } from "./drills";
 import { retention } from "./schedule";
 import { activeUnit, units, unitFor, sharedCards, firstUnit } from "./academy";
@@ -364,4 +366,13 @@ export function startSession(
     startedAt: now,
     manual: false,
   };
+}
+
+export function puzzleFocus(
+  t: Training,
+  profile?: PuzzleProfile | null,
+  availableThemes?: Iterable<string>,
+): WeakThemeFocus | null {
+  const patterns = riskProfile(t, drillIndex);
+  return resolveWeakThemes(patterns, profile, availableThemes)[0] ?? null;
 }

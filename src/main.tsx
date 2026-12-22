@@ -200,9 +200,12 @@ function App({
       const [{ serializeBackup }, { initial: initialTraining }] =
         await Promise.all([import("./backup"), import("./training")]);
       const data = await exportBackupData(initialTraining);
-      const blob = new Blob([serializeBackup(data.session, data.training)], {
-        type: "application/json",
-      });
+      const blob = new Blob(
+        [serializeBackup(data.session, data.training, data.puzzles)],
+        {
+          type: "application/json",
+        },
+      );
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -226,7 +229,7 @@ function App({
         setBackupMsg({ text: parsed.error, error: true });
         return;
       }
-      await restoreBackupData(parsed.session, parsed.training);
+      await restoreBackupData(parsed.session, parsed.training, parsed.puzzles);
       setSession(parsed.session);
       setRestoreKey((n) => n + 1);
       setBackupMsg({ text: "Backup restored." });

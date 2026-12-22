@@ -3,9 +3,16 @@ import type { Session } from "./store";
 import { defaults } from "./store";
 import { initial, migrate, type Stage, type Training } from "./training";
 import type { ReviewCard } from "./schedule";
+import type {
+  PuzzleBackupData,
+  PuzzleLogEntry,
+  PuzzleOutcome,
+  PuzzleProfile,
+  ThemeStat,
+} from "./puzzleTypes";
 
 export const BACKUP_APP = "chess-mastery-v2";
-export const BACKUP_SCHEMA_VERSION = 1;
+export const BACKUP_SCHEMA_VERSION = 2;
 
 const validStages = new Set<Stage>([
   "Learn",
@@ -22,25 +29,38 @@ const validStages = new Set<Stage>([
   "Summary",
 ]);
 
+const validOutcomes = new Set<PuzzleOutcome>(["clean", "assisted", "failed"]);
+
 export type BackupPayload = {
   app: typeof BACKUP_APP;
   schemaVersion: typeof BACKUP_SCHEMA_VERSION;
   exportedAt: string;
   session: Session;
   training: Training;
+  puzzles?: PuzzleBackupData;
 };
 
 export type ParseBackupResult =
-  | { ok: true; session: Session; training: Training }
+  | {
+      ok: true;
+      session: Session;
+      training: Training;
+      puzzles?: PuzzleBackupData;
+    }
   | { ok: false; error: string };
 
-export function serializeBackup(session: Session, training: Training): string {
+export function serializeBackup(
+  session: Session,
+  training: Training,
+  puzzles?: PuzzleBackupData,
+): string {
   const payload: BackupPayload = {
     app: BACKUP_APP,
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     session,
     training,
+    ...(puzzles ? { puzzles } : {}),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -162,6 +182,99 @@ function validateTraining(raw: unknown): Training | null {
   return migrate(merged, Date.now());
 }
 
+function validatePuzzles(raw: unknown): PuzzleBackupData | null {
+  if (!isObject(raw)) return null;
+  if (!isObject(raw.profile)) return null;
+  const p = raw.profile;
+  if (
+    typeof p.rating !== "number" ||
+    !Number.isFinite(p.rating) ||
+    p.rating < 400 ||
+    p.rating > 2200 ||
+    typeof p.rd !== "number" ||
+    !Number.isFinite(p.rd) ||
+    typeof p.solved !== "number" ||
+    typeof p.failed !== "number" ||
+    typeof p.streak !== "number" ||
+    typeof p.bestStreak !== "number" ||
+    typeof p.survivalBest !== "number" ||
+    typeof p.updatedAt !== "number" ||
+    !isObject(p.themeStats)
+  ) {
+    return null;
+  }
+  const themeStats: Record<string, ThemeStat> = {};
+  for (const [key, stat] of Object.entries(p.themeStats)) {
+    if (
+      !isObject(stat) ||
+      typeof stat.seen !== "number" ||
+      typeof stat.solved !== "number" ||
+      typeof stat.failed !== "number" ||
+      typeof stat.lastAt !== "number"
+    ) {
+      return null;
+    }
+    themeStats[key] = {
+      seen: stat.seen,
+      solved: stat.solved,
+      failed: stat.failed,
+      lastAt: stat.lastAt,
+    };
+  }
+  const profile: PuzzleProfile = {
+    id: "main",
+    rating: p.rating,
+    rd: p.rd,
+    solved: p.solved,
+    failed: p.failed,
+    streak: p.streak,
+    bestStreak: p.bestStreak,
+    survivalBest: p.survivalBest,
+    themeStats,
+    updatedAt: p.updatedAt,
+  };
+  if (!Array.isArray(raw.logs)) return null;
+  const logs: PuzzleLogEntry[] = [];
+  for (const entry of raw.logs) {
+    if (
+      !isObject(entry) ||
+      typeof entry.puzzleId !== "string" ||
+      typeof entry.packId !== "string" ||
+      !Array.isArray(entry.themes) ||
+      !entry.themes.every((t) => typeof t === "string") ||
+      typeof entry.outcome !== "string" ||
+      !validOutcomes.has(entry.outcome as PuzzleOutcome) ||
+      typeof entry.ratingBefore !== "number" ||
+      typeof entry.ratingAfter !== "number" ||
+      typeof entry.puzzleRating !== "number" ||
+      typeof entry.at !== "number"
+    ) {
+      return null;
+    }
+    logs.push({
+      puzzleId: entry.puzzleId,
+      packId: entry.packId,
+      themes: entry.themes,
+      outcome: entry.outcome as PuzzleOutcome,
+      ratingBefore: entry.ratingBefore,
+      ratingAfter: entry.ratingAfter,
+      puzzleRating: entry.puzzleRating,
+      at: entry.at,
+    });
+  }
+  if (
+    !Array.isArray(raw.installedPackIds) ||
+    !raw.installedPackIds.every((id) => typeof id === "string")
+  ) {
+    return null;
+  }
+  return {
+    profile,
+    logs: logs.slice(-500),
+    installedPackIds: [...new Set(raw.installedPackIds)],
+  };
+}
+
 export function parseBackup(raw: string): ParseBackupResult {
   let parsed: unknown;
   try {
@@ -172,7 +285,10 @@ export function parseBackup(raw: string): ParseBackupResult {
   if (!isObject(parsed)) {
     return { ok: false, error: "Backup file format is invalid." };
   }
-  if (parsed.app !== BACKUP_APP || parsed.schemaVersion !== BACKUP_SCHEMA_VERSION) {
+  if (
+    parsed.app !== BACKUP_APP ||
+    (parsed.schemaVersion !== 1 && parsed.schemaVersion !== BACKUP_SCHEMA_VERSION)
+  ) {
     return { ok: false, error: "Unsupported backup app or schema version." };
   }
   const session = validateSession(parsed.session);
@@ -183,5 +299,13 @@ export function parseBackup(raw: string): ParseBackupResult {
   if (!training) {
     return { ok: false, error: "Saved training progress in backup is invalid." };
   }
-  return { ok: true, session, training };
+  let puzzles: PuzzleBackupData | undefined;
+  if (parsed.puzzles !== undefined) {
+    const validated = validatePuzzles(parsed.puzzles);
+    if (!validated) {
+      return { ok: false, error: "Saved puzzle data in backup is invalid." };
+    }
+    puzzles = validated;
+  }
+  return { ok: true, session, training, puzzles };
 }
