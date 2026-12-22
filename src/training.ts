@@ -1,3 +1,4 @@
+import { install } from "./content";
 import { Chess } from "chess.js";
 import { notes } from "./notes";
 import data from "./london.json" with { type: "json" };
@@ -122,6 +123,7 @@ export const prompts: Record<
     "The e5 pawn attacks f4. Move the bishop to safety.",
   ],
 };
+install(lessons, prompts);
 export function placementPath(answers: boolean[]) {
   const ids = ["m2"];
   ids.push(answers[0] ? "m5" : "m3");

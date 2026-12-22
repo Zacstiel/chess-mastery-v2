@@ -1,0 +1,101 @@
+// SAN anchors keep coaching text tied to the decision Stockfish checked.
+// Square pairs are verified after the model move.
+export default {
+  london2: [
+    ["d4", "Take space and leave a path for the queen’s bishop.", "d4 e5"],
+    ["Bf4", "Get the bishop outside the future pawn chain.", "f4 e5"],
+    ["e3", "Support the center and free the other bishop.", "e3 d4"],
+    [
+      "Nf3",
+      "Bring a defender to the center before committing more pawns.",
+      "f3 d4",
+    ],
+    [
+      "Be2",
+      "Clear the way for castling without putting the bishop in front of the d-pawn.",
+    ],
+    ["O-O", "Tuck the king away before the central pawn exchanges."],
+    ["O-O", "Finish king safety while the c-pawn challenges your center."],
+    [
+      "Nc3",
+      "Develop with pressure on the center while clearing the back rank for a rook.",
+      "c3 d5",
+    ],
+    ["Rb1", "Put the rook behind the b-pawn facing the enemy queen.", "b1 b2"],
+    ["h3", "Give the London bishop a retreat square on h2."],
+    ["Nbd2", "Bring a second knight into the fight for e4.", "d2 e4"],
+    ["Qxd2", "Recover the piece and connect the rooks."],
+    [
+      "dxe5",
+      "Exchange the pawn attacking your bishop before choosing a retreat.",
+    ],
+    [
+      "Bg3",
+      "Keep the bishop on the long diagonal away from the e-pawn.",
+      "g3 e5",
+    ],
+    ["Bg5", "Step away from the knight while keeping the bishop active."],
+  ],
+  italian: [
+    ["e4", "Control the center and open a diagonal for the bishop.", "e4 d5"],
+    ["Nf3", "Develop with an attack on Black’s center.", "f3 e5"],
+    ["Bc4", "Aim at the kingside from an active diagonal.", "c4 f7"],
+    ["d3", "Secure the e-pawn while freeing the queen’s bishop.", "d3 e4"],
+    ["O-O", "Finish king safety before expanding."],
+    ["c3", "Build support for a future central pawn push.", "c3 d4"],
+    [
+      "c3",
+      "Keep the central expansion available even after a quiet flank move.",
+      "c3 d4",
+    ],
+    ["Be3", "Contest the diagonal of Black’s Italian bishop.", "e3 a7"],
+    ["fxe3", "Restore material and open the f-file for your rook."],
+    ["h3", "Keep the enemy minor pieces out of g4.", "h3 g4"],
+    [
+      "a4",
+      "Gain space on the wing where Black’s bishop has retreated.",
+      "a4 b5",
+    ],
+    [
+      "Nbd2",
+      "Bring the last knight into play and support the center.",
+      "d2 e4",
+    ],
+    [
+      "Re1",
+      "Put the rook behind the central pawn before changing the structure.",
+      "e1 e4",
+    ],
+    ["b3", "Create room for the queen’s bishop to develop via b2."],
+    ["b4", "Gain queenside space by attacking the bishop.", "b4 c5"],
+  ],
+  english: [
+    ["c4", "Control a central square from the flank.", "c4 d5"],
+    ["Nc3", "Add a second piece to the fight for d5.", "c3 d5"],
+    ["g3", "Prepare a long diagonal for the king’s bishop."],
+    ["cxd5", "Trade a flank pawn for a central pawn."],
+    [
+      "Bg2",
+      "Pressure the centralized knight along the long diagonal.",
+      "g2 d5",
+    ],
+    ["Nf3", "Attack the e-pawn while preparing to castle.", "f3 e5"],
+    ["Nf3", "Develop with pressure on the e-pawn.", "f3 e5"],
+    ["O-O", "Secure the king before testing the center."],
+    [
+      "Ng5",
+      "Attack the bishop and ask how Black will keep it active.",
+      "g5 e6",
+    ],
+    ["d3", "Open the queen’s bishop and cover the center.", "d3 e4"],
+    ["a3", "Control b4 before expanding on the queenside.", "a3 b4"],
+    ["O-O", "Bring the king to safety before opening files."],
+    ["Be3", "Develop the last bishop and watch the queenside.", "e3 b6"],
+    [
+      "Rc1",
+      "Use the file vacated by your c-pawn and support the knight.",
+      "c1 c3",
+    ],
+    ["d4", "Challenge the e-pawn while Black’s bishop is on d6.", "d4 e5"],
+  ],
+};

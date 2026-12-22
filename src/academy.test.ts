@@ -1,0 +1,114 @@
+import { describe, it, expect } from "vitest";
+import { Chess } from "chess.js";
+import { firstUnit, units, unitFor, sharedCards } from "./academy";
+import {
+  lessons,
+  initial,
+  migrate,
+  advance,
+  grade,
+  path,
+  stages,
+  switchUnit,
+  openStage,
+  park,
+  prompts,
+} from "./training";
+import { daily, startSession, day, breakdown, reviews } from "./director";
+import { notes } from "./notes";
+import { completed } from "./Unit";
+const now = Date.UTC(2026, 1, 1);
+const home = migrate({ ...initial, stage: "Home" }, now);
+describe.each(Object.values(units))("$course / $chapter", (unit) => {
+  it("plays the whole unit and schedules recall independently from the quiz", () => {
+    const t = switchUnit(home, unit.id);
+    const tasks = daily(t, now).tasks;
+    expect([...new Set(tasks.map((a) => a.stage))]).toEqual(stages);
+    expect(unit.main.length).toBeGreaterThanOrEqual(6);
+    expect(unit.scenario.length).toBeGreaterThanOrEqual(5);
+    expect(unit.scenario.length).toBeLessThanOrEqual(10);
+    expect(unit.quiz).toHaveLength(4);
+    let session = startSession(t, tasks, now);
+    for (const { id, stage } of tasks) {
+      expect(session.stage).toBe(stage);
+      expect(path(session)[session.index]).toBe(id);
+      session = advance(
+        {
+          ...session,
+          played: stage === "Quiz" ? "" : lessons[id].san,
+          answer: prompts[id]?.[4],
+        },
+        now,
+      );
+    }
+    expect(session.stage).toBe("Summary");
+    for (const stage of stages)
+      expect(completed(session.log, stage, unit.id)).toBe(
+        path({ ...t, stage }).length,
+      );
+    expect(
+      reviews(session).filter((c) => c.task.stage === "Quiz"),
+    ).toHaveLength(4);
+    expect(breakdown(session, now).some((s) => s.mastery !== null)).toBe(true);
+    expect(daily(session, now + 7 * day).tasks[0]).toEqual({
+      stage: "Transfer",
+      id: unit.transfer[0],
+    });
+  });
+  it("verifies side, connected lines, coach coverage and active feedback", () => {
+    for (const line of [
+      unit.main,
+      unit.deviation,
+      unit.scenario,
+      unit.transfer,
+    ]) {
+      for (const [index, id] of line.entries()) {
+        expect(unitFor(id)).toBe(unit);
+        const lesson = lessons[id],
+          g = new Chess();
+        for (const san of lesson.moves) g.move(san, { strict: true });
+        expect(g.turn()).toBe(unit.side);
+        expect(notes[id]).toHaveLength(8);
+        expect(notes[id].every(Boolean)).toBe(true);
+        expect(grade(id, lesson.san)).toBe("Repertoire move");
+        if (line !== unit.transfer && index > 0) {
+          const previous = lessons[line[index - 1]];
+          expect(lesson.moves.slice(0, -1)).toEqual([
+            ...previous.moves,
+            previous.san,
+          ]);
+        }
+      }
+    }
+    const last = lessons[unit.main.at(-1)!];
+    expect(lessons[unit.scenario[0]].moves.slice(0, -1)).toEqual([
+      ...last.moves,
+      last.san,
+    ]);
+  });
+});
+it("upgrades London once, preserves bookmarks, and keeps old reviews across switches", () => {
+  const old = {
+    ...initial,
+    version: 4,
+    stage: "Home" as const,
+    answers: [true, false],
+    due: { m5: { dueAt: now } },
+    revision: 42,
+  };
+  const upgraded = migrate(old, now);
+  expect(migrate(upgraded, now)).toBe(upgraded);
+  expect(upgraded.due).toEqual(old.due);
+  expect(upgraded.revision).toBe(42);
+  const paused = park(
+    advance({ ...openStage(upgraded, "Learn", now), played: "d4" }, now),
+  );
+  const away = switchUnit(paused, "italian");
+  expect(daily(away, now).tasks.slice(0, 2)).toEqual([
+    { stage: "Review", id: "m5" },
+    { stage: "Learn", id: "italian-m1" },
+  ]);
+  expect(openStage(away, "Learn", now).index).toBe(0);
+  expect(openStage(switchUnit(away, firstUnit), "Learn", now).index).toBe(1);
+  expect(sharedCards.get("london2-m1")).toBe("m1");
+});

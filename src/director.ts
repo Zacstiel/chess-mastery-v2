@@ -1,7 +1,7 @@
 import { retention } from "./schedule";
-import { transfers } from "./transfer";
+import { activeUnit, units, unitFor, sharedCards, firstUnit } from "./academy";
 import {
-  initial,
+  lessons,
   path,
   placementPath,
   stages,
@@ -41,13 +41,36 @@ const graph = [
     prerequisite: "m8",
   },
 ];
+for (const unit of Object.values(units)) {
+  if (unit.id === firstUnit) continue;
+  for (const id of [
+    ...unit.main,
+    ...unit.deviation,
+    ...unit.scenario,
+    ...unit.transfer,
+  ]) {
+    const { san } = lessons[id];
+    const category = san.startsWith("O-O")
+      ? 2
+      : san.includes("x")
+        ? 5
+        : unit.deviation.includes(id) || unit.transfer.includes(id)
+          ? 3
+          : unit.scenario.includes(id)
+            ? 6
+            : /^[a-h]/.test(san)
+              ? 0
+              : 1;
+    graph[category].ids.push(id);
+  }
+}
 function skill(id: string) {
   return graph.find((item) => item.ids.includes(id))!;
 }
 function belongs(item: (typeof graph)[number], id: string) {
   return (
     item.ids.includes(id) ||
-    (item.name === "Opening recall" && /^[md]/.test(id))
+    (item.name === "Opening recall" && /(^|-)[md]\d+$/.test(id))
   );
 }
 function ratio(events: RecordOfPlay[]) {
@@ -111,20 +134,23 @@ export function reviews(t: Training, now = Date.now()) {
     .map(([key, card]) => {
       const id = key.replace("quiz:", "");
       const stage = key.startsWith("quiz:") ? "Quiz" : "Review";
-      const unit = id.startsWith("m")
+      const step = id.split("-").at(-1)!;
+      const unit = step.startsWith("m")
         ? "Setup"
-        : id.startsWith("d")
+        : step.startsWith("d")
           ? "Deviation"
-          : id.startsWith("s")
+          : step.startsWith("s")
             ? "Scenario"
             : "Transfer";
       return {
         task: { stage, id } as Task,
         label:
+          unitFor(id).course +
+          " · " +
           (stage === "Quiz" ? "Quiz · " : "") +
           unit +
           " " +
-          id.slice(1) +
+          step.slice(1) +
           " · " +
           skill(id).name,
         dueAt: card.dueAt,
@@ -156,29 +182,52 @@ export function daily(t: Training, now: number) {
     (s) => s.failures >= 2 && s.name !== "Opening recall",
   );
   if (failures) {
-    const prerequisite = graph.find(
+    const legacyPrerequisite = graph.find(
       (s) => s.name === failures.name,
     )!.prerequisite;
     const missed = t.log.findLast(
       (a) => a.outcome === "failed" && skill(a.id).name === failures.name,
     );
     if (missed) {
+      const owner = unitFor(missed.id);
+      const prerequisite =
+        owner.id === firstUnit
+          ? legacyPrerequisite
+          : owner.main[
+              Math.max(
+                0,
+                owner.main.indexOf(missed.id) < 0
+                  ? owner.main.length - 1
+                  : owner.main.indexOf(missed.id) - 1,
+              )
+            ];
+      const key = missed.cardKey ?? sharedCards.get(missed.id) ?? missed.id;
       const guided = t.log.findLast(
         (a) => a.stage === "Guided" && a.id === prerequisite,
       );
       if (!guided || guided.at <= missed.at)
         add({ stage: "Guided", id: prerequisite });
-      if (t.due[missed.id]?.dueAt <= now)
-        add({ stage: "Review", id: missed.id });
+      if (t.due[key]?.dueAt <= now)
+        add({
+          stage: key.startsWith("quiz:") ? "Quiz" : "Review",
+          id: key.replace("quiz:", ""),
+        });
     }
   }
+  const current = activeUnit(t);
+  const transfers = [
+    ...current.transfer,
+    ...Object.values(units)
+      .filter((u) => u !== current && t.log.some((a) => unitFor(a.id) === u))
+      .flatMap((u) => u.transfer),
+  ];
   const unseen = transfers.find((id) => !t.log.some((a) => a.id === id));
   const weekly =
     unseen && t.plan && now - (t.lastTransfer ?? t.plan.started) >= 7 * day;
   if (weekly) add({ stage: "Transfer", id: unseen });
   for (const task of due) add(task);
   const unit = stages.flatMap((stage) =>
-    path({ ...initial, stage }).map((id) => ({ stage, id })),
+    path({ ...t, tasks: undefined, stage }).map((id) => ({ stage, id })),
   );
   const fresh = unit.filter(
     (task) => !t.log.some((a) => a.stage === task.stage && a.id === task.id),
@@ -226,8 +275,8 @@ export function daily(t: Training, now: number) {
           : initialFocus
             ? "Your placement suggests focusing on " +
               initialFocus.name.toLowerCase() +
-              ". Start with the London setup."
-            : "Build your center before opening the position.";
+              ". Start with the main line."
+            : current.objective;
   return { tasks, reason };
 }
 export function startSession(

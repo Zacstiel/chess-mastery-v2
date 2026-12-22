@@ -1,3 +1,4 @@
+import { unitFor } from "./academy";
 import { describe, it, expect } from "vitest";
 import {
   advance,
@@ -15,7 +16,7 @@ describe("London training", () => {
   it("keeps each position aligned with the coach and every legal choice", () => {
     for (const [id, lesson] of Object.entries(lessons)) {
       const game = replay(lesson.moves, lesson.moves.length);
-      expect(game.turn()).toBe("w");
+      expect(game.turn()).toBe(unitFor(id).side);
       expect(Object.keys(lesson.choices).sort()).toEqual(game.moves().sort());
       expect(notes[id]).toHaveLength(8);
       for (const san of game.moves()) {
