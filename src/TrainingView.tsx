@@ -1,6 +1,9 @@
 import Details from "./Details";
 import { daily, breakdown, reviews, startSession } from "./director";
-import Unit from "./Unit";
+import Unit, { completed } from "./Unit";
+import Openings from "./Openings";
+import { activeUnit, unitFor, units, firstUnit } from "./academy";
+import { curriculum } from "./curriculum";
 import { useEffect, useMemo, useState, useRef } from "react";
 import {
   ArrowRight,
@@ -18,6 +21,7 @@ import { playSound } from "./audio";
 import { notes } from "./notes";
 import {
   advance,
+  switchUnit,
   park,
   openStage,
   meetsPlan,
@@ -72,6 +76,15 @@ export default function TrainingView({
       () => setError(true),
     );
   }
+  const [catalog, setCatalog] = useState(location.hash === "#openings");
+  useEffect(() => {
+    const change = () => {
+      setCatalog(location.hash === "#openings");
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
   if (!state) return <p role="status">Loading training…</p>;
   return (
     <>
@@ -80,7 +93,35 @@ export default function TrainingView({
           Progress could not be saved. Reload to recover the last saved session.
         </p>
       )}
-      {state.stage === "Home" || state.stage === "Summary" ? (
+      {catalog && state.stage !== "Placement" ? (
+        <Openings
+          active={activeUnit(state).id}
+          home={() => {
+            location.hash = "";
+          }}
+          units={Object.values(units).map((unit) => ({
+            ...unit,
+            done: stages.reduce(
+              (sum, stage) => sum + completed(state.log, stage, unit.id),
+              0,
+            ),
+            total: stages.reduce(
+              (sum, stage) =>
+                sum + path({ ...initial, stage, unitId: unit.id }).length,
+              0,
+            ),
+          }))}
+          onSelect={(id) => {
+            save(
+              switchUnit(
+                ["Home", "Summary"].includes(state.stage) ? state : park(state),
+                id,
+              ),
+            );
+            location.hash = "";
+          }}
+        />
+      ) : state.stage === "Home" || state.stage === "Summary" ? (
         <Home
           t={state}
           save={save}
@@ -112,11 +153,14 @@ function Home({
     const timer = setInterval(() => setNow(Date.now()), 15000);
     return () => clearInterval(timer);
   }, []);
+  const unit = activeUnit(t);
   const score = t.answers.filter(Boolean).length;
   const cards = reviews(t, now);
   const ready = cards.filter((c) => c.dueAt <= now);
   const today = daily(t, now);
-  const last = t.log.slice(t.start).filter((a) => !a.solo);
+  const last = t.log
+    .slice(t.start)
+    .filter((a) => !a.solo && (a.sessionStart ?? t.start) === t.start);
   const recall = last.filter(
     (a) => !a.firstTransfer && a.stage !== "Learn" && a.stage !== "Guided",
   );
@@ -126,10 +170,16 @@ function Home({
     (a) => a.stage === "Scenario" && meetsPlan(a.id, a.san),
   ).length;
   const mastered =
-    last.filter((a) => a.stage === "Scenario").length === 7 &&
-    last.filter((a) => a.stage === "Quiz").length === 4 &&
+    last.filter((a) => a.stage === "Scenario").length ===
+      unit.scenario.length &&
+    last.filter((a) => a.stage === "Quiz" && unit.quiz.includes(a.id))
+      .length === unit.quiz.length &&
     last
-      .filter((a) => a.stage === "Scenario" || a.stage === "Quiz")
+      .filter(
+        (a) =>
+          a.stage === "Scenario" ||
+          (a.stage === "Quiz" && unit.quiz.includes(a.id)),
+      )
       .every(
         (a) => a.outcome === "clean" && (!a.san || meetsPlan(a.id, a.san)),
       );
@@ -148,9 +198,11 @@ function Home({
         <h1>
           {summary
             ? mastered
-              ? "Central break mastered"
+              ? unit.id === firstUnit
+                ? "Central break mastered"
+                : "Scenario mastered"
               : "Session recap"
-            : "Your London System"}
+            : unit.course}
         </h1>
         <p>{paused ? "Pick up where you left off." : today.reason}</p>
         {summary && recall.length > 0 && (
@@ -160,7 +212,9 @@ function Home({
           </small>
         )}
         {summary && last.some((a) => a.stage === "Scenario") && (
-          <small>Central plan · {planScore} of 7 decisions</small>
+          <small>
+            Scenario · {planScore} of {unit.scenario.length} decisions
+          </small>
         )}
         {cards.length > 0 && (
           <small>
@@ -191,10 +245,14 @@ function Home({
       <section className="unit">
         <div className="kicker">
           <BookOpen size={18} />
-          London System · Unit 1
+          {unit.side === "w" ? "White" : "Black"} · Unit {unit.number}
+          <a className="academy-link" href="#openings">
+            Openings <ArrowRight size={15} />
+          </a>
         </div>
-        <h2>Building a Flexible London Setup</h2>
+        <h2>{unit.title}</h2>
         <Unit
+          unitId={unit.id}
           log={t.log}
           active={t.daily?.stage}
           onSelect={(stage) => save(openStage(t, stage, Date.now()))}
@@ -277,6 +335,10 @@ function Exercise({
   const placement = t.stage === "Placement",
     quiz = placement || t.stage === "Quiz",
     learn = t.stage === "Learn";
+  const unit = unitFor(id);
+  const black = unit.side === "b";
+  const me = black ? "Black" : "White";
+  const opponent = black ? "White" : "Black";
   const question = prompts[id];
   const played = t.played;
   const kind = played ? grade(id, played) : "";
@@ -347,13 +409,17 @@ function Exercise({
               Home
             </button>
           )}
-          <span>{placement ? "London System" : "London System · Unit 1"}</span>
+          <span>
+            {placement
+              ? "London System"
+              : unit.course + " · Unit " + unit.number}
+          </span>
         </div>
         <div className="boardrow">
           <Board
             key={t.stage + id}
             game={before ? original : game}
-            flipped={false}
+            flipped={black}
             theme={theme}
             onMove={move}
             locked={locked}
@@ -361,13 +427,13 @@ function Exercise({
             cue={!played && t.hint === 4 ? lesson.to : undefined}
           />
           <div className="files" aria-hidden="true">
-            {Array.from("abcdefgh", (f) => (
+            {Array.from(black ? "hgfedcba" : "abcdefgh", (f) => (
               <span key={f}>{f}</span>
             ))}
           </div>
         </div>
         <div className="lessonfoot">
-          <span>{learn ? lesson.san : played || "White to move"}</span>
+          <span>{learn ? lesson.san : played || me + " to move"}</span>
           {learn && complete ? (
             <button onClick={() => preview(!before)}>
               <RotateCcw size={15} />
@@ -429,18 +495,32 @@ function Exercise({
           ) : (
             <>
               <h1>
-                {t.stage === "Scenario"
-                  ? "Preparing the Central Break"
-                  : t.stage === "Deviation"
-                    ? "Early queen pressure"
-                    : learn
-                      ? "Building a Flexible London Setup"
-                      : goals[t.stage]}
+                {unit.id !== firstUnit
+                  ? learn
+                    ? unit.title
+                    : t.stage === "Scenario"
+                      ? unit.chapter
+                      : t.stage === "Deviation"
+                        ? "Adapt to the change"
+                        : t.stage === "Guided"
+                          ? "Rebuild the setup"
+                          : goals[t.stage]
+                  : t.stage === "Scenario"
+                    ? "Preparing the Central Break"
+                    : t.stage === "Deviation"
+                      ? "Early queen pressure"
+                      : learn
+                        ? "Building a Flexible London Setup"
+                        : goals[t.stage]}
               </h1>
               {learn && complete ? (
                 <Coach
                   note={note}
-                  san={String(lesson.moves.length / 2 + 1) + ". " + lesson.san}
+                  san={
+                    String(Math.floor(lesson.moves.length / 2) + 1) +
+                    (black ? "... " : ". ") +
+                    lesson.san
+                  }
                 />
               ) : played ? (
                 <div role="status">
@@ -476,16 +556,19 @@ function Exercise({
                   )}
                   {t.stage === "Scenario" && (
                     <p>
-                      {id === "s9"
-                        ? "Both kings are safe. Black attacks d4. Improve a piece before breaking in the center."
-                        : "Black played " +
-                          lesson.moves.at(-1) +
-                          ". Reassess the center and check for threats."}
+                      {unit.scenario[0] === id && unit.id !== firstUnit
+                        ? curriculum[unit.id].plan
+                        : id === "s9"
+                          ? "Both kings are safe. Black attacks d4. Improve a piece before breaking in the center."
+                          : opponent +
+                            " played " +
+                            lesson.moves.at(-1) +
+                            ". Reassess the center and check for threats."}
                     </p>
                   )}
                   {t.stage === "Deviation" && (
                     <p>
-                      Black played {lesson.moves.at(-1)}. What needs your
+                      {opponent} played {lesson.moves.at(-1)}. What needs your
                       attention?
                     </p>
                   )}
@@ -496,14 +579,14 @@ function Exercise({
                   )}
                   {t.stage === "Independent" && (
                     <p>
-                      Play White’s next move. Check Black’s last reply before
-                      you decide.
+                      Play {me}’s next move. Check for threats before you
+                      decide.
                     </p>
                   )}
                   {t.stage === "Transfer" && (
                     <p>
-                      Black played {lesson.moves.at(-1)}. Find a sound response
-                      without relying on the usual move order.
+                      {opponent} played {lesson.moves.at(-1)}. Find a sound
+                      response without relying on the usual move order.
                     </p>
                   )}
                   {t.stage === "Review" && (

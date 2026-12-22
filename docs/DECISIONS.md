@@ -30,3 +30,11 @@
 - Program awal 30 hari berfokus pada Opening recall. Pilihan lain mencakup Threat recognition dan Middlegame planning. Durasi sesi dan waktu respons menentukan kapasitas. Dua kegagalan dalam tiga upaya terakhir memicu latihan prasyarat. Mastery menggabungkan performa terkini (75%) dan retensi (25%). Confidence mengukur jumlah bukti hingga sepuluh upaya mandiri atau transfer.
 - Penilaian mingguan memakai 15 posisi London unik. Hasil pertama dicatat terpisah dari recall. Posisi yang sudah dipakai tidak ditawarkan lagi sebagai posisi baru. Tambah bank tervalidasi bila diperlukan setelah habis.
 - Dua sub-agent gpt-6-luna membantu komponen presentasi, teks Inggris dan tes dasar. Integrasi dan verifikasi dilakukan di repo utama.
+
+## Phase 5
+
+- Delapan course berisi sembilan unit. Course dikelompokkan berdasarkan warna dan nama, chapter mengikuti setup lawan. Setiap unit baru punya enam keputusan jalur utama, tiga keputusan deviasi, lima keputusan skenario, empat soal, dan satu posisi transfer. Learn, Guided dan Independent berbagi jalur utama. Mode tambahan §06 dan editor PGN ditunda sesuai rencana.
+- Dexie mempertahankan kunci lama london-1 agar migrasi versi 5 atomik. Unit aktif, bookmark, dan sesi yang dijeda dipisah per unit. Placement, skill, program dan riwayat FSRS berlaku lintas course. Review jatuh tempo tetap muncul saat pindah course. Pilihan materi baru mengikuti unit aktif. Posisi dengan empat bidang FEN awal dan SAN target yang sama berbagi kartu langkah. Kuis memakai kunci terpisah.
+- Papan, notasi, panah dan Coach mengikuti sisi yang dilatih. Evaluasi tersimpan dari perspektif Putih dan selisihnya dibalik untuk langkah Hitam. Alternatif hingga 65 cp diterima. Kredit kesesuaian strategi memakai daftar alternatif terkurasi.
+- npm run validate memakai chess.js dan Stockfish 17.1 Lite satu thread. Depth 16 untuk jalur contoh dan respons, 13 untuk kandidat, 15 untuk pemeriksaan ulang dekat ambang. Cache lokal berdasarkan versi engine, FEN dan depth. Kandidat baru diperiksa lagi terhadap SAN anotasi, giliran, klaim serangan dan semua balasan sebelum publikasi. Evaluasi dibatasi kedalaman pencarian.
+- Dua agen gpt-6-luna menangani katalog dan draf kurikulum berikut tes dasar. Agen utama menangani pipeline, pemeriksaan anotasi, integrasi dan QA. Riset pengguna dipakai kembali.

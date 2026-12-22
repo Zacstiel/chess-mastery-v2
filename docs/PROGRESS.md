@@ -18,4 +18,11 @@
 - Learn mewajibkan langkah di papan sebelum penjelasan dan Continue. Enam tahap di Home dapat dibuka ulang dengan progres masing-masing. Sesi harian bisa dilanjutkan terpisah.
 - FSRS lokal, antrean Review, program 7/30/90 hari, tujuh skill, latihan prasyarat, dan penilaian posisi baru mingguan tersedia. Detail berada di Review, Plan, dan Skills.
 - Validasi chess.js dan Stockfish mencakup 18 posisi unit serta 15 posisi transfer, total 1.309 pilihan langkah. QA Chromium 390×844 dan 1366×768 mencakup Home, Learn dan ketiga panel.
-- TypeScript, build PWA, 23 tes unit dan 6 skenario Playwright lulus, termasuk migrasi, jadwal, input sentuh, reload dan resume. Berhenti setelah Phase 4.
+- TypeScript, build PWA, 23 tes unit dan 6 skenario Playwright lulus, termasuk migrasi, jadwal, input sentuh, reload dan resume. Review pengguna selesai.
+
+## Phase 5
+
+- Skills tidak lagi memotong Next review. Home tetap menampilkan satu unit aktif dan tautan Openings. Katalog memuat empat unit Putih dan lima unit Hitam.
+- Putih mencakup dua unit London, Italian Pianissimo dan English Reversed Sicilian. Hitam mencakup Caro-Kann Advance, QGD Orthodox, anti-London, respons English dan Réti.
+- Kesembilan unit mendukung enam tahap, Coach, FSRS, skill, bookmark dan Daily Director. Validasi chess.js dan Stockfish lulus untuk 153 posisi latihan termasuk 23 posisi transfer unik dan 5.348 pilihan legal.
+- TypeScript, build PWA, 49 tes Vitest dan 8 tes Playwright lulus. QA Chromium 390×844 (emulasi sentuh) dan 1366×768 mencakup Home, Skills, Openings, Learn kedua warna, Coach, Scenario, Quiz dan Review. Berhenti setelah Phase 5.

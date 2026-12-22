@@ -141,6 +141,7 @@ export type RecordOfPlay = {
   seconds?: number;
   assisted?: boolean;
   solo?: boolean;
+  sessionStart?: number;
   firstTransfer?: boolean;
   cardKey?: string;
 };
@@ -256,6 +257,15 @@ export function meetsPlan(id: string, san: string) {
     s13: ["cxd4"],
 
     s15: ["Bd2"],
+    "london2-s2": ["Bd3", "Qd3"],
+    "london2-s5": ["Bh2"],
+    "italian-s3": ["Re1", "Qe2"],
+    "italian-s4": ["Qe2"],
+    "english-s1": ["Qc2"],
+    "english-s5": ["Bd2", "Qc2"],
+    "caro-s4": ["Na5"],
+    "englishblack-s2": ["Qd7"],
+    "englishblack-s5": ["Bf6"],
   };
   return (
     equivalents[id]?.includes(san) && grade(id, san) === "Valid Alternative"
@@ -412,6 +422,7 @@ export function advance(t: Training, now: number): Training {
       seconds: t.seconds,
       assisted,
       solo: t.manual,
+      sessionStart: t.start,
       firstTransfer,
       cardKey,
     };

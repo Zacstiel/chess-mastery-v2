@@ -3,6 +3,7 @@ import { Chess } from "chess.js";
 import { firstUnit, units, unitFor, sharedCards } from "./academy";
 import {
   lessons,
+  meetsPlan,
   initial,
   migrate,
   advance,
@@ -134,4 +135,21 @@ it("does not repeat a transfer board or reuse a taught position", () => {
       expect(seen.has(key), id).toBe(false);
       seen.add(key);
     }
+});
+
+it("accepts a second sound route to the same strategic target", () => {
+  for (const [id, san, target] of [
+    ["london2-s5", "Bh2", "e5"],
+    ["italian-s3", "Re1", "e4"],
+    ["english-s5", "Bd2", "c3"],
+    ["caro-s4", "Na5", "c4"],
+    ["englishblack-s5", "Bf6", "g5"],
+  ] as const) {
+    expect(grade(id, san)).toBe("Valid Alternative");
+    expect(meetsPlan(id, san)).toBe(true);
+    const g = new Chess();
+    for (const move of lessons[id].moves) g.move(move, { strict: true });
+    const played = g.move(san, { strict: true });
+    expect(g.attackers(target, played.color)).toContain(played.to);
+  }
 });

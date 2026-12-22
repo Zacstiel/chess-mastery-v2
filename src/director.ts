@@ -146,6 +146,8 @@ export function reviews(t: Training, now = Date.now()) {
         task: { stage, id } as Task,
         label:
           unitFor(id).course +
+          " · Unit " +
+          unitFor(id).number +
           " · " +
           (stage === "Quiz" ? "Quiz · " : "") +
           unit +

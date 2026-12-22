@@ -371,3 +371,20 @@ progress::-webkit-progress-value {
     padding: 14px;
   }
 }
+.academy-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-block: -10px;
+  padding-inline: 6px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.academy-link:hover {
+  text-decoration: underline;
+}
+.lessonhead span:last-child {
+  text-align: right;
+}
