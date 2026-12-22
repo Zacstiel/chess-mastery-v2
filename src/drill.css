@@ -1,0 +1,26 @@
+.drill .lessonbody h2 {
+  margin-top: 8px;
+}
+.drill .lessonbody p {
+  line-height: 1.45;
+}
+.drill .lessonhead button {
+  flex-shrink: 0;
+}
+.drill .lessonbody button {
+  min-height: 42px;
+}
+.drill .lessonbody .coach {
+  padding: 0;
+  border: none;
+}
+.drill .lessonbody .coach__move {
+  display: block;
+}
+.train-link {
+  margin-left: auto;
+  text-decoration: none;
+  color: var(--accent);
+  padding: 10px 6px;
+  margin-block: -10px;
+}

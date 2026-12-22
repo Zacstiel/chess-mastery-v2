@@ -1,3 +1,6 @@
+import TrainHub from "./TrainHub";
+import DrillView from "./DrillView";
+import { beginDrill, hub } from "./drills";
 import Details from "./Details";
 import { daily, breakdown, reviews, startSession } from "./director";
 import Unit, { completed } from "./Unit";
@@ -76,9 +79,11 @@ export default function TrainingView({
       () => setError(true),
     );
   }
+  const [train, setTrain] = useState(location.hash === "#train");
   const [catalog, setCatalog] = useState(location.hash === "#openings");
   useEffect(() => {
     const change = () => {
+      setTrain(location.hash === "#train");
       setCatalog(location.hash === "#openings");
       window.scrollTo(0, 0);
     };
@@ -93,7 +98,24 @@ export default function TrainingView({
           Progress could not be saved. Reload to recover the last saved session.
         </p>
       )}
-      {catalog && state.stage !== "Placement" ? (
+      {train && state.stage !== "Placement" ? (
+        <TrainHub
+          modules={hub(state)}
+          home={() => {
+            location.hash = "";
+          }}
+          start={(id, n) => {
+            save(
+              beginDrill(
+                ["Home", "Summary"].includes(state.stage) ? state : park(state),
+                id,
+                n,
+              ),
+            );
+            location.hash = "";
+          }}
+        />
+      ) : catalog && state.stage !== "Placement" ? (
         <Openings
           active={activeUnit(state).id}
           home={() => {
@@ -127,6 +149,14 @@ export default function TrainingView({
           save={save}
           paused={!!state.daily}
           resume={() => save({ ...state, ...state.daily, daily: undefined })}
+        />
+      ) : state.stage === "Trainer" ? (
+        <DrillView
+          key={state.stage + state.index}
+          t={state}
+          save={save}
+          theme={theme}
+          sound={sound}
         />
       ) : (
         <Exercise
@@ -194,6 +224,9 @@ function Home({
           <GraduationCap size={20} />
           {summary ? "Session complete" : "Home"} · Placement{" "}
           <span>{score} / 5</span>
+          <a className="train-link" href="#train">
+            Train <ArrowRight size={15} />
+          </a>
         </div>
         <h1>
           {summary

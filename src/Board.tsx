@@ -87,7 +87,9 @@ export default function Board({
       role="group"
       aria-label={
         locked
-          ? "Position for White"
+          ? game.turn() === "w"
+            ? "Position for White"
+            : "Position for Black"
           : "Chessboard, " +
             focus +
             ". Use the arrow keys to navigate and Enter to select."

@@ -1,3 +1,4 @@
+import { drills, item } from "./drills";
 import { retention } from "./schedule";
 import { activeUnit, units, unitFor, sharedCards, firstUnit } from "./academy";
 import {
@@ -63,6 +64,25 @@ for (const unit of Object.values(units)) {
               : 1;
     graph[category].ids.push(id);
   }
+}
+for (const d of Object.values(drills)) {
+  const category =
+    d.module === "scenario"
+      ? [1, 3, 2, 5, 6, 6, 5, 6][d.n]
+      : d.module === "calculation"
+        ? 5
+        : d.module === "positional"
+          ? d.n < 2
+            ? 0
+            : 6
+          : d.module === "thinking"
+            ? d.n === 2
+              ? 2
+              : d.n >= 4
+                ? 5
+                : 3
+            : 3;
+  graph[category].ids.push(d.id);
 }
 function skill(id: string) {
   return graph.find((item) => item.ids.includes(id))!;
@@ -133,6 +153,12 @@ export function reviews(t: Training, now = Date.now()) {
     })
     .map(([key, card]) => {
       const id = key.replace("quiz:", "");
+      if (drills[id])
+        return {
+          task: { stage: "Trainer", id } as Task,
+          label: item(drills[id]).title + " · " + (drills[id].i + 1),
+          dueAt: card.dueAt,
+        };
       const stage = key.startsWith("quiz:") ? "Quiz" : "Review";
       const step = id.split("-").at(-1)!;
       const unit = step.startsWith("m")
@@ -190,7 +216,7 @@ export function daily(t: Training, now: number) {
     const missed = t.log.findLast(
       (a) => a.outcome === "failed" && skill(a.id).name === failures.name,
     );
-    if (missed) {
+    if (missed && !drills[missed.id]) {
       const owner = unitFor(missed.id);
       const prerequisite =
         owner.id === firstUnit

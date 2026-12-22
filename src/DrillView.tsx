@@ -1,0 +1,269 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Lightbulb } from "lucide-react";
+import { Chess } from "chess.js";
+import Board from "./Board";
+import Coach from "./Coach";
+import { playSound } from "./audio";
+import { drillCopy } from "./drillCopy";
+import { drills, item, type Drill, type Draft } from "./drills";
+import { advance, park, path, type Training } from "./training";
+import "./drill.css";
+
+const plans = [
+  "Castle, give your bishop room, then bring a rook to the central file.",
+  "Watch the pressure on your kingside. Build a central counterattack before committing to a sacrifice.",
+  "You are worse. Recover the advanced pawn, gain time against the bishop and finish development.",
+  "Take the offered central pawn and simplify without letting the checks unsettle your king.",
+  "Improve the rook and prepare for the central pawn exchange. Look for an active square for the knight.",
+  "Attack the queenside with a supported pawn advance. Bring a knight over to help.",
+  "You have a minute for each decision. Check captures before moving a second attacker into place.",
+  "Several moves are playable. Keep your center flexible while improving the coordination of your pieces.",
+];
+export type DrillProps = {
+  t: Training;
+  save: (value: Training) => void;
+  theme: number;
+  sound: boolean;
+};
+export type Panel = {
+  d: Drill;
+  t: Training;
+  draft: Draft;
+  update: (patch: Partial<Draft>, state?: Partial<Training>) => void;
+};
+export function safeOptions(d: Drill) {
+  return Object.keys(d.choices).filter((s) => d.choices[s].loss <= 65);
+}
+function explain(d: Drill) {
+  const g = new Chess(d.fen + " 0 1");
+  const m = g.move(d.line[0]);
+  const info = item(d);
+  const target = d.targets.length
+    ? " The move attacks " + d.targets.join(" and ") + "."
+    : "";
+  const reply = g.move(d.line[1]);
+  const bad = Object.entries(d.choices)
+    .filter(([, v]) => v.loss >= 150)
+    .sort((a, b) => a[1].loss - b[1].loss)[0];
+  return [
+    info.goal,
+    m.san + " moves from " + m.from + " to " + m.to + "." + target,
+    "Expect " +
+      reply.san +
+      (g.isCheck()
+        ? " with check."
+        : reply.captured
+          ? " to capture on " + reply.to + "."
+          : ". Check what that changes."),
+    bad
+      ? "Avoid " +
+        bad[0] +
+        ". The reply " +
+        bad[1].reply +
+        " gives the opponent a better position."
+      : info.mistake,
+    info.cue,
+  ];
+}
+export default function DrillView({ t, save, theme, sound }: DrillProps) {
+  const d = drills[path(t)[t.index]];
+  const draft = t.draft ?? {};
+  const info = item(d);
+  const started = useRef(performance.now());
+  const update: Panel["update"] = (patch, state) =>
+    save({ ...t, ...state, draft: { ...draft, ...patch } });
+  const [error, setError] = useState("");
+  const timed = d.module === "scenario" && d.n === 6;
+  const remaining = draft.remaining ?? 60;
+  const answer = d.line[0];
+  const solved = !!t.played && d.choices[t.played]?.loss <= 65;
+  const finished = solved || draft.timedOut;
+  const showing = !!t.played || draft.timedOut;
+  const game = useMemo(() => {
+    const g = new Chess();
+    for (const san of d.moves) g.move(san);
+    return g;
+  }, [d]);
+  const solution = game.moves({ verbose: true }).find((m) => m.san === answer)!;
+  const candidates = [
+    answer,
+    ...Object.keys(d.choices)
+      .filter((m) => m !== answer)
+      .sort((a, b) => d.choices[a].loss - d.choices[b].loss)
+      .slice(0, 2),
+  ].sort();
+  const hints = [
+    "What changed after " + d.moves.at(-1) + "?",
+    "Look near the highlighted square, " + solution.from + ".",
+    info.cue,
+    "Compare " + candidates.join(", ") + ".",
+    "Play " + answer + ". " + info.goal,
+  ];
+  const panel = { d, t, draft, update };
+  const ready = true;
+  const clock = useRef<() => void>(() => {});
+  clock.current = () => {
+    if (document.hidden || finished) return;
+    update(
+      { remaining: remaining - 1, timedOut: remaining <= 1 },
+      remaining <= 1 ? { missed: true, played: "", seconds: 60 } : {},
+    );
+  };
+  useEffect(() => {
+    if (!timed) return;
+    const id = setInterval(() => clock.current(), 1000);
+    return () => clearInterval(id);
+  }, [timed]);
+  function move(from: string, to: string, promotion?: string) {
+    if (!ready || showing) return false;
+    const m = game
+      .moves({ verbose: true })
+      .find((v) => v.from === from && v.to === to && v.promotion === promotion);
+    if (!m) return false;
+    update(
+      {},
+      {
+        played: m.san,
+        missed: t.missed || d.choices[m.san].loss > 65,
+        seconds: t.seconds ?? (performance.now() - started.current) / 1000,
+      },
+    );
+    if (sound) playSound(m.san);
+    return true;
+  }
+  const shown = useMemo(() => {
+    if (!t.played) return game;
+    const g = new Chess(game.fen());
+    g.move(t.played);
+    return g;
+  }, [game, t.played]);
+  const last = t.index === t.tasks!.length - 1;
+  function leave() {
+    save(park(t));
+    if (t.manual) location.hash = "train";
+  }
+  function next() {
+    save(advance(t, Date.now()));
+    if (last && t.manual) location.hash = "train";
+    window.scrollTo(0, 0);
+  }
+  return (
+    <main className="lesson drill">
+      <section className="playarea">
+        <div className="lessonhead">
+          <button onClick={leave}>
+            <ArrowLeft size={16} />
+            {t.manual ? "Train" : "Home"}
+          </button>
+          <span>{drillCopy[d.module].title}</span>
+        </div>
+        <div className="boardrow">
+          <Board
+            key={d.id}
+            theme={theme}
+            game={shown}
+            flipped={d.side === "b"}
+            onMove={move}
+            locked={!ready || !!showing}
+            cue={!showing && t.hint >= 2 ? solution.from : undefined}
+          />
+          <div className="files" aria-hidden>
+            {Array.from(d.side === "b" ? "hgfedcba" : "abcdefgh", (f) => (
+              <span key={f}>{f}</span>
+            ))}
+          </div>
+        </div>
+        <div className="lessonfoot">
+          <span>{d.side === "b" ? "Black" : "White"} to move</span>
+          <span>
+            {timed
+              ? remaining + "s remaining"
+              : "Last move · " + d.moves.at(-1)}
+          </span>
+        </div>
+      </section>
+      <section className="lessonpanel">
+        <div className="row">
+          <span className="kicker">
+            {t.manual
+              ? "Practice"
+              : t.origin === "review"
+                ? "Review"
+                : "Session"}
+          </span>
+          <small>
+            {t.index + 1} of {t.tasks!.length}
+          </small>
+        </div>
+        <progress max={t.tasks!.length} value={t.index + 1} />
+        <div className="lessonbody">
+          <h1>{info.title}</h1>
+          {showing ? (
+            <div role="status">
+              <h2>
+                {draft.timedOut
+                  ? "Time is up"
+                  : t.played +
+                    (solved
+                      ? t.played === answer
+                        ? " · Correct"
+                        : " · Valid Alternative"
+                      : " · Try again")}
+              </h2>
+              {!finished ? (
+                <p>
+                  After {t.played}, consider {d.choices[t.played].reply}.{" "}
+                  {info.cue}
+                </p>
+              ) : (
+                <>
+                  {solved && t.played !== answer && (
+                    <p>
+                      Your move earns credit. A possible reply is{" "}
+                      {d.choices[t.played].reply}. The example continues from{" "}
+                      {answer}.
+                    </p>
+                  )}
+                  <Coach note={explain(d)} san={d.line.join(" ")} />
+                </>
+              )}
+            </div>
+          ) : (
+            <>
+              {d.module === "scenario" && <p>{plans[d.n]}</p>}
+              {t.hint > 0 && (
+                <p className="cue" role="status">
+                  Hint {t.hint} of 5 · {hints[t.hint - 1]}
+                </p>
+              )}
+              {error && <p role="alert">{error}</p>}
+            </>
+          )}
+        </div>
+        <div className="bottom">
+          {finished ? (
+            <button className="primary" onClick={next}>
+              {last ? (t.manual ? "Finish drill" : "View recap") : "Continue"}
+            </button>
+          ) : showing ? (
+            <button
+              className="secondary"
+              onClick={() => update({}, { played: "" })}
+            >
+              Try again
+            </button>
+          ) : (
+            <button
+              className="secondary"
+              disabled={t.hint === 5}
+              onClick={() => update({}, { hint: t.hint + 1 })}
+            >
+              <Lightbulb size={16} />
+              {t.hint ? "Next hint" : "Get a hint"}
+            </button>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}

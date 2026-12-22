@@ -1,0 +1,39 @@
+import { expect, it } from "vitest";
+import { initial, advance, migrate, park } from "./training";
+import { beginDrill, drills, hub, group } from "./drills";
+import { reviews, breakdown } from "./director";
+const now = Date.now();
+const home = migrate(
+  { ...initial, version: 5, stage: "Home", revision: 13 },
+  now,
+);
+it("migrates once and keeps manual trainer progress separate", () => {
+  expect(home.revision).toBe(13);
+  expect(migrate(home, now)).toBe(home);
+  const t = beginDrill(home, "scenario");
+  const paused = park({ ...t, hint: 2, draft: { remaining: 32 } });
+  expect(paused.daily).toBeUndefined();
+  const restored = beginDrill(structuredClone(paused), "scenario");
+  expect(restored.hint).toBe(2);
+  expect(restored.draft?.remaining).toBe(32);
+});
+it("completes each drill with separate review cards", () => {
+  const seen = new Set();
+  for (const module of hub(home)) {
+    for (let i = 0; i < 8; i++) {
+      let t = beginDrill(home, module.id, i);
+      const rows = group(module.id, i);
+      expect(rows).toHaveLength(module.id === "scenario" ? 5 : 1);
+      for (const d of rows) {
+        expect(seen.has(d.fen)).toBe(false);
+        seen.add(d.fen);
+        expect(drills[d.id].choices[d.line[0]].loss).toBeLessThanOrEqual(65);
+        t = advance({ ...t, played: d.line[0] }, now);
+      }
+      expect(t.stage).toBe("Home");
+      expect(reviews(t)).toHaveLength(rows.length);
+      expect(breakdown(t, now).some((s) => s.mastery !== null)).toBe(true);
+      expect(hub(t).find((m) => m.id === module.id)?.done).toBe(1);
+    }
+  }
+});
