@@ -359,12 +359,19 @@ export function parseBackup(raw: string): ParseBackupResult {
   }
   try {
     const version = parsed.schemaVersion as number;
+    if (version === 5 && parsed.curriculum === undefined) {
+      return {
+        ok: false,
+        error:
+          "Incomplete v5 backup. Curriculum data is missing. Nothing was restored.",
+      };
+    }
     const reviews =
       version >= 3 ? archive(parsed.reviews, reviveCard) : undefined;
     const play =
       version >= 4 ? validateGames(parsed.play, reviveCard) : undefined;
     const curriculum =
-      version >= 5 && parsed.curriculum !== undefined
+      version >= 5
         ? validateCurriculumBackup(parsed.curriculum, reviveCard)
         : undefined;
     return {

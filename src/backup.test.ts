@@ -144,3 +144,16 @@ describe("backup serialization and validation", () => {
     expect(parseBackup(JSON.stringify(unknownStage)).ok).toBe(false);
   });
 });
+
+it("rejects incomplete v5 archives before restore and keeps v1–4 compatible", () => {
+  const payload = JSON.parse(serializeBackup(defaults, initial));
+  delete payload.curriculum;
+  expect(parseBackup(JSON.stringify(payload))).toMatchObject({
+    ok: false,
+    error: expect.stringContaining("Curriculum data is missing"),
+  });
+  for (const schemaVersion of [1, 2, 3, 4]) {
+    const r = parseBackup(JSON.stringify({ ...payload, schemaVersion }));
+    expect(r.ok && r.curriculum === undefined).toBe(true);
+  }
+});

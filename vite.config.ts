@@ -30,6 +30,13 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true,
+        manifestTransforms: [
+          async (manifest) => {
+            const bytes = manifest.reduce((sum, asset) => sum + asset.size, 0);
+            if (bytes > 1280 * 1024) throw Error("Precache exceeds 1.25 MiB");
+            return { manifest, warnings: [] };
+          },
+        ],
         skipWaiting: true,
         globPatterns: ["**/*.{html,js,css,png,woff2,txt}"],
         globIgnores: [

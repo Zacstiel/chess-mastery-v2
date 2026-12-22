@@ -84,3 +84,7 @@
 - Regresi penuh lulus: `tsc --noEmit`, Vitest **28 file / 140 tes**, `validate`, `validate:puzzles`, `validate:review`, `validate:endgames`, `validate:curriculum`, `vite build` (`index` `230.94 kB` / `73.55 kB` gzip, `TrainingView` `40.40 kB`, lazy `Curriculum` `16.22 kB` JS / `9.03 kB` CSS, `module-a..j` `6.44–8.15 kB`, precache **`63 entries / 1.207,21 KiB`** ≤ 1,25 MiB), dan Playwright E2E **25/25 lulus** (termasuk Modul F1 + offline reload + `Skills` drawer + `Daily Director` routing). **Phase 10 selesai**, siap estafet ke **Phase 11**.
 
 
+
+## Phase 11 — Polish & PWA
+
+- P11.1 · Reject incomplete v5 archives and enforce the precache budget.
