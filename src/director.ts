@@ -1,9 +1,9 @@
 import { riskProfile, motif } from "./blunder";
-import { drills, item, tasksFor, type Drill } from "./drills";
+import { drillIndex, item, tasksFor, type DrillMeta } from "./drills";
 import { retention } from "./schedule";
 import { activeUnit, units, unitFor, sharedCards, firstUnit } from "./academy";
+import unitSkills from "./unit-skills.json" with { type: "json" };
 import {
-  lessons,
   path,
   placementPath,
   stages,
@@ -43,30 +43,10 @@ const graph = [
     prerequisite: "m8",
   },
 ];
-for (const unit of Object.values(units)) {
-  if (unit.id === firstUnit) continue;
-  for (const id of [
-    ...unit.main,
-    ...unit.deviation,
-    ...unit.scenario,
-    ...unit.transfer,
-  ]) {
-    const { san } = lessons[id];
-    const category = san.startsWith("O-O")
-      ? 2
-      : san.includes("x")
-        ? 5
-        : unit.deviation.includes(id) || unit.transfer.includes(id)
-          ? 3
-          : unit.scenario.includes(id)
-            ? 6
-            : /^[a-h]/.test(san)
-              ? 0
-              : 1;
-    graph[category].ids.push(id);
-  }
+for (const [id, category] of Object.entries(unitSkills)) {
+  graph[category].ids.push(id);
 }
-for (const d of Object.values(drills)) {
+for (const d of Object.values(drillIndex)) {
   const category =
     d.module === "scenario"
       ? [1, 3, 2, 5, 6, 6, 5, 6][d.n]
@@ -159,7 +139,7 @@ function entryCardKey(entry: RecordOfPlay) {
 function resolveLessonId(t: Training, key: string) {
   const current = activeUnit(t);
   const matching = t.log.filter((a) => entryCardKey(a) === key);
-  const inActive = matching.findLast((a) => !drills[a.id] && unitFor(a.id) === current);
+  const inActive = matching.findLast((a) => !drillIndex[a.id] && unitFor(a.id) === current);
   return inActive?.id ?? matching.at(-1)?.id ?? key.replace("quiz:", "");
 }
 export function reviews(t: Training, now = Date.now()) {
@@ -171,10 +151,10 @@ export function reviews(t: Training, now = Date.now()) {
     })
     .map(([key, card]) => {
       const rawId = key.replace("quiz:", "");
-      if (drills[rawId])
+      if (drillIndex[rawId])
         return {
           task: { stage: "Trainer", id: rawId } as Task,
-          label: item(drills[rawId]).title + " · " + (drills[rawId].i + 1),
+          label: item(drillIndex[rawId]).title + " · " + (drillIndex[rawId].i + 1),
           dueAt: card.dueAt,
         };
       const id = resolveLessonId(t, key);
@@ -235,7 +215,7 @@ export function daily(t: Training, now: number) {
     const missed = t.log.findLast(
       (a) => a.outcome === "failed" && skill(a.id).name === failures.name,
     );
-    if (missed && !drills[missed.id]) {
+    if (missed && !drillIndex[missed.id]) {
       const owner = unitFor(missed.id);
       const prerequisite =
         owner.id === firstUnit
@@ -268,7 +248,7 @@ export function daily(t: Training, now: number) {
       .filter(
         (u) =>
           u !== current &&
-          t.log.some((a) => !drills[a.id] && unitFor(a.id) === u),
+          t.log.some((a) => !drillIndex[a.id] && unitFor(a.id) === u),
       )
       .flatMap((u) => u.transfer),
   ];
@@ -317,12 +297,12 @@ export function daily(t: Training, now: number) {
         Math.max(0, limit - tasks.length - Number(fresh.length > 0)),
       );
   let room = reserve;
-  const profile = riskProfile(t, drills);
-  const weight = (d: Drill) =>
+  const profile = riskProfile(t, drillIndex);
+  const weight = (d: DrillMeta) =>
     (d.module === "blunder" ? (profile[motif(d)] ?? 0) * 5 : 0) +
     (skill(d.id).name === weak?.name ? 3 : 0) +
     (skill(d.id).name === goal ? 2 : 0);
-  const starts = Object.values(drills).filter(
+  const starts = Object.values(drillIndex).filter(
     (d) =>
       !d.i &&
       !t.log.some((a) => a.id === d.id) &&

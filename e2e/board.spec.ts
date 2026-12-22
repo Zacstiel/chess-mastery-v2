@@ -20,7 +20,21 @@ test("keyboard, drag, branch, persistence and offline engine", async ({
   await expect(current(page)).toHaveText("c5");
   await expect(page.locator(".history")).not.toContainText("e5");
   await page.getByText("Flip board").click();
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await expect(page.locator(".line b")).toHaveText(/[+-]?\d+\.\d+/);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      const cache = await caches.open("stockfish-engine");
+      const [js, wasm] = await Promise.all([
+        cache.match("/engine/stockfish.js"),
+        cache.match("/engine/stockfish.wasm"),
+      ]);
+      if (js && wasm) return;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error("Engine cache was not warmed in time");
+  });
   await context.setOffline(true);
   await page.reload();
   await expect(current(page)).toHaveText("c5");

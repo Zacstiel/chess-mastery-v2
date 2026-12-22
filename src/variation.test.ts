@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { beforeAll, describe, it, expect } from "vitest";
 import { Chess } from "chess.js";
-import { drills } from "./drills";
+import { drills, loadDrillModule } from "./drills";
 import {
   VariationError,
   formatLine,
@@ -11,6 +11,9 @@ import {
   compare,
   promotion,
 } from "./variation";
+beforeAll(async () => {
+  await loadDrillModule("calculation");
+});
 describe("calculation", () => {
   it("converts all static tap lines and SAN to identical positions", () => {
     for (const d of Object.values(drills).filter(

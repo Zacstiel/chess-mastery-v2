@@ -24,6 +24,7 @@
     ],
     "targets": [],
     "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1PB2/3P1N2/PPP2PPP/RN1Q1RK1 b kq -",
+    "safeSan": "c3",
     "choices": {
       "Rb8": {
         "loss": 384,
@@ -256,6 +257,7 @@
     ],
     "targets": [],
     "fen": "rn1qk1nr/pp3ppp/2p1p3/2bpPb2/3P4/5N2/PPP1BPPP/RNBQK2R w KQkq -",
+    "safeSan": "c5",
     "choices": {
       "dxc5": {
         "loss": 12,
@@ -465,6 +467,7 @@
       "e8"
     ],
     "fen": "rnb1kq1r/ppp2ppp/4p3/3N4/3P4/8/PP2PPPP/R2QKBNR w KQkq -",
+    "safeSan": "exd5",
     "choices": {
       "Nb6": {
         "loss": 536,
@@ -662,6 +665,7 @@
       "g1"
     ],
     "fen": "r1bq1rk1/pppnppbp/3p2p1/8/3P4/4PN1P/PPPnBPPB/R2Q1RK1 b - -",
+    "safeSan": "Qxd2",
     "choices": {
       "Rb8": {
         "loss": 449,
@@ -863,6 +867,7 @@
       "e8"
     ],
     "fen": "rn1qkbnr/p4ppp/4p3/1pppPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 w kq -",
+    "safeSan": "Nc6",
     "choices": {
       "dxc5": {
         "loss": 139,
@@ -1050,6 +1055,7 @@
       "c4"
     ],
     "fen": "rnbqkb1r/ppp2ppp/8/4p3/2n5/2N2NP1/PP1PPPBP/R1BQK2R w KQkq -",
+    "safeSan": "Nc6",
     "choices": {
       "Na4": {
         "loss": 336,
@@ -1235,6 +1241,7 @@
       "c4"
     ],
     "fen": "r1bqk2r/1ppp1ppp/p1n2n2/2b1N3/2B1P3/3P4/PPP2PPP/RNBQ1RK1 b kq -",
+    "safeSan": "c3",
     "choices": {
       "Rb8": {
         "loss": 545,
@@ -1465,6 +1472,7 @@
     ],
     "targets": [],
     "fen": "r1b1k2r/pp3ppp/1q2pn2/2pp4/3n4/2P1PNP1/PPQN1PP1/R3KB1R w KQkq -",
+    "safeSan": "h6",
     "choices": {
       "c4": {
         "loss": 1225,

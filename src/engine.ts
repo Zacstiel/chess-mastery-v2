@@ -47,6 +47,196 @@ export function parseInfo(
     line: line.join(" "),
   };
 }
+export type SearchOptions = {
+  fen: string;
+  depth: number;
+  movetime?: number;
+  signal?: AbortSignal;
+  onInfo?: (score: Score) => void;
+};
+
+function abortError() {
+  return new DOMException("Search aborted", "AbortError");
+}
+
+let worker: Worker | null = null;
+let ready: Promise<Worker> | null = null;
+let queue: Promise<void> = Promise.resolve();
+let warmed = false;
+
+async function warmEngineCache() {
+  if (warmed || typeof caches === "undefined") return;
+  warmed = true;
+  try {
+    const engineCache = await caches.open("stockfish-engine");
+    for (const url of ["/engine/stockfish.js", "/engine/stockfish.wasm"]) {
+      if (!(await engineCache.match(url))) {
+        await engineCache.add(url);
+      }
+    }
+  } catch {
+    warmed = false;
+  }
+}
+
+function resetWorker(target?: Worker) {
+  if (target && worker !== target) return;
+  worker?.terminate();
+  worker = null;
+  ready = null;
+}
+
+function ensureWorker(): Promise<Worker> {
+  if (ready) return ready;
+  ready = new Promise<Worker>((resolve, reject) => {
+    let engine: Worker;
+    try {
+      engine = new Worker("/engine/stockfish.js");
+    } catch (err) {
+      ready = null;
+      reject(err);
+      return;
+    }
+    worker = engine;
+    let settled = false;
+    const fail = (message: string) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resetWorker(engine);
+      reject(new Error(message));
+    };
+    const timer = window.setTimeout(() => fail("Stockfish startup timeout"), 20000);
+    engine.onerror = () => fail("Stockfish worker error");
+    engine.onmessage = ({ data }) => {
+      if (settled || typeof data !== "string") return;
+      if (data === "uciok") {
+        engine.postMessage("setoption name Hash value 16");
+        engine.postMessage("isready");
+      } else if (data === "readyok") {
+        settled = true;
+        clearTimeout(timer);
+        engine.onmessage = null;
+        engine.onerror = null;
+        void warmEngineCache();
+        resolve(engine);
+      }
+    };
+    engine.postMessage("uci");
+  });
+  return ready;
+}
+
+async function runSearch(options: SearchOptions): Promise<Score> {
+  const { fen, depth, movetime, signal, onInfo } = options;
+  if (signal?.aborted) throw abortError();
+  const engine = await ensureWorker();
+  if (signal?.aborted) throw abortError();
+
+  return new Promise<Score>((resolve, reject) => {
+    let settled = false;
+    let aborted = false;
+    let latest: Score | undefined;
+    let fallback: Score | undefined;
+    let stopTimer: number | undefined;
+    let searchTimer = window.setTimeout(() => {
+      resetWorker(engine);
+      finishReject(new Error("Stockfish search timeout"));
+    }, 30000);
+
+    const cleanup = () => {
+      clearTimeout(searchTimer);
+      if (stopTimer !== undefined) clearTimeout(stopTimer);
+      signal?.removeEventListener("abort", onAbort);
+      if (worker === engine) {
+        engine.onmessage = null;
+        engine.onerror = null;
+      }
+    };
+
+    const finishResolve = (score: Score) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(score);
+    };
+
+    const finishReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
+
+    const onAbort = () => {
+      if (settled || aborted) return;
+      aborted = true;
+      clearTimeout(searchTimer);
+      try {
+        engine.postMessage("stop");
+      } catch {
+        resetWorker(engine);
+        finishReject(abortError());
+        return;
+      }
+      stopTimer = window.setTimeout(() => {
+        resetWorker(engine);
+        finishReject(abortError());
+      }, 2000);
+    };
+
+    signal?.addEventListener("abort", onAbort, { once: true });
+    engine.onerror = () => {
+      resetWorker(engine);
+      finishReject(aborted ? abortError() : new Error("Stockfish worker error"));
+    };
+    engine.onmessage = ({ data }) => {
+      if (settled || typeof data !== "string") return;
+      if (data.startsWith("info depth")) {
+        if (aborted) return;
+        const exact = parseInfo(fen, data);
+        if (exact) {
+          latest = exact;
+          onInfo?.(exact);
+        } else {
+          const bound = parseInfo(fen, data, true);
+          if (bound) fallback = bound;
+        }
+      } else if (data.startsWith("bestmove")) {
+        if (aborted) {
+          finishReject(abortError());
+          return;
+        }
+        const resolved = latest ?? fallback;
+        if (!resolved) {
+          finishReject(new Error("Stockfish returned no score"));
+          return;
+        }
+        finishResolve(resolved);
+      }
+    };
+
+    try {
+      engine.postMessage("position fen " + fen);
+      engine.postMessage(
+        "go depth " + depth + (movetime ? " movetime " + movetime : ""),
+      );
+    } catch (err) {
+      resetWorker(engine);
+      finishReject(err);
+    }
+  });
+}
+
+export function searchPosition(options: SearchOptions): Promise<Score> {
+  const job = queue.then(() => runSearch(options));
+  queue = job.then(
+    () => undefined,
+    () => undefined,
+  );
+  return job;
+}
+
 type Result = { fen: string; score?: Score; failed?: boolean };
 const cache = new Map<string, Score>();
 export function useAnalysis(fen: string, enabled: boolean) {
@@ -54,67 +244,39 @@ export function useAnalysis(fen: string, enabled: boolean) {
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (!enabled) return;
-    let worker: Worker | undefined;
-    let timer: number;
-    let closed = false;
-    const finish = () => {
-      closed = true;
-      clearTimeout(timer);
-      worker?.terminate();
-    };
-    const fail = () => {
-      if (!closed) {
-        finish();
-        setResult({ fen, failed: true });
-      }
-    };
     const cached = cache.get(fen);
     if (cached) {
       setResult({ fen, score: cached });
       return;
     }
+    const controller = new AbortController();
+    let timer = 0;
     setResult({ fen });
-    // Only the newest position is queued. Terminating the old worker also cancels its search.
     timer = window.setTimeout(() => {
-      try {
-        const engine = new Worker("/engine/stockfish.js");
-        worker = engine;
-        timer = window.setTimeout(fail, 20000);
-        engine.onerror = fail;
-        let latest: Score | undefined;
-        engine.onmessage = ({ data }) => {
-          if (closed) return;
-          if (data === "uciok") {
-            engine.postMessage("setoption name Hash value 16");
-            engine.postMessage("isready");
-          } else if (data === "readyok") {
-            engine.postMessage("position fen " + fen);
-            engine.postMessage(
-              "go depth 16 movetime " +
-                (matchMedia("(max-width: 760px)").matches ? 700 : 1500),
-            );
-          } else if (data.startsWith("info depth")) {
-            const score = parseInfo(fen, data);
-            if (score) {
-              latest = score;
-              setResult({ fen, score });
-            }
-          } else if (data.startsWith("bestmove")) {
-            if (!latest) {
-              fail();
-              return;
-            }
-            if (cache.size >= 64) cache.delete(cache.keys().next().value!);
-            cache.set(fen, latest);
-            finish();
-          }
-        };
-        engine.postMessage("uci");
-      } catch {
-        fail();
-      }
+      searchPosition({
+        fen,
+        depth: 16,
+        movetime: matchMedia("(max-width: 760px)").matches ? 700 : 1500,
+        signal: controller.signal,
+        onInfo: (score) => {
+          if (!controller.signal.aborted) setResult({ fen, score });
+        },
+      }).then(
+        (score) => {
+          if (controller.signal.aborted) return;
+          if (cache.size >= 64) cache.delete(cache.keys().next().value!);
+          cache.set(fen, score);
+          setResult({ fen, score });
+        },
+        () => {
+          if (!controller.signal.aborted) setResult({ fen, failed: true });
+        },
+      );
     }, 160);
-    return finish;
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [fen, enabled, attempt]);
   return {
     result: enabled && result?.fen === fen ? result : undefined,

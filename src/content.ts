@@ -1,9 +1,13 @@
-import black from "./black.json" with { type: "json" };
-import white from "./white.json" with { type: "json" };
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 import { curriculum } from "./curriculum";
 import { notes } from "./notes";
-import { units, sharedCards, type Lesson, type Question } from "./academy";
+import {
+  firstUnit,
+  unitFor,
+  units,
+  type Lesson,
+  type Question,
+} from "./academy";
 
 type Entry = Lesson & {
   purpose: string;
@@ -11,7 +15,9 @@ type Entry = Lesson & {
   claim?: string;
   continuation: string | null;
 };
-const routes: Record<string, Record<string, Entry>> = { white, black };
+
+export const lessons: Record<string, Lesson> = {};
+
 const pieces: Record<string, string> = {
   p: "pawn",
   n: "knight",
@@ -26,10 +32,7 @@ function coach(entry: Entry, id: string, key: string) {
   const copy = curriculum[id];
   const opponent = moves.length % 2 ? "White" : "Black";
   const piece =
-    pieces[
-      new Chess(entry.position + " 0 1").get(from as import("chess.js").Square)!
-        .type
-    ];
+    pieces[new Chess(entry.position + " 0 1").get(from as Square)!.type];
   const reply = choices[san].reply;
   const error = Object.entries(choices)
     .filter(([, c]) => c.loss >= 125 && c.capture)
@@ -99,55 +102,113 @@ function coach(entry: Entry, id: string, key: string) {
   ];
 }
 
-export function install(
-  lessons: Record<string, Lesson>,
-  prompts: Record<string, Question>,
-) {
-  const seen = new Map<string, string>();
-  for (const [id, l] of Object.entries(lessons)) {
-    const g = new Chess();
-    for (const m of l.moves) g.move(m);
-    seen.set(g.fen().split(" ").slice(0, 4).join(" ") + " " + l.san, id);
+const transferGoals: Record<string, string> = {
+  x1: "Support d4 and free the bishop on f1.",
+  x2: "Develop the kingside knight and add a defender to d4.",
+  x3: "Develop the f1 bishop before resolving the bishop tension.",
+  x4: "Cover b2 with the queen while keeping it off the b-file.",
+  x5: "Preserve the f4 bishop along its current diagonal.",
+  x6: "Resolve the c5 tension before Black captures the bishop.",
+  x7: "Challenge d5 with the c-pawn while Black prepares a fianchetto.",
+  x8: "Reinforce the d-pawn and prepare to castle.",
+  x9: "Take on c5 while the h5 knight targets f4.",
+  x10: "Bring the queen off the back rank to support the bishop on f4.",
+  x11: "Place the queen behind the e-pawn before opening the center.",
+  x12: "Retreat from the c-pawn and keep the bishop behind e4.",
+  x13: "Remove the advanced pawn before it disrupts the queenside.",
+  x14: "Resolve the tension on d4 now that the knight has recaptured.",
+  x15: "Recover the pawn on c3 and keep the rook on c1.",
+};
+
+export function installPrompts(prompts: Record<string, Question>) {
+  for (const unit of Object.values(units)) {
+    if (unit.id === firstUnit) continue;
+    const copy = curriculum[unit.id];
+    unit.quiz.forEach((key, q) => {
+      prompts[key] = copy.quiz[q];
+    });
   }
-  for (const [color, entries] of Object.entries(routes)) {
+}
+
+const unitLoaders: Record<string, () => Promise<{ default: unknown }>> = {
+  london2: () => import("./units/london2.json", { with: { type: "json" } }),
+  italian: () => import("./units/italian.json", { with: { type: "json" } }),
+  english: () => import("./units/english.json", { with: { type: "json" } }),
+  caro: () => import("./units/caro.json", { with: { type: "json" } }),
+  qgd: () => import("./units/qgd.json", { with: { type: "json" } }),
+  anti: () => import("./units/anti.json", { with: { type: "json" } }),
+  englishblack: () =>
+    import("./units/englishblack.json", { with: { type: "json" } }),
+  reti: () => import("./units/reti.json", { with: { type: "json" } }),
+};
+
+const pending = new Map<string, Promise<void>>();
+
+export function loadUnit(unitId: string): Promise<void> {
+  const existing = pending.get(unitId);
+  if (existing) return existing;
+  const promise = (async () => {
+    if (unitId === firstUnit) {
+      const mod = await import("./london.json", { with: { type: "json" } });
+      Object.assign(lessons, mod.default as Record<string, Lesson>);
+      return;
+    }
+    const loader = unitLoaders[unitId];
+    if (!loader) return;
+    const mod = await loader();
+    const entries = mod.default as Record<string, Entry>;
     for (const [key, entry] of Object.entries(entries)) {
       const [id, step] = key.split("-");
-      const copy = curriculum[id];
-      const unit =
-        units[id] ??
-        (units[id] = {
-          id,
-          side: color === "white" ? "w" : "b",
-          number: id === "london2" ? 2 : 1,
-          course: copy.course,
-          chapter: copy.chapter,
-          title: copy.title,
-          objective: copy.objective,
-          main: [],
-          deviation: [],
-          scenario: [],
-          quiz: [],
-          transfer: [],
-        });
-      const path = step.startsWith("m")
-        ? unit.main
-        : step.startsWith("d")
-          ? unit.deviation
-          : step.startsWith("s")
-            ? unit.scenario
-            : unit.transfer;
-      path.push(key);
       lessons[key] = entry;
       notes[key] = coach(entry, id, step);
-      const q = ["m6", "d1", "s1", "s5"].indexOf(step);
-      if (q >= 0) {
-        prompts[key] = copy.quiz[q];
-        unit.quiz.push(key);
-      }
-      const identity = entry.position + " " + entry.san;
-      const match = seen.get(identity);
-      if (match) sharedCards.set(key, match);
-      else seen.set(identity, key);
     }
-  }
+  })().catch((err) => {
+    pending.delete(unitId);
+    throw err;
+  });
+  pending.set(unitId, promise);
+  return promise;
+}
+
+export function loadTransfers(): Promise<void> {
+  const existing = pending.get("transfers");
+  if (existing) return existing;
+  const promise = (async () => {
+    const mod = await import("./transfer.json", { with: { type: "json" } });
+    const data = mod.default as Record<string, Lesson>;
+    for (const [id, item] of Object.entries(data)) {
+      lessons[id] = item;
+      const answer = item.choices[item.san];
+      notes[id] = [
+        transferGoals[id],
+        "The move connects " + item.from + " and " + item.to + ".",
+        "Black can respond with " + answer.reply + ".",
+        "Check what changed after " +
+          item.moves.at(-1) +
+          " before following a familiar sequence.",
+        "After " + answer.reply + ", check captures and threats again.",
+        "Compare the center with the position you practiced.",
+        "Look at the consequences of " + item.moves.at(-1) + ".",
+        "Consider the piece on " + item.from + ".",
+      ];
+    }
+  })().catch((err) => {
+    pending.delete("transfers");
+    throw err;
+  });
+  pending.set("transfers", promise);
+  return promise;
+}
+
+export function loadLesson(id: string): Promise<void> {
+  if (/^x\d+$/.test(id)) return loadTransfers();
+  return loadUnit(unitFor(id).id);
+}
+
+export function loadAllUnits(): Promise<void[]> {
+  return Promise.all([
+    loadUnit(firstUnit),
+    loadTransfers(),
+    ...Object.keys(unitLoaders).map(loadUnit),
+  ]);
 }

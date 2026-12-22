@@ -120,6 +120,7 @@ async function build(module, n) {
       line,
       targets,
       fen,
+      ...(module === "blunder" ? { safeSan: source[ref].san } : {}),
       base,
       after,
     });

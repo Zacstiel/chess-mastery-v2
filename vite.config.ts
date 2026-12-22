@@ -29,8 +29,21 @@ export default defineConfig({
         })),
       },
       workbox: {
-        maximumFileSizeToCacheInBytes: 9000000,
-        globPatterns: ["**/*.{html,js,css,wasm,png,woff2,txt}"],
+        clientsClaim: true,
+        skipWaiting: true,
+        globPatterns: ["**/*.{html,js,css,png,woff2,txt}"],
+        globIgnores: ["engine/stockfish.*"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/engine/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "stockfish-engine",
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

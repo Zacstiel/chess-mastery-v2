@@ -1,7 +1,11 @@
-import { expect, it } from "vitest";
+import { beforeAll, expect, it } from "vitest";
 import { initial, advance, migrate, park } from "./training";
-import { beginDrill, drills, hub, group } from "./drills";
+import { beginDrill, drills, hub, group, loadAllDrills } from "./drills";
+import { loadAllUnits } from "./content";
 import { reviews, breakdown } from "./director";
+beforeAll(async () => {
+  await Promise.all([loadAllUnits(), loadAllDrills()]);
+});
 const now = Date.now();
 const home = migrate(
   { ...initial, version: 5, stage: "Home", revision: 13 },
@@ -78,6 +82,7 @@ it("grounds blunder checks in validated alternatives and records recurring error
     const original = Object.values(lessons).find(
       (l) => l.moves.join() === row.moves.slice(0, -1).join(),
     )!;
+    expect(row.safeSan).toBe(original.san);
     expect(original.choices[q.right].loss).toBeLessThanOrEqual(65);
     expect(original.choices[q.wrong].loss).toBeGreaterThan(150);
   }

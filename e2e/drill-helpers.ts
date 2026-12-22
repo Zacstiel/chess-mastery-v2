@@ -1,11 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 import { Chess } from "chess.js";
-import { drills } from "../src/drills";
+import { drillIndex, drills, loadDrillModule } from "../src/drills";
 import { initial } from "../src/training";
 import { scan } from "../src/scan";
 import { strategy } from "../src/strategy";
 import { risk } from "../src/blunder";
 export async function solve(page: Page, id: string) {
+  await loadDrillModule(drillIndex[id].module);
   const d = drills[id];
   const questions =
     d.module === "blunder" ? risk(d) : [...strategy(d), ...scan(d, initial)];

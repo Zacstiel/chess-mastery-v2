@@ -1,5 +1,6 @@
 import { unitFor } from "./academy";
-import { describe, it, expect } from "vitest";
+import { loadAllUnits } from "./content";
+import { beforeAll, describe, it, expect } from "vitest";
 import {
   advance,
   grade,
@@ -12,6 +13,9 @@ import {
 } from "./training";
 import { notes } from "./notes";
 import { replay } from "./game";
+beforeAll(async () => {
+  await loadAllUnits();
+});
 describe("London training", () => {
   it("keeps each position aligned with the coach and every legal choice", () => {
     for (const [id, lesson] of Object.entries(lessons)) {

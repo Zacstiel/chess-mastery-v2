@@ -1,8 +1,14 @@
 import { solve } from "./drill-helpers";
 import { daily } from "../src/director";
+import { loadAllUnits } from "../src/content";
+import { loadAllDrills } from "../src/drills";
 import { initial } from "../src/training";
 import { expect, test } from "@playwright/test";
 import { lessons, core, scenario } from "../src/training";
+
+test.beforeAll(async () => {
+  await Promise.all([loadAllUnits(), loadAllDrills()]);
+});
 
 test("adaptive placement, London, hints, recovery, scenario and review", async ({
   page,

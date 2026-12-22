@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { replay, taught, key, fork } from "./drill-source.mjs";
+import { replay, source, taught, key, fork } from "./drill-source.mjs";
 const modules = [
   "scenario",
   "thinking",
@@ -70,6 +70,22 @@ for (const name of modules) {
           throw Error("Not fork " + id);
         if ((n === 4 || n === 5) && !g.isCheck()) throw Error("Missing check");
         if (n >= 6 && !m.captured) throw Error("Missing recapture");
+        const beforeMoves = moves.slice(0, -1);
+        const badMove = moves.at(-1);
+        const beforeBoard = replay(beforeMoves);
+        const original = Object.values(source).find(
+          (l) => l.moves.join(" ") === beforeMoves.join(" "),
+        );
+        if (
+          !row.safeSan ||
+          !original ||
+          row.safeSan !== original.san ||
+          row.safeSan === badMove ||
+          !beforeBoard.moves().includes(row.safeSan) ||
+          original.choices[row.safeSan].loss > 65 ||
+          original.choices[badMove].loss <= 150
+        )
+          throw Error("Invalid blunder safeSan " + id);
       }
       if (
         name === "scenario" &&

@@ -1,5 +1,5 @@
 import { Chess, type Square } from "chess.js";
-import { parseInfo } from "./engine";
+import { searchPosition } from "./engine";
 
 export class VariationError extends Error {
   kind: "syntax" | "illegal";
@@ -185,67 +185,21 @@ export function compare(boards: string[], values: number[]) {
 }
 
 export async function assess(boards: string[], signal: AbortSignal) {
-  const worker = new Worker("/engine/stockfish.js");
-  try {
-    const scores: number[] = [];
-    for (const fen of boards) {
-      const position = new Chess(fen);
-      if (position.isGameOver()) {
-        scores.push(
-          position.isCheckmate()
-            ? position.turn() === "w"
-              ? -10000
-              : 10000
-            : 0,
-        );
-        continue;
-      }
+  const scores: number[] = [];
+  for (const fen of boards) {
+    const position = new Chess(fen);
+    if (position.isGameOver()) {
       scores.push(
-        await new Promise<number>((resolve, reject) => {
-          if (signal.aborted) return reject();
-          const fail = () => {
-            clearTimeout(timeout);
-            reject();
-          };
-          const timeout = setTimeout(fail, 30000);
-          signal.addEventListener("abort", fail, { once: true });
-          worker.onerror = fail;
-          let exactScore: number | undefined;
-          let fallbackScore: number | undefined;
-          worker.onmessage = ({ data }) => {
-            if (data === "uciok") worker.postMessage("isready");
-            else if (data === "readyok") {
-              worker.postMessage("setoption name Clear Hash");
-              worker.postMessage("position fen " + fen);
-              worker.postMessage("go depth 18");
-            } else if (data.startsWith("info depth")) {
-              const exact = parseInfo(fen, data);
-              if (exact) {
-                exactScore = exact.mate
-                  ? Math.sign(exact.value) * 10000
-                  : exact.value;
-              } else {
-                const bound = parseInfo(fen, data, true);
-                if (bound) {
-                  fallbackScore = bound.mate
-                    ? Math.sign(bound.value) * 10000
-                    : bound.value;
-                }
-              }
-            } else if (data.startsWith("bestmove")) {
-              clearTimeout(timeout);
-              signal.removeEventListener("abort", fail);
-              const resolved = exactScore ?? fallbackScore;
-              if (resolved === undefined) reject();
-              else resolve(resolved);
-            }
-          };
-          worker.postMessage(scores.length ? "isready" : "uci");
-        }),
+        position.isCheckmate()
+          ? position.turn() === "w"
+            ? -10000
+            : 10000
+          : 0,
       );
+      continue;
     }
-    return compare(boards, scores);
-  } finally {
-    worker.terminate();
+    const score = await searchPosition({ fen, depth: 18, signal });
+    scores.push(score.mate ? Math.sign(score.value) * 10000 : score.value);
   }
+  return compare(boards, scores);
 }

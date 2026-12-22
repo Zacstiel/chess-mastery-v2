@@ -1,7 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { Chess } from "chess.js";
 import { solve } from "./drill-helpers";
-import { drills, group } from "../src/drills";
+import { drills, group, loadAllDrills } from "../src/drills";
+
+test.beforeAll(async () => {
+  await loadAllDrills();
+});
+
 for (const [width, height] of [
   [390, 844],
   [1366, 768],

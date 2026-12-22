@@ -1,16 +1,12 @@
-import { lessons, type Training } from "./training";
-import type { Drill } from "./drills";
+import type { Training } from "./training";
+import type { Drill, DrillMeta } from "./drills";
 import type { Check } from "./scan";
 
-export const motif = (d: Drill) =>
+export const motif = (d: Pick<DrillMeta, "n">) =>
   ["Loose piece", "Knight fork", "Missed threat", "Premature attack"][
     Math.floor(d.n / 2)
   ];
 export function risk(d: Drill): Check[] {
-  const before = d.moves.slice(0, -1).join(" ");
-  const safe = Object.values(lessons).find(
-    (l) => l.moves.join(" ") === before,
-  )!;
   const bad = d.moves.at(-1)!;
   const reason =
     d.n < 2
@@ -23,13 +19,16 @@ export function risk(d: Drill): Check[] {
   return [
     {
       prompt: "Before you move, which candidate avoids the tactical problem?",
-      right: safe.san,
+      right: d.safeSan!,
       wrong: bad,
       why: reason + " Compare the other candidate.",
     },
   ];
 }
-export function riskProfile(t: Training, bank: Record<string, Drill>) {
+export function riskProfile(
+  t: Training,
+  bank: Record<string, Pick<DrillMeta, "module" | "n">>,
+) {
   const counts: Record<string, number> = {};
   for (const a of t.log
     .filter((a) => bank[a.id]?.module === "blunder")

@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { beforeAll, describe, it, expect } from "vitest";
 import { Chess } from "chess.js";
 import { firstUnit, units, unitFor, sharedCards } from "./academy";
+import { loadAllUnits } from "./content";
+import unitSkills from "./unit-skills.json" with { type: "json" };
 import {
   lessons,
   meetsPlan,
@@ -20,6 +22,9 @@ import { notes } from "./notes";
 import { completed } from "./Unit";
 const now = Date.UTC(2026, 1, 1);
 const home = migrate({ ...initial, stage: "Home" }, now);
+beforeAll(async () => {
+  await loadAllUnits();
+});
 describe.each(Object.values(units))("$course / $chapter", (unit) => {
   it("plays the whole unit and schedules recall independently from the quiz", () => {
     const t = switchUnit(home, unit.id);
@@ -156,4 +161,57 @@ it("accepts a second sound route to the same strategic target", () => {
     const played = g.move(san, { strict: true });
     expect(g.attackers(target, played.color)).toContain(played.to);
   }
+});
+
+it("keeps static sharedCards and unit-skills.json in sync with all loaded units", () => {
+  const seen = new Map<string, string>();
+  const computedShared = new Map<string, string>();
+  const london = units[firstUnit];
+  for (const id of [
+    ...london.main,
+    ...london.deviation,
+    ...london.scenario,
+    ...london.transfer,
+  ]) {
+    const l = lessons[id];
+    const g = new Chess();
+    for (const m of l.moves) g.move(m);
+    seen.set(g.fen().split(" ").slice(0, 4).join(" ") + " " + l.san, id);
+  }
+  const expectedSkills: Record<string, number> = {};
+  for (const unit of Object.values(units)) {
+    if (unit.id === firstUnit) continue;
+    for (const id of [
+      ...unit.main,
+      ...unit.deviation,
+      ...unit.scenario,
+      ...unit.transfer,
+    ]) {
+      const l = lessons[id];
+      const g = new Chess();
+      for (const m of l.moves) g.move(m);
+      const identity =
+        g.fen().split(" ").slice(0, 4).join(" ") + " " + l.san;
+      const match = seen.get(identity);
+      if (match) computedShared.set(id, match);
+      else seen.set(identity, id);
+
+      const { san } = l;
+      expectedSkills[id] = san.startsWith("O-O")
+        ? 2
+        : san.includes("x")
+          ? 5
+          : unit.deviation.includes(id) || unit.transfer.includes(id)
+            ? 3
+            : unit.scenario.includes(id)
+              ? 6
+              : /^[a-h]/.test(san)
+                ? 0
+                : 1;
+    }
+  }
+  expect(Object.fromEntries(sharedCards)).toEqual(
+    Object.fromEntries(computedShared),
+  );
+  expect(unitSkills).toEqual(expectedSkills);
 });

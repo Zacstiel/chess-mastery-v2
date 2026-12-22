@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { loadAllUnits } from "../src/content";
 import { lessons } from "../src/training";
 import { units } from "../src/academy";
+
+test.beforeAll(async () => {
+  await loadAllUnits();
+});
 
 for (const [width, height] of [
   [390, 844],

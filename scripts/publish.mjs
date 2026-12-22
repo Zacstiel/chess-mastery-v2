@@ -1,18 +1,26 @@
 import { Chess } from "chess.js";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import white from "./white-ideas.mjs";
 import black from "./black-ideas.mjs";
 const verifyOnly = process.argv.includes("--probe");
-const published = {};
+const unitOutputs = {};
+const skills = {};
 const sides =
   process.argv[2] === "white"
     ? { white }
     : process.argv[2] === "black"
       ? { black }
       : { white, black };
+function skillIndex(step, san) {
+  if (san.startsWith("O-O")) return 2;
+  if (san.includes("x")) return 5;
+  if (step.startsWith("d") || step.startsWith("x")) return 3;
+  if (step.startsWith("s")) return 6;
+  return /^[a-h]/.test(san) ? 0 : 1;
+}
 for (const [name, ideas] of Object.entries(sides)) {
-  const output = {};
   for (const [id, annotations] of Object.entries(ideas)) {
+    const unitOut = {};
     const rows = JSON.parse(
       readFileSync(
         "node_modules/.cache/academy/" +
@@ -64,19 +72,22 @@ for (const [name, ideas] of Object.entries(sides)) {
           item.moves.join(" ")
           ? next.moves.at(-1)
           : null;
-      output[key] = { ...item, purpose, position, claim, continuation };
+      unitOut[key] = { ...item, purpose, position, claim, continuation };
+      const step = key.split("-")[1];
+      skills[key] = skillIndex(step, san);
     }
+    unitOutputs[id] = unitOut;
   }
-  published[name] = output;
 }
-if (!verifyOnly)
-  for (const [name, rows] of Object.entries(published)) {
+if (!verifyOnly) {
+  mkdirSync("src/units", { recursive: true });
+  for (const [id, rows] of Object.entries(unitOutputs)) {
     writeFileSync(
-      "src/" + name + ".json",
+      "src/units/" + id + ".json",
       JSON.stringify(rows, null, 2) + "\n",
     );
     console.log(
-      name,
+      id,
       Object.keys(rows).length,
       Object.values(rows).reduce(
         (sum, item) => sum + Object.keys(item.choices).length,
@@ -84,3 +95,8 @@ if (!verifyOnly)
       ),
     );
   }
+  if (!process.argv[2]) {
+    writeFileSync("src/unit-skills.json", JSON.stringify(skills, null, 2) + "\n");
+    console.log("unit-skills", Object.keys(skills).length);
+  }
+}

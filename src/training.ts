@@ -1,21 +1,13 @@
-import { drills, type Draft } from "./drills";
-import { install } from "./content";
+import { drillIndex, type Draft } from "./drills";
+import { installPrompts, lessons } from "./content";
 import { Chess } from "chess.js";
 import { notes } from "./notes";
-import data from "./london.json" with { type: "json" };
-import transfer from "./transfer";
 import { schedule, type Outcome, type ReviewCard } from "./schedule";
 
-import {
-  activeUnit,
-  firstUnit,
-  units,
-  sharedCards,
-  type Lesson,
-} from "./academy";
-export const lessons: Record<string, Lesson> = { ...data, ...transfer };
-export const core = Object.keys(lessons).filter((k) => k.startsWith("m"));
-export const scenario = Object.keys(lessons).filter((k) => k.startsWith("s"));
+import { activeUnit, firstUnit, units, sharedCards } from "./academy";
+export { lessons } from "./content";
+export const core = units[firstUnit].main;
+export const scenario = units[firstUnit].scenario;
 export const stages = [
   "Learn",
   "Guided",
@@ -125,7 +117,7 @@ export const prompts: Record<
     "The e5 pawn attacks f4. Move the bishop to safety.",
   ],
 };
-install(lessons, prompts);
+installPrompts(prompts);
 export function placementPath(answers: boolean[]) {
   const ids = ["m2"];
   ids.push(answers[0] ? "m5" : "m3");
@@ -258,7 +250,9 @@ export function grade(id: string, san: string) {
   return "Blunder";
 }
 export function meetsPlan(id: string, san: string) {
-  if (san === lessons[id].san) return true;
+  const lesson = lessons[id];
+  if (!lesson) return false;
+  if (san === lesson.san) return true;
   const equivalents: Record<string, string[]> = {
     s12: ["cxd4", "Qc2"],
     s13: ["cxd4"],
@@ -392,7 +386,7 @@ function cursor(t: Training): Cursor {
 }
 export function park(t: Training): Training {
   if (t.stage === "Trainer" && t.manual) {
-    const module = drills[path(t)[t.index]].module;
+    const module = drillIndex[path(t)[t.index]].module;
     return {
       ...resetStep(t, "Home"),
       tasks: undefined,
@@ -481,7 +475,7 @@ export function advance(t: Training, now: number): Training {
     if (following) return resetStep(next, following.stage, t.index + 1);
     if (t.manual && t.stage === "Trainer") {
       const drillBookmarks = { ...t.drillBookmarks };
-      delete drillBookmarks[drills[id].module];
+      delete drillBookmarks[drillIndex[id].module];
       return {
         ...resetStep(next, "Home"),
         manual: false,

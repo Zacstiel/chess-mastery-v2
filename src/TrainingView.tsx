@@ -1,7 +1,8 @@
 import TrainHub from "./TrainHub";
 import { lazy, Suspense } from "react";
 const DrillView = lazy(() => import("./DrillView"));
-import { beginDrill, hub } from "./drills";
+import { beginDrill, drillIndex, drills, hub, loadDrillModule } from "./drills";
+import { loadLesson, loadUnit } from "./content";
 import Details from "./Details";
 import { daily, breakdown, reviews, startSession } from "./director";
 import Unit, { completed } from "./Unit";
@@ -66,6 +67,9 @@ export default function TrainingView({
   const [state, setState] = useState<Training>();
   const latestRef = useRef<Training | undefined>(undefined);
   const [error, setError] = useState(false);
+  const [loadErr, setLoadErr] = useState(false);
+  const [loadAttempt, retryLoad] = useState(0);
+  const [, bump] = useState(0);
 
   useEffect(() => {
     loadTraining(initial, migrate).then(
@@ -102,7 +106,67 @@ export default function TrainingView({
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
+  const activeId =
+    state && !["Home", "Summary"].includes(state.stage)
+      ? path(state)[state.index]
+      : undefined;
+  const needDrill = Boolean(
+    state?.stage === "Trainer" && activeId && !drills[activeId],
+  );
+  const needLesson = Boolean(
+    state &&
+      !["Home", "Summary", "Trainer"].includes(state.stage) &&
+      activeId &&
+      !lessons[activeId],
+  );
+  const missingSummaryUnits = state
+    ? state.stage === "Summary"
+      ? [
+          ...new Set(
+            state.log
+              .slice(state.start)
+              .filter(
+                (a) =>
+                  !a.solo &&
+                  (a.sessionStart ?? state.start) === state.start &&
+                  a.stage === "Scenario" &&
+                  !lessons[a.id],
+              )
+              .map((a) => unitFor(a.id).id),
+          ),
+        ].join(",")
+      : ""
+    : "";
+  useEffect(() => {
+    if (!state) return;
+    let cancelled = false;
+    setLoadErr(false);
+    const jobs: Promise<unknown>[] = [];
+    if (needDrill && activeId) {
+      jobs.push(loadDrillModule(drillIndex[activeId].module));
+    } else if (needLesson && activeId) {
+      jobs.push(loadLesson(activeId));
+    } else if (missingSummaryUnits) {
+      for (const unitId of missingSummaryUnits.split(",")) {
+        jobs.push(loadUnit(unitId));
+      }
+    }
+    if (!jobs.length) return;
+    Promise.all(jobs).then(
+      () => {
+        if (!cancelled) bump((n) => n + 1);
+      },
+      () => {
+        if (!cancelled) setLoadErr(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [state, activeId, needDrill, needLesson, missingSummaryUnits, loadAttempt]);
+
   if (!state) return <p role="status">Loading training…</p>;
+  const waitingForData = !train && !catalog && (needDrill || needLesson);
   return (
     <>
       {error && (
@@ -155,6 +219,20 @@ export default function TrainingView({
             location.hash = "";
           }}
         />
+      ) : waitingForData ? (
+        loadErr ? (
+          <div role="alert">
+            <p>Could not load training data.</p>
+            <button
+              className="secondary"
+              onClick={() => retryLoad((n) => n + 1)}
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <p role="status">Loading lesson data…</p>
+        )
       ) : state.stage === "Home" || state.stage === "Summary" ? (
         <Home
           t={state}
