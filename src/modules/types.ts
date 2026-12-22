@@ -112,6 +112,9 @@ export type ExistingMasterySignals = {
   endgamesCompleted: number;
   sparringPlayed: number;
   reviewsCompleted: number;
+  positionalDone?: number;
+  scenarioOrThinkingDone?: number;
+  calculationDone?: number;
 };
 
 export type ModuleAccessState = {
@@ -124,6 +127,15 @@ export type ModuleAccessState = {
   creditedVia: string | null;
   unmetPrereqs: ModuleCode[];
   canTestOut: boolean;
+};
+
+export type CurriculumSummary = {
+  completedModules: number;
+  totalModules: number;
+  dueCount: number;
+  dueModule: ModuleCode | null;
+  dueLessonId: string | null;
+  nextModule: ModuleCode | null;
 };
 
 const VALID_CODES = new Set<string>(MODULE_CODES);

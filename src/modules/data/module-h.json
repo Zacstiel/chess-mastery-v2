@@ -1,0 +1,259 @@
+{
+  "code": "H",
+  "id": "module-h",
+  "title": "Calculation",
+  "lessons": [
+    {
+      "id": "H1",
+      "module": "H",
+      "title": "Checks, Captures & Threats (CCT)",
+      "objective": "Always calculate forcing moves in strict order—Checks, then Captures, then Threats—before quiet moves.",
+      "explanation": "Forcing moves restrict your opponent's legal replies, making deep calculation much easier. Scan all checks first, then all captures, then direct threats so you never miss a tactical knockout.",
+      "demo": {
+        "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        "moves": [
+          "Nxe5",
+          "Nxe5",
+          "d4",
+          "Bd6",
+          "dxe5",
+          "Bxe5"
+        ],
+        "note": "Checking forcing captures first uncovers tactical motifs like the center fork trick."
+      },
+      "guided": {
+        "fen": "r1b2rk1/ppp2ppp/2n5/3q4/8/3B1N2/PPP2PPP/R2Q1RK1 w - - 0 12",
+        "prompt": "White to move. Scan Checks first! One forcing check clears the d-file for a discovered attack on Black's queen.",
+        "best": "Bxh7+",
+        "accept": [
+          "Bxh7+"
+        ],
+        "hints": [
+          "Start with Checks: your d3-bishop can capture a pawn next to Black's king with check.",
+          "Notice that your queen on d1 lines up directly with Black's queen on d5 once the bishop moves.",
+          "Deliver a discovered-attack check on the h7-pawn."
+        ],
+        "explanation": "Bxh7+! forces ...Kxh7 and leaves Black's queen undefended to Qxd5.",
+        "commonMistakes": [
+          {
+            "san": "Be4",
+            "why": "Attacking the queen without check lets Black play ...Qxd1 and trade queens, missing the winning discovered check!",
+            "reply": "Qxe4"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r3k2r/ppp2ppp/2n1b3/3q4/3P4/2N5/PPP2PPP/R2QR1K1 w kq - 0 13",
+        "prompt": "White to move. Check your forcing Captures—one capture wins material because Black's defender is pinned.",
+        "best": "Nxd5",
+        "accept": [
+          "Nxd5"
+        ],
+        "hints": [
+          "Black's queen on d5 is only guarded by one piece—and that piece is pinned to the king!",
+          "Look along the e-file from your e1-rook to Black's e8-king.",
+          "Capture the queen on d5 with your knight."
+        ],
+        "explanation": "Nxd5! wins the queen outright because the e6-bishop is pinned to Black's king on e8 by the e1-rook.",
+        "commonMistakes": [
+          {
+            "san": "Re5",
+            "why": "Attacking the queen quietly lets Black capture Nxe5 and escape the pin with extra material.",
+            "reply": "Qxd4"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r2q1rk1/ppp2ppp/2n5/3p4/3P4/2PB1N2/PP3PPP/R2Q1RK1 b - - 0 12",
+        "prompt": "Black to move. Scan Checks, Captures, and Threats—there is no free capture, so choose a solid active move instead of a reckless blunder.",
+        "best": "Re8",
+        "accept": [
+          "Re8",
+          "Na5",
+          "g6",
+          "a5"
+        ],
+        "hints": [
+          "Verify whether any sacrifice works before playing it—none of White's pieces are hanging.",
+          "When no forcing tactic wins, claim the open central file cleanly.",
+          "Bring your f8-rook to the e-file."
+        ],
+        "explanation": "Re8 (or Qf6 / Qd6) claims the open e-file cleanly after confirming no forcing tactic exists.",
+        "commonMistakes": [
+          {
+            "san": "Nxd4",
+            "why": "Grabbing the d4-pawn without counting defenders simply loses a full knight to cxd4 or Nxd4.",
+            "reply": "Nxd4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "H2",
+      "module": "H",
+      "title": "Candidate Moves & Comparison",
+      "objective": "Identify 2–3 plausible candidate moves and compare the opponent's best reply to each before deciding.",
+      "explanation": "Strong calculators rarely grab the first move that looks good. List two or three candidate moves, check the opponent's sharpest reply against each, and pick the one with no hidden flaw.",
+      "demo": {
+        "fen": "3r2k1/pp3ppp/8/3n4/8/2N5/PP3PPP/3R2K1 w - - 0 22",
+        "moves": [
+          "Rxd5",
+          "Rxd5",
+          "Nxd5"
+        ],
+        "note": "Comparing captures carefully ensures you keep maximum control without allowing counterplay."
+      },
+      "guided": {
+        "fen": "3r2k1/ppp2ppp/8/3b4/8/2N5/PPP2PPP/3R2K1 w - - 0 20",
+        "prompt": "White to move. Both your knight and rook can capture on d5—compare Black's reply to each and choose the winning capture!",
+        "best": "Nxd5",
+        "accept": [
+          "Nxd5",
+          "Rxd5"
+        ],
+        "hints": [
+          "Compare Black's reply after capturing with your knight versus capturing with your rook.",
+          "Capturing with the knight keeps your rook pinning the d-file while threatening a royal fork on e7.",
+          "Take the pinned bishop on d5 with your knight."
+        ],
+        "explanation": "Nxd5! keeps White's d1-rook active (threatening Ne7+ winning the rook too!), whereas quiet moves let Black escape.",
+        "commonMistakes": [
+          {
+            "san": "Kf1",
+            "why": "Playing passively lets Black retreat the pinned bishop and escape completely.",
+            "reply": "Bc4+"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "2r3k1/5ppp/8/3n4/8/5N2/4QPPP/2R3K1 w - - 0 26",
+        "prompt": "White to move. Black's rook on c8 is undefended—compare capturing it right away versus forcing queen checks!",
+        "best": "Rxc8#",
+        "accept": [
+          "Rxc8#"
+        ],
+        "hints": [
+          "Check both candidate moves: is Black's rook on c8 actually guarded?",
+          "Capturing with check solves your own back-rank issue at the same time!",
+          "Take the rook on the c-file."
+        ],
+        "explanation": "Rxc8+ wins a full rook with check, leaving Black zero time for back-rank counterplay.",
+        "commonMistakes": [
+          {
+            "san": "Qe8+",
+            "why": "Throwing the queen to e8 just hands it away for free to ...Rxe8!",
+            "reply": "Rxe8"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "2r3k1/pp3ppp/4r3/3q4/3P4/3B4/PP3PPP/2R1R1K1 b - - 0 20",
+        "prompt": "Black to move. Compare grabbing the a2-pawn versus trading on c1—watch out for White's back-rank threat!",
+        "best": "Rxc1",
+        "accept": [
+          "Rxc1",
+          "Rxe1+",
+          "Rd8",
+          "Rce8",
+          "Qd8"
+        ],
+        "hints": [
+          "Look at White's rooks on c1 and e1 before grabbing any pawn.",
+          "Trading a pair of rooks neutralizes White's pressure along the c-file cleanly.",
+          "Capture the rook on c1."
+        ],
+        "explanation": "Rxc1 keeps Black completely safe after Rxc1, whereas grabbing the a2-pawn walks straight into Rxc8+!",
+        "commonMistakes": [
+          {
+            "san": "Qxa2",
+            "why": "Being greedy on a2 leaves the c8-rook undefended and walks into Rxc8+ checkmate!",
+            "reply": "Rxc8+"
+          }
+        ]
+      }
+    },
+    {
+      "id": "H3",
+      "module": "H",
+      "title": "Zwischenzug (In-Between Moves)",
+      "objective": "Before automatically recapturing, check for a stronger in-between check or threat that wins extra material.",
+      "explanation": "A Zwischenzug ('in-between move') interrupts an expected recapture sequence with a forcing check or bigger threat. Always pause before making an 'automatic' recapture!",
+      "demo": {
+        "fen": "r2qk2r/ppp2ppp/2n5/3np3/2B5/5N2/PPP2PPP/R1BQ1RK1 w kq - 0 10",
+        "moves": [
+          "Bxd5",
+          "Qxd5",
+          "Qxd5"
+        ],
+        "note": "Never recapture on autopilot—always check whether an intermediate check or capture wins more."
+      },
+      "guided": {
+        "fen": "3r2k1/ppp2pp1/7p/8/3q4/7P/PPP2PP1/3QR1K1 w - - 0 21",
+        "prompt": "White to move. Black just captured on d4 with the queen. Don't recapture on autopilot—find the winning in-between check!",
+        "best": "Re8+",
+        "accept": [
+          "Re8+"
+        ],
+        "hints": [
+          "Before recapturing the queen on d4, look at Black's back rank!",
+          "An in-between rook check deflects Black's rook away from defending the queen.",
+          "Give check on the eighth rank with your rook."
+        ],
+        "explanation": "Re8+! forces ...Rxe8, leaving Black's queen on d4 completely undefended so Qxd4 wins a queen for a rook!",
+        "commonMistakes": [
+          {
+            "san": "Qxd4",
+            "why": "Recapturing automatically trades queens evenly after ...Rxd4 and misses winning Black's queen!",
+            "reply": "Rxd4"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r4rk1/ppp2ppp/8/3b4/3Q4/8/PPP2PPP/R3R1K1 w - - 0 18",
+        "prompt": "White to move. Verify before playing a flashy in-between move—is Black's back rank truly undefended, or is the bishop the clean win?",
+        "best": "Qxd5",
+        "accept": [
+          "Qxd5",
+          "Qf4",
+          "Qc5",
+          "Rad1"
+        ],
+        "hints": [
+          "Count the attackers and defenders on d5 and check whether Black's f8-rook is already protected.",
+          "Black's a8-rook guards f8, so capturing the undefended bishop is the clean win.",
+          "Capture the loose bishop in the center."
+        ],
+        "explanation": "Qxd5 wins a full bishop cleanly because a8 defends f8 (so Re8 would blunder the rook—always verify before playing a Zwischenzug!).",
+        "commonMistakes": [
+          {
+            "san": "Re8",
+            "why": "Playing Re8 without checking defenders allows ...Raxe8, dropping your rook immediately!",
+            "reply": "Rfxe8"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "4r1k1/ppp2ppp/8/8/3Q4/8/PPP2PPP/3rR1K1 b - - 0 22",
+        "prompt": "Black to move. White's queen sits on d4, but look at White's back rank—play the decisive in-between check!",
+        "best": "Rdxe1#",
+        "accept": [
+          "Rdxe1#",
+          "Rexe1#"
+        ],
+        "hints": [
+          "Notice White's king has no luft on g1.",
+          "Capturing White's rook on e1 comes with check—it delivers immediate checkmate!",
+          "Take the rook on e1 with either rook."
+        ],
+        "explanation": "Rdxe1# (or Rexe1#) delivers immediate back-rank checkmate instead of walking into Rxe8# after ...Rxd4.",
+        "commonMistakes": [
+          {
+            "san": "Rxd4",
+            "why": "Grabbing the queen first allows White to answer with Rxe8#—checkmating you on the back rank!",
+            "reply": "Rxe8#"
+          }
+        ]
+      }
+    }
+  ]
+}

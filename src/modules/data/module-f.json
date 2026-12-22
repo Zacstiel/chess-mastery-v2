@@ -1,0 +1,262 @@
+{
+  "code": "F",
+  "id": "module-f",
+  "title": "Positional Chess",
+  "lessons": [
+    {
+      "id": "F1",
+      "module": "F",
+      "title": "Outposts & Strong Squares",
+      "objective": "Occupy and anchor permanent squares that enemy pawns can no longer attack—especially for your knights.",
+      "explanation": "An outpost is a central or advanced square (usually on the 4th–6th rank) that no enemy pawn can chase away. A knight anchored on an outpost radiates pressure across the board and often outweighs a passive bishop.",
+      "demo": {
+        "fen": "r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 9",
+        "moves": [
+          "Ne5",
+          "Nxe5",
+          "dxe5",
+          "Nd7",
+          "f4"
+        ],
+        "note": "Planting the knight on the e5 outpost forces Black to concede a strong central wedge and kingside attacking space."
+      },
+      "guided": {
+        "fen": "r4rk1/ppq1bppp/3p4/4p3/4P3/2N2P2/PPP3PP/R1BQR1K1 w - - 0 14",
+        "prompt": "White to move. Black's c-pawn is gone, leaving a permanent hole on d5. Plant your knight on the outpost with tempo.",
+        "best": "Nd5",
+        "accept": [
+          "Nd5",
+          "Be3",
+          "Kh1",
+          "a4"
+        ],
+        "hints": [
+          "Look at the central square right in front of Black's d6-pawn.",
+          "No Black pawn can attack that square—and jumping there hits both Black's queen and bishop.",
+          "Leap your queenside knight into the center."
+        ],
+        "explanation": "Nd5 seizes an unassailable outpost while forking the queen on c7 and the bishop on e7.",
+        "commonMistakes": [
+          {
+            "san": "Na4",
+            "why": "A knight on the rim gives up the dominant d5 hole and lets Black seize the initiative.",
+            "reply": "d5"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r2q1rk1/pp2bppp/3p1n2/4p1B1/4P3/2N5/PPP2PPP/R2QR1K1 w - - 0 13",
+        "prompt": "White to move. Eliminate the key defender of the d5 outpost before jumping in.",
+        "best": "Bxf6",
+        "accept": [
+          "Bxf6",
+          "Re3",
+          "Qd3",
+          "a4"
+        ],
+        "hints": [
+          "You want to occupy the d5 hole permanently, but one Black minor piece still guards it.",
+          "Trading your dark-squared bishop removes that defender for good.",
+          "Capture the knight on f6 first."
+        ],
+        "explanation": "Bxf6 removes the only Black knight guarding d5, preparing Nd5 with lasting positional control.",
+        "commonMistakes": [
+          {
+            "san": "Nd5",
+            "why": "Jumping into d5 prematurely allows ...Nxd5, simultaneously trading knights and leaving your g5-bishop hanging!",
+            "reply": "Nxd5"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r4rk1/pp3ppp/2np1n2/4p3/2B1P3/P1P2N2/1P3PPP/R1BQR1K1 b - - 0 13",
+        "prompt": "Black to move. Fight for key queenside squares by harassing White's active light-squared bishop.",
+        "best": "Na5",
+        "accept": [
+          "Na5"
+        ],
+        "hints": [
+          "Notice White's active light-squared bishop on c4 and the squares around it.",
+          "Attacking that bishop with tempo lets you fight for light-square control.",
+          "Move your c6-knight to harass the bishop."
+        ],
+        "explanation": "Na5 gains time on the c4-bishop and contests the light squares while keeping Black's structure solid.",
+        "commonMistakes": [
+          {
+            "san": "Nxe4",
+            "why": "Grabbing the e4-pawn runs straight into Rxe4 and loses a piece when d5 does not recover it cleanly.",
+            "reply": "Rxe4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "module": "F",
+      "title": "Pawn Structure & Weak Pawns",
+      "objective": "Blockade isolated pawns, keep your own pawn chains intact, and harvest backward pawns on open files.",
+      "explanation": "Pawns cannot move backward. When an opponent has an isolated or backward pawn on a half-open file, blockade the square directly in front of it so it stays immobile—then attack it repeatedly.",
+      "demo": {
+        "fen": "r2q1rk1/pp2bppp/2n1pn2/3p4/3P4/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 10",
+        "moves": [
+          "Ne5",
+          "Nxe5",
+          "dxe5",
+          "Nd7",
+          "Bf4"
+        ],
+        "note": "Healthy pawn chains restrict enemy pieces while isolated or backward pawns become long-term targets."
+      },
+      "guided": {
+        "fen": "2r2rk1/pp2bppp/4pn2/3p4/8/2N1PN2/PP3PPP/2RR2K1 w - - 0 15",
+        "prompt": "White to move. Black has an isolated pawn on d5. Place your knight on the ideal blockading square directly in front of it.",
+        "best": "Nd4",
+        "accept": [
+          "Nd4",
+          "Ne5",
+          "Kf1",
+          "h3",
+          "g3"
+        ],
+        "hints": [
+          "The best blockader for an isolated pawn is a knight right in front of it.",
+          "Stopping Black from ever pushing d4 locks the weakness in place.",
+          "Hop your kingside knight to the fourth-rank central square."
+        ],
+        "explanation": "Nd4 blockades the isolated d5-pawn cleanly, preventing ...d4 and activating White's pieces around the fixed target.",
+        "commonMistakes": [
+          {
+            "san": "Nxd5",
+            "why": "Capturing on d5 immediately loses a full piece to ...Nxd5 or ...exd5.",
+            "reply": "Nxd5"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r1bqk2r/pp2bppp/4pn2/3p4/3P4/2n2N2/PP2BPPP/R1BQ1RK1 w kq - 0 10",
+        "prompt": "White to move. Black just captured on c3. Recapture toward the center to keep a healthy pawn chain.",
+        "best": "bxc3",
+        "accept": [
+          "bxc3"
+        ],
+        "hints": [
+          "Black's knight sits on c3 attacking both your queen and your e2-bishop.",
+          "Recapturing with a pawn pulls material toward the center and strengthens d4.",
+          "Take the knight with your b-pawn."
+        ],
+        "explanation": "bxc3 keeps White's pawn structure connected toward the center and reinforces the d4-square.",
+        "commonMistakes": [
+          {
+            "san": "Qd3",
+            "why": "Moving the queen without capturing the knight lets Black play ...Nxe2+ and win a full piece!",
+            "reply": "Nxe2+"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "2r2rk1/pp3ppp/3p1n2/4p3/4P3/2N2P2/PPP3PP/2KR3R w - - 0 16",
+        "prompt": "White to move. Black's backward d6-pawn sits undefended on the half-open d-file. Punish the structural weakness!",
+        "best": "Rxd6",
+        "accept": [
+          "Rxd6",
+          "Nb5"
+        ],
+        "hints": [
+          "Look directly down the d-file at Black's backward pawn.",
+          "Count the defenders on d6—Black forgot to protect it!",
+          "Capture the backward pawn with your rook."
+        ],
+        "explanation": "Rxd6 harvests the backward d6-pawn cleanly and plants White's rook actively in Black's camp.",
+        "commonMistakes": [
+          {
+            "san": "Rd2",
+            "why": "Slowly preparing to double lets Black defend d6 with ...Rfd8 and escape the structural punishment.",
+            "reply": "Rfd8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "module": "F",
+      "title": "Good vs Bad Bishops & Open Files",
+      "objective": "Seize open files with rooks, invade the 7th rank, and use active bishops on open diagonals.",
+      "explanation": "A bishop blocked by its own central pawns is a 'bad bishop'. Meanwhile, rooks need open files to shine—controlling the only open file often lets your rook invade the 7th rank and harvest enemy pawns.",
+      "demo": {
+        "fen": "2r2rk1/pp1b1ppp/3ppn2/8/4P3/1PN2P2/P1P3PP/2KR1B1R w - - 0 15",
+        "moves": [
+          "Kb2",
+          "Rfd8",
+          "Rxd6",
+          "Bc6",
+          "Rxd8+",
+          "Rxd8"
+        ],
+        "note": "An active rook on an open file targets enemy weaknesses and forces concessions."
+      },
+      "guided": {
+        "fen": "5rk1/pp2bppp/8/4p3/4P3/5P2/PPP1B1PP/3R2K1 w - - 0 22",
+        "prompt": "White to move. You control the only open file—invade the 7th rank to hit Black's bishop and b7-pawn at once!",
+        "best": "Rd7",
+        "accept": [
+          "Rd7"
+        ],
+        "hints": [
+          "An open file is only the highway; the destination is the 7th rank.",
+          "Invading the 7th rank creates a double attack against Black's bishop and queenside pawn.",
+          "Push your rook deep down the d-file."
+        ],
+        "explanation": "Rd7 seizes the 7th rank with a double attack on e7 and b7, winning material or crippling Black's pieces.",
+        "commonMistakes": [
+          {
+            "san": "a4",
+            "why": "Pushing flank pawns wastes time and lets Black contest the open d-file with ...Rd8!",
+            "reply": "Rd8"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "2r3k1/pp3ppp/4p3/3pP3/3P4/1P6/P1B2PPP/2R3K1 w - - 0 22",
+        "prompt": "White to move. Your pawns sit on dark squares, making your c2-bishop a 'good bishop'—combine it with the open c-file!",
+        "best": "Bxh7+",
+        "accept": [
+          "Bxh7+"
+        ],
+        "hints": [
+          "Look at your c1-rook lining up directly against Black's rook on the open c-file.",
+          "Your good light-squared bishop can clear the file with a forcing check!",
+          "Capture on h7 with check to win Black's rook on c8."
+        ],
+        "explanation": "Bxh7+! Kxh7 Rxc8 combines the active light-squared bishop with the open c-file to win a full rook!",
+        "commonMistakes": [
+          {
+            "san": "Kf1",
+            "why": "Playing quietly misses the crushing discovered attack along the open c-file.",
+            "reply": "g6"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "2r3k1/pp2np1p/4p1p1/3pP3/3P4/1P3P2/P3B1PP/3R2K1 b - - 0 23",
+        "prompt": "Black to move. You control the open c-file—invade White's 2nd rank to attack both pawns and pieces!",
+        "best": "Rc2",
+        "accept": [
+          "Rc2"
+        ],
+        "hints": [
+          "Drive your rook down the open c-file into White's camp.",
+          "Invading the 2nd rank forks White's bishop and queenside pawn.",
+          "Drop your rook onto the c2-square."
+        ],
+        "explanation": "Rc2 invades the 2nd rank along the open c-file, attacking both the e2-bishop and the a2-pawn.",
+        "commonMistakes": [
+          {
+            "san": "Kf8",
+            "why": "Slow king moves give White time to cover the 2nd rank and neutralize your open-file advantage.",
+            "reply": "Bd3"
+          }
+        ]
+      }
+    }
+  ]
+}

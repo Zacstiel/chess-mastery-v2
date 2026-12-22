@@ -1,6 +1,7 @@
 import type {
   CurriculumModuleMeta,
   CurriculumProgress,
+  CurriculumSummary,
   ExistingMasterySignals,
   ModuleAccessState,
   ModuleCode,
@@ -70,7 +71,7 @@ export const MODULES: readonly CurriculumModuleMeta[] = [
       "Pawn structure, strong outposts, good vs bad bishops, and open-file control.",
     prereqs: ["E"],
     lessonCount: 3,
-    status: "planned",
+    status: "ready",
     links: [{ label: "Positional Trainer", href: "#train" }],
   },
   {
@@ -81,7 +82,7 @@ export const MODULES: readonly CurriculumModuleMeta[] = [
       "Improve your worst piece, time pawn breaks, apply prophylaxis, and simplify to winning endgames.",
     prereqs: ["C", "F"],
     lessonCount: 3,
-    status: "planned",
+    status: "ready",
     links: [{ label: "Scenario Academy", href: "#train" }],
   },
   {
@@ -92,7 +93,7 @@ export const MODULES: readonly CurriculumModuleMeta[] = [
       "Checks-captures-threats order, candidate selection, quiet intermediate moves, and visualization.",
     prereqs: ["C", "D"],
     lessonCount: 3,
-    status: "planned",
+    status: "ready",
     links: [{ label: "Calculation Trainer", href: "#train" }],
   },
   {
@@ -103,7 +104,7 @@ export const MODULES: readonly CurriculumModuleMeta[] = [
       "Opposition, key squares, rule of the square, rook activity, and converting or holding draws.",
     prereqs: ["A", "D"],
     lessonCount: 3,
-    status: "planned",
+    status: "ready",
     links: [{ label: "Endgame Lab", href: "#endgame" }],
   },
   {
@@ -114,7 +115,7 @@ export const MODULES: readonly CurriculumModuleMeta[] = [
       "Clock discipline, converting advantages, defending under pressure, and post-game mistake review.",
     prereqs: ["G", "H", "I"],
     lessonCount: 3,
-    status: "planned",
+    status: "ready",
     links: [
       { label: "Sparring", href: "#play" },
       { label: "Game Review", href: "#review" },
@@ -136,11 +137,15 @@ export const EMPTY_SIGNALS: ExistingMasterySignals = {
   endgamesCompleted: 0,
   sparringPlayed: 0,
   reviewsCompleted: 0,
+  positionalDone: 0,
+  scenarioOrThinkingDone: 0,
+  calculationDone: 0,
 };
 
 /**
- * Recognizes prior mastery from Placement, Opening Academy, Puzzles, Endgame Lab,
- * Sparring, and Game Review so experienced players are never blocked by rigid gates.
+ * Recognizes prior mastery from Placement, Opening Academy, Puzzles, Phase 6
+ * Trainers, Endgame Lab, Sparring, and Game Review so experienced players are
+ * never blocked by rigid gates.
  */
 export function creditReasonForModule(
   code: ModuleCode,
@@ -166,6 +171,18 @@ export function creditReasonForModule(
     case "E":
       return signals.openingUnitsCompleted >= 1
         ? `Credited via Opening Academy (${signals.openingUnitsCompleted} unit${signals.openingUnitsCompleted === 1 ? "" : "s"})`
+        : null;
+    case "F":
+      return (signals.positionalDone ?? 0) >= 4
+        ? `Credited via Positional Trainer (${signals.positionalDone} completed)`
+        : null;
+    case "G":
+      return (signals.scenarioOrThinkingDone ?? 0) >= 4
+        ? `Credited via Scenario & Thinking Drills (${signals.scenarioOrThinkingDone} completed)`
+        : null;
+    case "H":
+      return (signals.calculationDone ?? 0) >= 4
+        ? `Credited via Calculation Trainer (${signals.calculationDone} completed)`
         : null;
     case "I":
       return signals.endgamesCompleted >= 4
@@ -231,4 +248,40 @@ export function evaluateModuleAccess(
   }
 
   return result;
+}
+
+export function curriculumSummary(
+  progress: readonly CurriculumProgress[],
+  signals: ExistingMasterySignals = EMPTY_SIGNALS,
+  now = Date.now(),
+): CurriculumSummary {
+  const access = evaluateModuleAccess(progress, signals, now);
+  let completedModules = 0;
+  let nextUnlocked: ModuleCode | null = null;
+  let nextAny: ModuleCode | null = null;
+
+  for (const meta of MODULES) {
+    const state = access[meta.code];
+    if (state.completed) {
+      completedModules++;
+      continue;
+    }
+    if (meta.status === "ready") {
+      if (!nextUnlocked && state.unlocked) nextUnlocked = meta.code;
+      if (!nextAny) nextAny = meta.code;
+    }
+  }
+
+  const dueRows = progress
+    .filter((r) => r.dueAt <= now)
+    .sort((a, b) => a.dueAt - b.dueAt);
+
+  return {
+    completedModules,
+    totalModules: MODULES.length,
+    dueCount: dueRows.length,
+    dueModule: dueRows[0]?.module ?? null,
+    dueLessonId: dueRows[0]?.id ?? null,
+    nextModule: nextUnlocked ?? nextAny,
+  };
 }

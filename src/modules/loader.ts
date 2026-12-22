@@ -25,6 +25,21 @@ export async function loadCurriculumModule(
     case "E":
       loaded = await import("./data/module-e.json", { with: { type: "json" } });
       break;
+    case "F":
+      loaded = await import("./data/module-f.json", { with: { type: "json" } });
+      break;
+    case "G":
+      loaded = await import("./data/module-g.json", { with: { type: "json" } });
+      break;
+    case "H":
+      loaded = await import("./data/module-h.json", { with: { type: "json" } });
+      break;
+    case "I":
+      loaded = await import("./data/module-i.json", { with: { type: "json" } });
+      break;
+    case "J":
+      loaded = await import("./data/module-j.json", { with: { type: "json" } });
+      break;
     default:
       return null;
   }

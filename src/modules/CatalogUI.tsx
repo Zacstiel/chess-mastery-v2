@@ -37,14 +37,14 @@ export default function CatalogUI({
                 <span className="curr-pill curr-pill--muted">
                   Coming in Batch 3
                 </span>
+              ) : state.dueCount > 0 ? (
+                <span className="curr-pill curr-pill--due">
+                  {state.dueCount} due
+                </span>
               ) : state.completed ? (
                 <span className="curr-pill curr-pill--done">
                   <Check size={13} aria-hidden="true" />
                   Completed
-                </span>
-              ) : state.dueCount > 0 ? (
-                <span className="curr-pill curr-pill--due">
-                  {state.dueCount} due
                 </span>
               ) : !state.unlocked ? (
                 <span className="curr-pill curr-pill--muted">

@@ -1,6 +1,7 @@
 import { db, enqueueDbWrite } from "../store";
 import { initial } from "../training";
 import { units } from "../academy";
+import { drillIndex } from "../drills";
 import { EMPTY_SIGNALS } from "./catalog";
 import type {
   CurriculumAttempt,
@@ -68,6 +69,22 @@ export async function loadCurriculumState(): Promise<{
         ),
       ).length
     : 0;
+
+  const posIds = new Set<string>();
+  const midIds = new Set<string>();
+  const calcIds = new Set<string>();
+  if (training) {
+    for (const entry of training.log) {
+      if (entry.stage !== "Trainer" || entry.outcome === "failed") continue;
+      const meta = drillIndex[entry.id];
+      if (!meta) continue;
+      if (meta.module === "positional") posIds.add(`${meta.n}`);
+      else if (meta.module === "scenario" || meta.module === "thinking") {
+        midIds.add(`${meta.module}-${meta.n}`);
+      } else if (meta.module === "calculation") calcIds.add(`${meta.n}`);
+    }
+  }
+
   const puzzlesSolved = puzzleProfile?.solved ?? 0;
   let matePuzzlesSolved = 0;
   if (puzzleProfile) {
@@ -91,6 +108,9 @@ export async function loadCurriculumState(): Promise<{
       endgamesCompleted,
       sparringPlayed,
       reviewsCompleted,
+      positionalDone: posIds.size,
+      scenarioOrThinkingDone: midIds.size,
+      calculationDone: calcIds.size,
     },
   };
 }

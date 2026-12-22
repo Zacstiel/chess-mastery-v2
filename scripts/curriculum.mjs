@@ -389,7 +389,7 @@ async function main() {
   }
 
   console.log(
-    `Curriculum A-E ${checkOnly ? "check" : "build"} complete: ${MODULES_SOURCE.length} modules, ${lessonTotal} lessons, ${exerciseTotal} Stockfish-verified exercises.`,
+    `Curriculum A-J ${checkOnly ? "check" : "build"} complete: ${MODULES_SOURCE.length} modules, ${lessonTotal} lessons, ${exerciseTotal} Stockfish-verified exercises.`,
   );
 }
 

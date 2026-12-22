@@ -1,0 +1,263 @@
+{
+  "code": "J",
+  "id": "module-j",
+  "title": "Competitive Play",
+  "lessons": [
+    {
+      "id": "J1",
+      "module": "J",
+      "title": "Converting a Material Advantage",
+      "objective": "Close out won games calmly by shutting down counterplay and trading into a clean, risk-free endgame.",
+      "explanation": "Many club games are lost from completely winning positions due to carelessness. When you are ahead in material, keep your king safe, refuse risky complications, and trade down cleanly.",
+      "demo": {
+        "fen": "4r1k1/5ppp/8/8/8/2N5/5PPP/3R2K1 w - - 0 30",
+        "moves": [
+          "Kf1",
+          "Kf8",
+          "Re1",
+          "Rxe1+",
+          "Kxe1"
+        ],
+        "note": "Making luft first and then offering a rook trade converts an extra piece with zero drama."
+      },
+      "guided": {
+        "fen": "3r2k1/5ppp/8/8/8/2B5/5PPP/3R2K1 w - - 0 30",
+        "prompt": "White to move. You are up a full bishop—finish the game cleanly by trading the last pair of rooks!",
+        "best": "Rxd8#",
+        "accept": [
+          "Rxd8#"
+        ],
+        "hints": [
+          "Your extra bishop wins effortlessly once the rooks disappear.",
+          "Trading rooks with check leaves Black zero back-rank tricks.",
+          "Capture the rook on d8."
+        ],
+        "explanation": "Rxd8+ trades off Black's only active piece, leaving a completely safe, winning bishop-up endgame.",
+        "commonMistakes": [
+          {
+            "san": "Be5",
+            "why": "Leaving the d1-rook undefended lets Black play ...Rxd1#—back-rank checkmate in one!",
+            "reply": "Rxd1#"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "6k1/5pp1/4q2p/8/8/4Q3/4BPPP/6K1 w - - 0 32",
+        "prompt": "White to move. You are up a clean bishop. Trade queens immediately to extinguish every trick!",
+        "best": "Qxe6",
+        "accept": [
+          "Qxe6",
+          "Bd3",
+          "Qf3",
+          "Qd2"
+        ],
+        "hints": [
+          "With queens still on the board, Black can fish for perpetual checks or forks.",
+          "Simplify immediately into a bishop-up pawn endgame.",
+          "Capture Black's queen on e6."
+        ],
+        "explanation": "Qxe6 fxe6 leaves White up a clean bishop with zero counterplay for Black.",
+        "commonMistakes": [
+          {
+            "san": "Qa3",
+            "why": "Walking away from the e-file hangs your extra bishop on e2 to ...Qxe2!",
+            "reply": "Qxe2"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "6k1/5ppp/8/2b5/4r3/8/5PPP/4R1K1 b - - 0 31",
+        "prompt": "Black to move. You are up a full bishop and White threatens your rook. Close out the game cleanly!",
+        "best": "Rxe1#",
+        "accept": [
+          "Rxe1#"
+        ],
+        "hints": [
+          "You are already a full bishop ahead—remove White's only remaining piece.",
+          "Capturing on e1 comes with check and ends the game immediately.",
+          "Capture White's rook on e1."
+        ],
+        "explanation": "Rxe1# delivers immediate back-rank checkmate, finishing the game on the spot.",
+        "commonMistakes": [
+          {
+            "san": "Rd4",
+            "why": "Moving the rook passively misses immediate mate and lets White play Re8+ Bf8 with needless resistance.",
+            "reply": "Re8+"
+          }
+        ]
+      }
+    },
+    {
+      "id": "J2",
+      "module": "J",
+      "title": "Defending Difficult Positions",
+      "objective": "Stay resourceful when down material—look for perpetual checks, active counterplay, and stalemate tricks.",
+      "explanation": "Even in tough positions, never give up mentally. Look for forcing checks that force a draw by perpetual check, create stalemate traps, or neutralize the opponent's mating threat accurately.",
+      "demo": {
+        "fen": "6k1/5p1p/6p1/6Q1/8/8/r3qPPP/6K1 w - - 0 35",
+        "moves": [
+          "Qd8+",
+          "Kg7",
+          "Qd4+",
+          "Kg8",
+          "Qd8+"
+        ],
+        "note": "Always scan for forcing checks before resigning a tough endgame."
+      },
+      "guided": {
+        "fen": "6k1/6p1/7p/5Q2/8/5pp1/r3q2P/7K w - - 0 40",
+        "prompt": "White to move. You are down a full rook and Black threatens mate—find the forcing perpetual check that saves the game!",
+        "best": "Qc8+",
+        "accept": [
+          "Qc8+"
+        ],
+        "hints": [
+          "Black's king is exposed on the kingside with no pieces nearby to block checks.",
+          "Keep checking along the back rank and diagonal—never give Black a free turn to mate you!",
+          "Check on the eighth rank along the a6–f1 or c8–h3 diagonal."
+        ],
+        "explanation": "Qc8+! Kh7 Qf5+ forces a perpetual check draw, saving half a point from a lost position.",
+        "commonMistakes": [
+          {
+            "san": "h3",
+            "why": "Making a quiet move allows ...Qf1+ and ...Qh1#—losing on the spot!",
+            "reply": "Qd1#"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "7k/6R1/8/8/8/8/5q2/7K w - - 0 45",
+        "prompt": "White to move. You are down a queen for a rook, and your king has no legal moves! Find the rook sacrifice that forces stalemate!",
+        "best": "Rg8+",
+        "accept": [
+          "Rg8+"
+        ],
+        "hints": [
+          "Notice that your king on h1 has zero legal squares.",
+          "If you can get rid of your rook with check, capturing it creates instant stalemate!",
+          "Sacrifice your rook with check on the back rank."
+        ],
+        "explanation": "Rg8+! forces ...Kxg8 stalemate, or if Black declines with ...Kh7, Rh8+! keeps chasing the king forever!",
+        "commonMistakes": [
+          {
+            "san": "Rg2",
+            "why": "Blocking passively lets Black trade queens or win cleanly with ...Qh4+ / ...Qf1+!",
+            "reply": "Qe1+"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r4rk1/ppp2ppp/2n5/3q4/6Q1/2B5/PPP2PPP/R3R1K1 b - - 0 16",
+        "prompt": "Black to move. White's queen and bishop aim directly at g7 for mate in one! Block the diagonal without creating dark-square holes.",
+        "best": "f6",
+        "accept": [
+          "f6"
+        ],
+        "hints": [
+          "Spot White's immediate checkmate threat on the g7-square.",
+          "Block the long a1–h8 diagonal solidly without weakening the dark squares around your king.",
+          "Push your f-pawn one square."
+        ],
+        "explanation": "f6 cleanly shuts down the c3-bishop's diagonal and stops Qxg7# without creating dark-square weaknesses around Black's king.",
+        "commonMistakes": [
+          {
+            "san": "Rad8",
+            "why": "Ignoring the mate threat on g7 walks straight into Qxg7# checkmate!",
+            "reply": "Qxg7#"
+          }
+        ]
+      }
+    },
+    {
+      "id": "J3",
+      "module": "J",
+      "title": "Practical Decisions & Avoiding Hope Chess",
+      "objective": "Reject 'hope chess' traps that rely on the opponent blundering, and choose sound practical moves after checking their best reply.",
+      "explanation": "Hope chess means playing a flawed move and hoping your opponent overlooks the refutation. Always test your intended move against your opponent's best reply first—especially when time is tight.",
+      "demo": {
+        "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "moves": [
+          "Nf6",
+          "Qb3",
+          "Nd4",
+          "Bxf7+",
+          "Ke7"
+        ],
+        "note": "Against a 'hope chess' Scholar's Mate attempt, calm development (...Nf6) refutes the threat and leaves the early queen exposed."
+      },
+      "guided": {
+        "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "prompt": "Black to move. White is playing 'hope chess', threatening Qxf7#. Defend the threat calmly with a developing move!",
+        "best": "Nf6",
+        "accept": [
+          "Nf6",
+          "Qf6",
+          "f5",
+          "Qe7"
+        ],
+        "hints": [
+          "Don't panic and push pawns in front of your king unnecessarily.",
+          "Block the f-file while developing a minor piece toward the center.",
+          "Develop your kingside knight."
+        ],
+        "explanation": "Nf6 cleanly blocks the f7 threat, develops a piece, and leaves White's queen awkwardly placed on f3.",
+        "commonMistakes": [
+          {
+            "san": "Bc5",
+            "why": "Ignoring White's direct threat walks straight into Qxf7# checkmate!",
+            "reply": "Qxf7#"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        "prompt": "White to move. Don't play a hope-chess lunge hoping Black blunders f7—choose a sound practical developing move!",
+        "best": "O-O",
+        "accept": [
+          "O-O",
+          "d3",
+          "Nc3",
+          "d4",
+          "Bd5"
+        ],
+        "hints": [
+          "Black is already developed and ready to answer any premature attack.",
+          "Prioritize king safety and central control over one-move tricks.",
+          "Castle kingside or build the center calmly."
+        ],
+        "explanation": "O-O (or d3 / c3) secures your king and keeps a flexible, practical position without risking an unsound attack.",
+        "commonMistakes": [
+          {
+            "san": "Bxf7+",
+            "why": "Giving up the bishop on f7 hoping Black blunders fails immediately after ...Kxf7, leaving White down a full piece.",
+            "reply": "Kxf7"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        "prompt": "White to move. Your knight and bishop are developed—play a principled move instead of an unsound sacrifice.",
+        "best": "d3",
+        "accept": [
+          "d3",
+          "d4",
+          "Nc3",
+          "Ng5"
+        ],
+        "hints": [
+          "Keep your pieces coordinated and protect e4 while opening diagonals.",
+          "A calm central pawn move or castling keeps a reliable edge without gambling.",
+          "Support the e4-pawn or castle kingside."
+        ],
+        "explanation": "d3 (or O-O / Nc3 / d4 / Ng5) builds a solid practical position, whereas throwing the bishop away on f7 loses material.",
+        "commonMistakes": [
+          {
+            "san": "Bxf7+",
+            "why": "Sacrificing the bishop on f7 without follow-up simply loses a piece after ...Kxf7.",
+            "reply": "Kxf7"
+          }
+        ]
+      }
+    }
+  ]
+}

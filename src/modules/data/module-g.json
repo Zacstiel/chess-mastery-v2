@@ -1,0 +1,275 @@
+{
+  "code": "G",
+  "id": "module-g",
+  "title": "Middlegame Planning",
+  "lessons": [
+    {
+      "id": "G1",
+      "module": "G",
+      "title": "Improving Your Worst Piece",
+      "objective": "Identify your least active piece in quiet middlegames and reroute it to a central square or open file.",
+      "explanation": "When no immediate tactic exists, ask one simple question: 'Which of my pieces is doing the least?' Improving your worst-placed piece—an idle rook or a knight on the rim—steadily builds an overwhelming advantage.",
+      "demo": {
+        "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 0 7",
+        "moves": [
+          "Nbd2",
+          "a6",
+          "Bb3",
+          "Ba7",
+          "Re1",
+          "h6",
+          "Nf1"
+        ],
+        "note": "Classic Ruy/Italian knight maneuver: Nb1 -> d2 -> f1 -> g3 turns a sleeping piece into a kingside attacker."
+      },
+      "guided": {
+        "fen": "r2q1rk1/ppp1bppp/2np1n2/4p3/2B1P3/2NP1N2/PPP2PPP/R2Q1RK1 w - - 0 9",
+        "prompt": "White to move. Preserve your strong bishop or improve a back-rank piece—avoid unsound sacrifices.",
+        "best": "a3",
+        "accept": [
+          "a3",
+          "a4",
+          "Bd5",
+          "Bb3"
+        ],
+        "hints": [
+          "Look at your active bishop on c4 and check if Black threatens ...Na5 to trade it off.",
+          "Preserve your strong light-squared bishop or bring a rook into the game.",
+          "Create a safe retreat square on a2 for the bishop."
+        ],
+        "explanation": "a3 (or Re1 / h3) preserves White's strong c4-bishop against ...Na5 and prepares smooth middlegame play.",
+        "commonMistakes": [
+          {
+            "san": "Bxf7+",
+            "why": "Sacrificing the bishop on f7 without follow-up simply loses a piece after ...Rxf7.",
+            "reply": "Rxf7"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r2q1rk1/pp2bppp/3p1n2/n3p3/4P3/2NP1N2/PPP1BPPP/R1BQ1RK1 b - - 0 10",
+        "prompt": "Black to move. Your knight on a5 is stuck on the rim with no targets. Reroute it back toward the center.",
+        "best": "Nc6",
+        "accept": [
+          "Nc6",
+          "d5",
+          "h6",
+          "Qc8"
+        ],
+        "hints": [
+          "Which Black piece is stranded on the edge of the board?",
+          "Bring that rim piece back to an active central square where it controls d4.",
+          "Return the a5-knight to c6."
+        ],
+        "explanation": "Nc6 brings Black's worst piece back into the game, fighting for d4 and opening the a-file.",
+        "commonMistakes": [
+          {
+            "san": "Nb3",
+            "why": "Jumping into b3 simply hangs the knight to axb3.",
+            "reply": "cxb3"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r4rk1/pp2bppp/2np1q2/4p3/4P3/2NPBN2/PPP2PPP/R2Q1RK1 b - - 0 11",
+        "prompt": "Black to move. Your a8-rook is the last piece still sitting on its starting square. Activate it onto a central file.",
+        "best": "Rad8",
+        "accept": [
+          "Rad8",
+          "Qg6",
+          "Qe6",
+          "d5",
+          "a6"
+        ],
+        "hints": [
+          "Scan your back rank for the piece that hasn't moved yet.",
+          "Place it on a central file to support your d-pawn and prepare ...d5.",
+          "Slide your queenside rook to the center."
+        ],
+        "explanation": "Rad8 (or Rfd8 / Rac8) brings the last idle rook into the center and completes Black's coordination.",
+        "commonMistakes": [
+          {
+            "san": "Qxf3",
+            "why": "Sacrificing the queen for a knight has no follow-up and loses decisively after Qxf3.",
+            "reply": "Qxf3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G2",
+      "module": "G",
+      "title": "Timely Pawn Breaks",
+      "objective": "Use central pawn breaks (c4, d5, e5, c5) to open lines when your pieces are better mobilized.",
+      "explanation": "Closed positions stay stuck until a pawn break cracks them open. When you lead in development or the enemy king is still in the center, strike with a central pawn break to open files for your rooks and bishops.",
+      "demo": {
+        "fen": "rnbqkb1r/pp3ppp/2p1pn2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 0 5",
+        "moves": [
+          "c5",
+          "cxd5",
+          "exd5",
+          "Bg5",
+          "Be7"
+        ],
+        "note": "The ...c5 pawn break immediately challenges White's d4-center and frees Black's pieces."
+      },
+      "guided": {
+        "fen": "r1bqk2r/ppp2ppp/2n2n2/3pp3/1b2P3/2NB1N2/PPPP1PPP/R1BQK2R w KQkq - 0 6",
+        "prompt": "White to move. Challenge Black's central e5-pawn right away with a sharp central capture before Black forks your minor pieces.",
+        "best": "exd5",
+        "accept": [
+          "exd5",
+          "Nxd5",
+          "O-O",
+          "Qe2"
+        ],
+        "hints": [
+          "Black's king is still uncastled and the center is under tension.",
+          "Open the central e-file and eliminate Black's ...dxe4 fork threat at the same time.",
+          "Capture in the center with your e-pawn."
+        ],
+        "explanation": "exd5 opens the e-file while Black's king is still on e8, keeping White active and preventing ...dxe4.",
+        "commonMistakes": [
+          {
+            "san": "a3",
+            "why": "Pushing a3 ignores the center—Black plays ...Bxc3 dxc3 dxe4, forking your bishop on d3 and knight on f3!",
+            "reply": "Bxc3"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r1bqk2r/pp2bppp/2n1pn2/2pp4/3PP3/2P2N2/PP3PPP/R1BQKB1R w KQkq - 0 6",
+        "prompt": "White to move. Black just struck with ...c5 and attacks e4—resolve the central tension cleanly!",
+        "best": "exd5",
+        "accept": [
+          "exd5",
+          "e5",
+          "Bb5",
+          "Ne5"
+        ],
+        "hints": [
+          "Notice your e4-pawn is attacked by Black's d5-pawn and has no pawn defending it.",
+          "Opening or advancing the center resolves the tension and keeps your pieces coordinated.",
+          "Capture on d5 (or push e5) with your e-pawn."
+        ],
+        "explanation": "exd5 (or e5) resolves the central tension cleanly without dropping the e4-pawn.",
+        "commonMistakes": [
+          {
+            "san": "Bd3",
+            "why": "Developing passively to d3 ignores the threat to e4—Black plays ...dxe4, forking your bishop and knight!",
+            "reply": "dxe4"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r1bq1rk1/pppnbppp/4pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 0 9",
+        "prompt": "Black to move. Your pieces are developed and your king is castled—strike at White's d4-center with a thematic pawn break.",
+        "best": "c5",
+        "accept": [
+          "c5",
+          "b6",
+          "a6",
+          "a5"
+        ],
+        "hints": [
+          "Without a pawn break, Black stays cramped behind the d5-pawn.",
+          "Challenge White's d4-pawn with a flanking central pawn.",
+          "Push the c-pawn two squares."
+        ],
+        "explanation": "c5 challenges White's central control and opens diagonals for Black's pieces.",
+        "commonMistakes": [
+          {
+            "san": "Ne4",
+            "why": "Jumping to e4 right away allows Bxe4 dxe4 Nxe4, simply dropping a pawn.",
+            "reply": "Nxe4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G3",
+      "module": "G",
+      "title": "Prophylaxis & Simplifying Ahead",
+      "objective": "Stop the opponent's threat before pushing your own plan, and trade queens/pieces when ahead in material.",
+      "explanation": "Before moving, ask: 'What is my opponent threatening if it were their turn again?' Stopping their counterplay (prophylaxis) and trading off attacking pieces when you are ahead in material turns messy positions into effortless wins.",
+      "demo": {
+        "fen": "6k1/5ppp/8/8/3q4/3Q4/5PPP/3N2K1 w - - 0 30",
+        "moves": [
+          "Qxd4",
+          "Kf8",
+          "Kf1",
+          "Ke7",
+          "Ke2"
+        ],
+        "note": "Ahead a full knight, trading queens eliminates every chance of perpetual check or tactical swindles."
+      },
+      "guided": {
+        "fen": "5rk1/5ppp/8/8/3q4/2NQ4/5PPP/6K1 w - - 0 28",
+        "prompt": "White to move. You are up a full knight, and Black's queen eyes your back rank. Simplify cleanly!",
+        "best": "Qxd4",
+        "accept": [
+          "Qxd4"
+        ],
+        "hints": [
+          "When you are ahead a full piece, keeping queens on only helps the defender.",
+          "Look for a clean trade that removes Black's most dangerous attacker.",
+          "Trade queens in the center."
+        ],
+        "explanation": "Qxd4 removes Black's queen, stops all counterplay, and leaves White an effortless extra-piece endgame.",
+        "commonMistakes": [
+          {
+            "san": "Qa6",
+            "why": "Leaving queens on allows ...Qxc3, winning your knight for free!",
+            "reply": "Qxc3"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "4r1k1/5ppp/8/8/8/5N2/5PPP/4R1K1 w - - 0 28",
+        "prompt": "White to move. You are up a full knight, and Black's rook threatens back-rank tricks. Simplify cleanly.",
+        "best": "Rxe8#",
+        "accept": [
+          "Rxe8#"
+        ],
+        "hints": [
+          "You are already a full piece ahead—don't leave Black's last rook active.",
+          "Force a rook trade with check to enter a trivial king-and-knight endgame.",
+          "Capture the rook on the back rank."
+        ],
+        "explanation": "Rxe8+ forces the rooks off the board and leaves White a completely winning extra-knight endgame.",
+        "commonMistakes": [
+          {
+            "san": "Nd4",
+            "why": "Moving the knight without guarding the back rank allows ...Rxe1#—instant checkmate!",
+            "reply": "Rxe1#"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "3r2k1/5ppp/8/8/4b3/5P2/4R1PP/6K1 b - - 0 29",
+        "prompt": "Black to move. You are up a clean bishop, and White just attacked it with f3. Save the bishop cleanly!",
+        "best": "Bd3",
+        "accept": [
+          "Bd3",
+          "Bf5",
+          "Bb7",
+          "Bc6",
+          "Bg6"
+        ],
+        "hints": [
+          "Your bishop is under attack—check safe retreats that also keep your pieces active.",
+          "Retreating your bishop to an active square attacks White's rook and keeps full control.",
+          "Step the bishop toward White's rook on the third rank."
+        ],
+        "explanation": "Bd3 (or Bc6 / Bf5 / Bb1) saves the extra bishop with tempo or control, keeping Black completely winning.",
+        "commonMistakes": [
+          {
+            "san": "f5",
+            "why": "Trying to defend the bishop with a pawn allows fxe4 and simply drops your extra piece!",
+            "reply": "fxe4"
+          }
+        ]
+      }
+    }
+  ]
+}

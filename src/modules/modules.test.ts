@@ -4,19 +4,31 @@ import { MODULES } from "./catalog";
 import { loadCurriculumModule } from "./loader";
 import type { ModuleCode } from "./types";
 
-const READY_CODES: ModuleCode[] = ["A", "B", "C", "D", "E"];
+const READY_CODES: ModuleCode[] = [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+];
 
 function normFen(fen: string) {
   return fen.split(" ").slice(0, 4).join(" ");
 }
 
-describe("Curriculum Modules A-E data integrity", () => {
-  it("loads all five modules with unique FENs, legal lines, spoiler-free hints, and verified refutations", async () => {
+describe("Curriculum Modules A-J data integrity", () => {
+  it("loads all ten modules with unique FENs, legal lines, spoiler-free hints, and verified refutations", async () => {
     const seenFens = new Set<string>();
     let totalExercises = 0;
 
     for (const code of READY_CODES) {
       const meta = MODULES.find((m) => m.code === code)!;
+      expect(meta.status).toBe("ready");
       const mod = await loadCurriculumModule(code);
       expect(mod).not.toBeNull();
       expect(mod!.code).toBe(code);
@@ -70,6 +82,6 @@ describe("Curriculum Modules A-E data integrity", () => {
       }
     }
 
-    expect(totalExercises).toBe(45);
+    expect(totalExercises).toBe(90);
   });
 });

@@ -1,0 +1,256 @@
+{
+  "code": "I",
+  "id": "module-i",
+  "title": "Endgame Mastery",
+  "lessons": [
+    {
+      "id": "I1",
+      "module": "I",
+      "title": "Opposition & Key Squares",
+      "objective": "Lead with your king onto key squares in front of your pawn, and use direct opposition to win or hold draws.",
+      "explanation": "In King + Pawn vs King endgames, pushing the pawn prematurely lets the defending king blockade and force stalemate. Keep your king in front of the pawn and use opposition—facing the enemy king two squares away—to force them aside.",
+      "demo": {
+        "fen": "8/4k3/8/4K3/4P3/8/8/8 w - - 0 1",
+        "moves": [
+          "Kd5",
+          "Kd7",
+          "e5",
+          "Ke7",
+          "e6",
+          "Ke8",
+          "Kd6"
+        ],
+        "note": "Outflanking with the king before pushing the pawn guarantees control of the promotion path."
+      },
+      "guided": {
+        "fen": "8/3k4/8/4K3/3P4/8/8/8 w - - 0 1",
+        "prompt": "White to move. Keep your king in front of the d-pawn to seize the key squares—don't push the pawn prematurely!",
+        "best": "Kd5",
+        "accept": [
+          "Kd5"
+        ],
+        "hints": [
+          "Pushing the pawn immediately lets Black's king step in front and hold a draw.",
+          "Step your king directly in front of your own pawn to seize the key squares.",
+          "Move your king onto the d-file on the 5th rank."
+        ],
+        "explanation": "Kd5 keeps the king leading the pawn and wins cleanly; d5? allows ...Ke7 with a theoretical draw.",
+        "commonMistakes": [
+          {
+            "san": "d5",
+            "why": "Pushing the pawn too early lets Black play ...Ke7 and hold the draw by opposition!",
+            "reply": "Ke7"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "8/3k4/8/3PK3/8/8/8/8 b - - 0 1",
+        "prompt": "Black to move. White threatens Ke6 to win. Step directly in front of White's king to seize direct opposition and hold the draw!",
+        "best": "Ke7",
+        "accept": [
+          "Ke7"
+        ],
+        "hints": [
+          "To hold K+P vs K, face the enemy king with exactly one square between you.",
+          "If you step to the side, White's king marches to e6 and escorts the pawn home.",
+          "Step your king directly opposite White's king on the e-file."
+        ],
+        "explanation": "Ke7! takes direct opposition and secures the draw after d6+ Kd7 Kd5 Kd8.",
+        "commonMistakes": [
+          {
+            "san": "Kc7",
+            "why": "Stepping away from the e-file allows Ke6, letting White control the key squares and promote.",
+            "reply": "Ke6"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "8/2k5/8/3K4/2P5/8/8/8 w - - 0 1",
+        "prompt": "White to move. Keep your king in front of the c-pawn to guarantee promotion instead of pushing prematurely.",
+        "best": "Kc5",
+        "accept": [
+          "Kc5"
+        ],
+        "hints": [
+          "Just like the center pawn, pushing your pawn onto the 5th rank too early throws away the win.",
+          "Step your king onto the c-file ahead of the pawn to seize the key squares.",
+          "Move your king to the c5-square."
+        ],
+        "explanation": "Kc5 keeps the king leading the pawn and forces Black's king back into a lost position.",
+        "commonMistakes": [
+          {
+            "san": "c5",
+            "why": "Pushing c5 prematurely allows ...Kd7, locking in a drawn position.",
+            "reply": "Kd7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "I2",
+      "module": "I",
+      "title": "Rule of the Square & Passed Pawns",
+      "objective": "Use the Rule of the Square to judge pawn races instantly, and execute pawn breakthroughs to create unstoppable passers.",
+      "explanation": "Draw an imaginary diagonal from a passed pawn to its promotion rank to form a square. If the defending king can step inside that square on its turn, it catches the pawn; if not, the pawn promotes untouched.",
+      "demo": {
+        "fen": "8/5ppp/8/5PPP/8/8/1k6/6K1 w - - 0 1",
+        "moves": [
+          "g6",
+          "fxg6",
+          "h6",
+          "gxh6",
+          "f6"
+        ],
+        "note": "Classic 3-on-3 pawn breakthrough: sacrificing two pawns creates an unstoppable passed pawn outside the enemy king's square."
+      },
+      "guided": {
+        "fen": "8/8/8/p7/8/5K2/8/7k w - - 0 1",
+        "prompt": "White to move. Black's a5-pawn is sprinting toward a1. Use the Rule of the Square—step inside the pawn's square right now!",
+        "best": "Ke3",
+        "accept": [
+          "Ke3",
+          "Ke4",
+          "Ke2"
+        ],
+        "hints": [
+          "The a5-pawn is 4 squares from a1, so its square stretches from a5 to e5 to e1.",
+          "Step your king onto the e-file to enter the pawn's square before it runs away.",
+          "Move your king toward the a-pawn along the e-file."
+        ],
+        "explanation": "Ke3 (or Ke4 / Ke2) steps inside the a5-pawn's square, guaranteeing White catches it for a draw.",
+        "commonMistakes": [
+          {
+            "san": "Kg4",
+            "why": "Stepping away from the square lets Black push ...a4-a3-a2-a1=Q completely uncatchable!",
+            "reply": "a4"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "8/8/8/7P/3k4/8/8/6K1 w - - 0 1",
+        "prompt": "White to move. Black's king on d4 is one step from catching your h-pawn—push immediately to shrink the square!",
+        "best": "h6",
+        "accept": [
+          "h6"
+        ],
+        "hints": [
+          "Right now Black's king is threatening ...Ke5 to step inside the square.",
+          "Pushing your pawn immediately shrinks the square out of Black's reach.",
+          "Advance your passed h-pawn right away."
+        ],
+        "explanation": "h6! shrinks the square to f6–h8; Black's king on d4 can no longer step inside in time.",
+        "commonMistakes": [
+          {
+            "san": "Kf2",
+            "why": "Wasting a tempo with your king lets Black play ...Ke5-f6 and catch the h-pawn for a draw!",
+            "reply": "Ke5"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "8/ppp5/8/PPP5/8/8/6k1/1K6 w - - 0 1",
+        "prompt": "White to move. Black's king is far away on g2—unleash the classic 3-on-3 pawn breakthrough!",
+        "best": "b6",
+        "accept": [
+          "b6"
+        ],
+        "hints": [
+          "Pushing one edge pawn lets Black block the whole structure.",
+          "Sacrifice the middle pawn first to split Black's pawns apart.",
+          "Advance the central pawn of your three-pawn cluster."
+        ],
+        "explanation": "b6! breaks through regardless of how Black recaptures: ...axb6 c6 or ...cxb6 a6 creates an unstoppable passer.",
+        "commonMistakes": [
+          {
+            "san": "a6",
+            "why": "Pushing the wing pawn first allows ...b6 and lets Black's king run back in time to stop everything.",
+            "reply": "bxa6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "I3",
+      "module": "I",
+      "title": "Active Rooks Behind Passed Pawns",
+      "objective": "Apply Tarrasch's Rule and the Philidor cutoff: keep rooks active behind passed pawns and cut off the enemy king.",
+      "explanation": "In rook endgames, activity is everything. Place your rook behind passed pawns—yours to push them forward, your opponent's to restrain them—and use your rook to cut off the opposing king along a rank or file.",
+      "demo": {
+        "fen": "1K6/1P6/8/8/8/3k4/8/2R3r1 w - - 0 1",
+        "moves": [
+          "Rd1+",
+          "Kc2",
+          "Rxg1"
+        ],
+        "note": "Active rooks create decisive tactical and positional threats that passive rooks cannot match."
+      },
+      "guided": {
+        "fen": "6k1/8/6K1/5P2/8/8/8/4R1r1 w - - 0 1",
+        "prompt": "White to move. Before pushing your pawn, stay alert to active rook tactics along the back rank!",
+        "best": "Rxg1",
+        "accept": [
+          "Rxg1"
+        ],
+        "hints": [
+          "Look along the first rank before anything else!",
+          "Black left a rook completely undefended on the back rank.",
+          "Capture Black's rook along the first rank."
+        ],
+        "explanation": "Rxg1 wins Black's rook immediately and leaves a trivially winning rook-and-pawn endgame.",
+        "commonMistakes": [
+          {
+            "san": "Kf6",
+            "why": "Ignoring the undefended rook lets Black trade or activate ...Rxe1 and lose your winning edge.",
+            "reply": "Rxe1"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r7/P7/1K6/8/8/8/8/5k2 w - - 0 1",
+        "prompt": "White to move. Black's rook sits passively in front of your passed a7-pawn. Punish the passive rook right now!",
+        "best": "Kb7",
+        "accept": [
+          "Kb7",
+          "Ka6"
+        ],
+        "hints": [
+          "A rook trapped in front of a 7th-rank pawn has no room to maneuver.",
+          "Attack the trapped rook with your king so it must abandon the promotion square.",
+          "Step your king onto the seventh rank next to the rook."
+        ],
+        "explanation": "Kb7! attacks the passive rook on a8; once it moves off the promotion square, a8=Q wins!",
+        "commonMistakes": [
+          {
+            "san": "Kc6",
+            "why": "Walking away from the rook lets Black play ...Rxa7 and win easily with a full rook!",
+            "reply": "Rxa7"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "4k3/8/8/4PK2/8/8/R7/7r b - - 0 1",
+        "prompt": "Black to move. White's king and passed e-pawn are marching up the board. Use the Philidor 6th-rank cutoff to hold the draw!",
+        "best": "Rh6",
+        "accept": [
+          "Rh6",
+          "Rh5+",
+          "Rh3",
+          "Rh4"
+        ],
+        "hints": [
+          "Do not let White's king step onto the 6th rank in front of the pawn.",
+          "Use your rook to cut off White's king along the 6th rank (Philidor Defense).",
+          "Lift your rook to the 6th rank."
+        ],
+        "explanation": "Rh6! applies the classic Philidor Defense, cutting off White's king on the 6th rank and preparing checks from behind once White pushes e6.",
+        "commonMistakes": [
+          {
+            "san": "Rh8",
+            "why": "Retreating passively onto the back rank lets White play Ra8+ and win your rook or promote effortlessly!",
+            "reply": "Ra8+"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -8,7 +8,12 @@ import { loadAllUnits } from "../content";
 import { schedule } from "../schedule";
 import { defaults, type Session } from "../store";
 import { advance, initial, migrate, type Training } from "../training";
-import { EMPTY_SIGNALS, evaluateModuleAccess, MODULES } from "./catalog";
+import {
+  curriculumSummary,
+  EMPTY_SIGNALS,
+  evaluateModuleAccess,
+  MODULES,
+} from "./catalog";
 import { applyLessonStage, evaluateCurriculumMove } from "./engine";
 import type {
   CurriculumBackup,
@@ -219,6 +224,46 @@ describe("evaluateModuleAccess", () => {
     );
     expect(endgames.I.completed).toBe(true);
     expect(endgames.I.creditedVia).toContain("Endgame Lab");
+
+    const trainers = evaluateModuleAccess(
+      [],
+      {
+        ...EMPTY_SIGNALS,
+        positionalDone: 4,
+        scenarioOrThinkingDone: 4,
+        calculationDone: 4,
+      },
+      NOW,
+    );
+    expect(trainers.F.completed).toBe(true);
+    expect(trainers.F.creditedVia).toContain("Positional Trainer");
+    expect(trainers.G.completed).toBe(true);
+    expect(trainers.G.creditedVia).toContain("Scenario & Thinking");
+    expect(trainers.H.completed).toBe(true);
+    expect(trainers.H.creditedVia).toContain("Calculation Trainer");
+  });
+
+  it("summarizes curriculum progress, due FSRS lessons, and next recommended module", () => {
+    const empty = curriculumSummary([], EMPTY_SIGNALS, NOW);
+    expect(empty.completedModules).toBe(0);
+    expect(empty.totalModules).toBe(10);
+    expect(empty.dueCount).toBe(0);
+    expect(empty.nextModule).toBe("A");
+
+    const dueCard: CurriculumProgress = {
+      ...makeCompletedLesson("F1", "F"),
+      dueAt: NOW - 1000,
+    };
+    const withDue = curriculumSummary(
+      [dueCard],
+      { ...EMPTY_SIGNALS, placementScore: 4, openingUnitsCompleted: 1 },
+      NOW,
+    );
+    expect(withDue.completedModules).toBe(3);
+    expect(withDue.dueCount).toBe(1);
+    expect(withDue.dueModule).toBe("F");
+    expect(withDue.dueLessonId).toBe("F1");
+    expect(withDue.nextModule).toBe("C");
   });
 
   it("unlocks B and E when all 3 lessons in Module A are explicitly completed", () => {
