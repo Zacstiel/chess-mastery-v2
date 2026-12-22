@@ -1,3 +1,10 @@
+import type {
+  RecordGame,
+  Position,
+  Card,
+  Attempt,
+  Archive,
+} from "./review/data";
 import Dexie, { type EntityTable } from "dexie";
 import type { Training } from "./training";
 import type {
@@ -21,6 +28,10 @@ export const defaults = {
 };
 export type Session = typeof defaults;
 export const db = new Dexie("chess-mastery-v2") as Dexie & {
+  reviewGames: EntityTable<RecordGame, "id">;
+  reviewPositions: EntityTable<Position, "id">;
+  mistakeCards: EntityTable<Card, "id">;
+  mistakeAttempts: EntityTable<Attempt, "id">;
   progress: EntityTable<Training, "lessonId">;
   sessions: EntityTable<Session, "id">;
   puzzlePacks: EntityTable<InstalledPuzzlePack, "id">;
@@ -46,6 +57,18 @@ db.version(2).stores({
   puzzleProfile: "id",
   puzzleLogs: "++id,puzzleId,at",
 });
+db.version(3).stores({
+  reviewGames: "id,at",
+  reviewPositions: "id,gameId",
+  mistakeCards: "id,dueAt,motif",
+  mistakeAttempts: "id,cardId,at",
+});
+const reviewTables = [
+  db.reviewGames,
+  db.reviewPositions,
+  db.mistakeCards,
+  db.mistakeAttempts,
+];
 export async function loadSession() {
   const saved = await db.sessions.get("board");
   if (!saved) return defaults;
@@ -96,19 +119,39 @@ export function commitTraining(next: Training) {
 }
 
 export async function exportBackupData(fallbackTraining: Training) {
-  const [session, training, puzzleProfile, puzzleLogs, puzzlePacks] =
-    await db.transaction(
-      "r",
-      [db.sessions, progress, db.puzzleProfile, db.puzzleLogs, db.puzzlePacks],
-      () =>
-        Promise.all([
-          db.sessions.get("board"),
-          progress.get(fallbackTraining.lessonId),
-          db.puzzleProfile.get("main"),
-          db.puzzleLogs.orderBy("at").reverse().limit(500).toArray(),
-          db.puzzlePacks.toArray(),
-        ]),
-    );
+  const [
+    session,
+    training,
+    puzzleProfile,
+    puzzleLogs,
+    puzzlePacks,
+    games,
+    positions,
+    cards,
+    attempts,
+  ] = await db.transaction(
+    "r",
+    [
+      db.sessions,
+      progress,
+      db.puzzleProfile,
+      db.puzzleLogs,
+      db.puzzlePacks,
+      ...reviewTables,
+    ],
+    () =>
+      Promise.all([
+        db.sessions.get("board"),
+        progress.get(fallbackTraining.lessonId),
+        db.puzzleProfile.get("main"),
+        db.puzzleLogs.orderBy("at").reverse().limit(500).toArray(),
+        db.puzzlePacks.toArray(),
+        db.reviewGames.toArray(),
+        db.reviewPositions.toArray(),
+        db.mistakeCards.toArray(),
+        db.mistakeAttempts.toArray(),
+      ]),
+  );
   const puzzles: PuzzleBackupData | undefined =
     puzzleProfile || puzzleLogs.length > 0 || puzzlePacks.length > 0
       ? {
@@ -132,6 +175,7 @@ export async function exportBackupData(fallbackTraining: Training) {
     session: session ? { ...defaults, ...session } : defaults,
     training: training ?? fallbackTraining,
     puzzles,
+    reviews: { games, positions, cards, attempts },
   };
 }
 
@@ -139,13 +183,20 @@ export function restoreBackupData(
   session: Session,
   training: Training,
   puzzles?: PuzzleBackupData,
+  reviews?: Archive,
 ): Promise<Training> {
   return new Promise<Training>((resolve, reject) => {
     void enqueueDbWrite(async () => {
       try {
         const restored = await db.transaction(
           "rw",
-          [db.sessions, progress, db.puzzleProfile, db.puzzleLogs],
+          [
+            db.sessions,
+            progress,
+            db.puzzleProfile,
+            db.puzzleLogs,
+            ...reviewTables,
+          ],
           async () => {
             const current = await progress.get(training.lessonId);
             const next: Training = {
@@ -154,6 +205,13 @@ export function restoreBackupData(
             };
             await db.sessions.put(session);
             await progress.put(next);
+            if (reviews) {
+              for (const table of reviewTables) await table.clear();
+              await db.reviewGames.bulkAdd(reviews.games);
+              await db.reviewPositions.bulkAdd(reviews.positions);
+              await db.mistakeCards.bulkAdd(reviews.cards);
+              await db.mistakeAttempts.bulkAdd(reviews.attempts);
+            }
             if (puzzles) {
               await db.puzzleProfile.put({ ...puzzles.profile, id: "main" });
               await db.puzzleLogs.clear();

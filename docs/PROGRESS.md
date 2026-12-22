@@ -52,3 +52,4 @@
 ## Phase 8
 
 - P8.1 · Import local PGN collections and validate mainlines.
+- P8.2 · Add isolated Dexie v3 review tables and atomic versioned backups.

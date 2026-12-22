@@ -1,3 +1,4 @@
+import { archive, type Archive } from "./review/data";
 import { replay } from "./game";
 import type { Session } from "./store";
 import { defaults } from "./store";
@@ -12,7 +13,7 @@ import type {
 } from "./puzzleTypes";
 
 export const BACKUP_APP = "chess-mastery-v2";
-export const BACKUP_SCHEMA_VERSION = 2;
+export const BACKUP_SCHEMA_VERSION = 3;
 
 const validStages = new Set<Stage>([
   "Learn",
@@ -38,6 +39,7 @@ export type BackupPayload = {
   session: Session;
   training: Training;
   puzzles?: PuzzleBackupData;
+  reviews?: Archive;
 };
 
 export type ParseBackupResult =
@@ -46,6 +48,7 @@ export type ParseBackupResult =
       session: Session;
       training: Training;
       puzzles?: PuzzleBackupData;
+      reviews?: Archive;
     }
   | { ok: false; error: string };
 
@@ -53,10 +56,12 @@ export function serializeBackup(
   session: Session,
   training: Training,
   puzzles?: PuzzleBackupData,
+  reviews: Archive = { games: [], positions: [], cards: [], attempts: [] },
 ): string {
   const payload: BackupPayload = {
     app: BACKUP_APP,
     schemaVersion: BACKUP_SCHEMA_VERSION,
+    reviews,
     exportedAt: new Date().toISOString(),
     session,
     training,
@@ -85,7 +90,10 @@ function reviveCard(raw: unknown): ReviewCard | null {
   const dueAt = parseDate(raw.memory.dueAt);
   if (!dueAt) return null;
   let lastReviewAt: Date | null = null;
-  if (raw.memory.lastReviewAt !== null && raw.memory.lastReviewAt !== undefined) {
+  if (
+    raw.memory.lastReviewAt !== null &&
+    raw.memory.lastReviewAt !== undefined
+  ) {
     lastReviewAt = parseDate(raw.memory.lastReviewAt);
     if (!lastReviewAt) return null;
   }
@@ -101,7 +109,10 @@ function reviveCard(raw: unknown): ReviewCard | null {
 
 function validateSession(raw: unknown): Session | null {
   if (!isObject(raw)) return null;
-  if (!Array.isArray(raw.moves) || !raw.moves.every((m) => typeof m === "string")) {
+  if (
+    !Array.isArray(raw.moves) ||
+    !raw.moves.every((m) => typeof m === "string")
+  ) {
     return null;
   }
   if (typeof raw.cursor !== "number" || !Number.isInteger(raw.cursor)) {
@@ -153,7 +164,17 @@ function validateTraining(raw: unknown): Training | null {
   ) {
     return null;
   }
-  if (!Array.isArray(raw.log) || !raw.log.every((entry) => isObject(entry) && typeof entry.id === "string" && typeof entry.stage === "string" && typeof entry.outcome === "string" && typeof entry.at === "number")) {
+  if (
+    !Array.isArray(raw.log) ||
+    !raw.log.every(
+      (entry) =>
+        isObject(entry) &&
+        typeof entry.id === "string" &&
+        typeof entry.stage === "string" &&
+        typeof entry.outcome === "string" &&
+        typeof entry.at === "number",
+    )
+  ) {
     return null;
   }
   if (!isObject(raw.due)) return null;
@@ -171,7 +192,10 @@ function validateTraining(raw: unknown): Training | null {
   ) {
     return null;
   }
-  if (!Array.isArray(raw.queue) || !raw.queue.every((q) => typeof q === "string")) {
+  if (
+    !Array.isArray(raw.queue) ||
+    !raw.queue.every((q) => typeof q === "string")
+  ) {
     return null;
   }
   const merged = {
@@ -287,7 +311,9 @@ export function parseBackup(raw: string): ParseBackupResult {
   }
   if (
     parsed.app !== BACKUP_APP ||
-    (parsed.schemaVersion !== 1 && parsed.schemaVersion !== BACKUP_SCHEMA_VERSION)
+    (parsed.schemaVersion !== 1 &&
+      parsed.schemaVersion !== 2 &&
+      parsed.schemaVersion !== BACKUP_SCHEMA_VERSION)
   ) {
     return { ok: false, error: "Unsupported backup app or schema version." };
   }
@@ -297,7 +323,10 @@ export function parseBackup(raw: string): ParseBackupResult {
   }
   const training = validateTraining(parsed.training);
   if (!training) {
-    return { ok: false, error: "Saved training progress in backup is invalid." };
+    return {
+      ok: false,
+      error: "Saved training progress in backup is invalid.",
+    };
   }
   let puzzles: PuzzleBackupData | undefined;
   if (parsed.puzzles !== undefined) {
@@ -307,5 +336,13 @@ export function parseBackup(raw: string): ParseBackupResult {
     }
     puzzles = validated;
   }
-  return { ok: true, session, training, puzzles };
+  try {
+    const reviews =
+      parsed.schemaVersion === 3
+        ? archive(parsed.reviews, reviveCard)
+        : undefined;
+    return { ok: true, session, training, puzzles, reviews };
+  } catch {
+    return { ok: false, error: "Saved game review data is invalid." };
+  }
 }

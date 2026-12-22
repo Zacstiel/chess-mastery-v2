@@ -206,7 +206,14 @@ function App({
         await Promise.all([import("./backup"), import("./training")]);
       const data = await exportBackupData(initialTraining);
       const blob = new Blob(
-        [serializeBackup(data.session, data.training, data.puzzles)],
+        [
+          serializeBackup(
+            data.session,
+            data.training,
+            data.puzzles,
+            data.reviews,
+          ),
+        ],
         {
           type: "application/json",
         },
@@ -234,7 +241,12 @@ function App({
         setBackupMsg({ text: parsed.error, error: true });
         return;
       }
-      await restoreBackupData(parsed.session, parsed.training, parsed.puzzles);
+      await restoreBackupData(
+        parsed.session,
+        parsed.training,
+        parsed.puzzles,
+        parsed.reviews,
+      );
       setSession(parsed.session);
       setRestoreKey((n) => n + 1);
       setBackupMsg({ text: "Backup restored." });
