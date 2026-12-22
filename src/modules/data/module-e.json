@@ -1,0 +1,269 @@
+{
+  "code": "E",
+  "id": "module-e",
+  "title": "Opening Principles",
+  "lessons": [
+    {
+      "id": "E1",
+      "module": "E",
+      "title": "Rapid Development & Tempo",
+      "objective": "Develop fresh pieces swiftly, castle early, and punish opponents who neglect development.",
+      "explanation": "Opening principles are practical shortcuts: claim the center, bring out knights and bishops once, castle, and punish moves that waste time or weaken the king.",
+      "demo": {
+        "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        "moves": [
+          "c3",
+          "Nf6",
+          "d4",
+          "exd4",
+          "cxd4"
+        ],
+        "note": "White builds a classic central pawn duo while gaining tempo against Black's bishop."
+      },
+      "guided": {
+        "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5",
+        "prompt": "White to move. Your kingside is developed—choose the principled move that connects your rook and safeguards the king.",
+        "best": "O-O",
+        "accept": [
+          "O-O",
+          "d4",
+          "d3",
+          "Nc3"
+        ],
+        "hints": [
+          "Don't panic about the e4 pawn—tactics protect it on the open e-file.",
+          "Bring your king to safety and prepare Re1.",
+          "Castle kingside."
+        ],
+        "explanation": "O-O is the main principled move of the Ruy Lopez: it secures the king and prepares Re1 with strong central play.",
+        "commonMistakes": [
+          {
+            "san": "Nxe5",
+            "why": "Taking e5 immediately drops the knight to Nxe5.",
+            "reply": "Nxe5"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "rnbqkbnr/pppp2pp/5p2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+        "prompt": "Black weakened the king with f6 instead of developing! Punish this opening mistake immediately.",
+        "best": "Nxe5",
+        "accept": [
+          "Nxe5",
+          "Nc3",
+          "Bc4",
+          "d4"
+        ],
+        "hints": [
+          "The f6 pawn leaves the e8–h5 diagonal wide open.",
+          "Calculate what happens if Black captures your knight on e5—Qh5+ follows!",
+          "Capture on e5 with your knight."
+        ],
+        "explanation": "Nxe5! punishes f6 immediately: if fxe5, Qh5+ wins the e5 pawn and rook or forces a crushing king hunt.",
+        "commonMistakes": [
+          {
+            "san": "Ng1",
+            "why": "Retreating a developed knight wastes time and lets Black recover from f6.",
+            "reply": "d5"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        "prompt": "White to move. Black moved the same knight twice and offered the e5 pawn as a trap! Find the cleanest response.",
+        "best": "Nxd4",
+        "accept": [
+          "Nxd4",
+          "O-O",
+          "Nc3",
+          "a4"
+        ],
+        "hints": [
+          "Beware of grabbing e5—check what Qg5 would do to your g2 pawn and knight.",
+          "Simply eliminate Black's active knight in the center.",
+          "Capture on d4 with your knight."
+        ],
+        "explanation": "Nxd4 refutes the trap cleanly, leaving White ahead in development with a better structure after exd4.",
+        "commonMistakes": [
+          {
+            "san": "Nxe5",
+            "why": "Falling for the trap allows Qg5!, attacking both g2 and the knight on e5.",
+            "reply": "Qg5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E2",
+      "module": "E",
+      "title": "Punishing Early Queen Raids",
+      "objective": "Defend cleanly without panicking and develop your own pieces with tempo against an early queen sortie.",
+      "explanation": "Bringing the queen out on moves 2–4 exposes it to attacks from minor pieces. Defend concrete threats first, then develop while chasing the queen.",
+      "demo": {
+        "fen": "r1bqkb1r/pppp1p1p/2n2np1/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 5",
+        "moves": [
+          "Ne2",
+          "Bg7"
+        ],
+        "note": "Black defended e5 and f7 calmly while developing knights and bishop—already standing completely comfortable."
+      },
+      "guided": {
+        "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+        "prompt": "Black to move. White brought the queen out early attacking e5—defend e5 while developing a piece.",
+        "best": "Nc6",
+        "accept": [
+          "Nc6",
+          "Qe7",
+          "d6",
+          "Qf6"
+        ],
+        "hints": [
+          "Check what White's queen is attacking before chasing it.",
+          "Pushing g6 right now would drop the e5 pawn with check!",
+          "Defend e5 with your queenside knight."
+        ],
+        "explanation": "Nc6 protects e5 calmly and prepares to kick the queen safely with g6 or Nf6 next.",
+        "commonMistakes": [
+          {
+            "san": "g6",
+            "why": "Kicking the queen immediately drops e5 with check (Qxe5+), forking your king and h8-rook!",
+            "reply": "Qxe5+"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r1bqkb1r/pppp1p1p/2n2np1/4p3/2B1P3/1Q6/PPPP1PPP/RNB1K1NR b KQkq - 3 5",
+        "prompt": "Black to move. White moved the queen three times to target f7! Counterattack with tempo.",
+        "best": "Nd4",
+        "accept": [
+          "Nd4"
+        ],
+        "hints": [
+          "Look for an active knight jump that attacks White's queen and threatens c2.",
+          "Your knight on c6 can leap right into the center.",
+          "Check the d4 square."
+        ],
+        "explanation": "Nd4 attacks the b3-queen and threatens Nxc2+, seizing the initiative against White's premature queen raid.",
+        "commonMistakes": [
+          {
+            "san": "b6",
+            "why": "Ignoring the attack on f7 allows Bxf7+ with a winning assault on Black's king.",
+            "reply": "Bxf7+"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+        "prompt": "White to move. Black brought the queen to the center on move two—develop a piece with immediate tempo!",
+        "best": "Nc3",
+        "accept": [
+          "Nc3",
+          "Nf3",
+          "d4",
+          "h3"
+        ],
+        "hints": [
+          "Develop a minor piece toward the center while attacking Black's queen.",
+          "Force the queen to move a second time on move three.",
+          "Look at your queenside knight."
+        ],
+        "explanation": "Nc3 develops smoothly while forcing Black's queen to spend another tempo retreating.",
+        "commonMistakes": [
+          {
+            "san": "Bb5+",
+            "why": "Checking on b5 drops the bishop immediately to Qxb5.",
+            "reply": "Qxb5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E3",
+      "module": "E",
+      "title": "Connecting Opening to Middlegame",
+      "objective": "Complete minor-piece development, castle, and bring rooks toward central files to launch middlegame plans.",
+      "explanation": "The opening ends when your minor pieces are developed, your king is safe, and your rooks are connected. Avoid premature sacrifices before your pieces are ready.",
+      "demo": {
+        "fen": "r1bq1rk1/pppnbppp/4pn2/3p2B1/2PP4/2N1PN2/PP3PPP/R2QKB1R w KQ - 1 7",
+        "moves": [
+          "Rc1",
+          "c6",
+          "Bd3"
+        ],
+        "note": "White completes development, places the rook on the semi-open c-file, and aims the bishop toward the kingside."
+      },
+      "guided": {
+        "fen": "r1bqk2r/pppp1ppp/2n2n2/8/1bBPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7",
+        "prompt": "White to move. Block the check with a developing move so you keep your castling rights and center intact.",
+        "best": "Bd2",
+        "accept": [
+          "Bd2",
+          "Nbd2",
+          "Nc3"
+        ],
+        "hints": [
+          "Keep your right to castle and don't leave the d4 pawn undefended.",
+          "Interpose a queenside minor piece to answer the check.",
+          "Look at your dark-squared bishop or queenside knight."
+        ],
+        "explanation": "Bd2 (or Nc3) answers the check while developing a piece and protecting the center.",
+        "commonMistakes": [
+          {
+            "san": "Nfd2",
+            "why": "Retreating the f3-knight removes a defender of d4 and allows Black to capture Nxd4!",
+            "reply": "d5"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "rnbq1rk1/pp3ppp/4pn2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 7",
+        "prompt": "White to move. Both sides are ready for the middlegame—complete your king safety cleanly.",
+        "best": "O-O",
+        "accept": [
+          "O-O",
+          "cxd5",
+          "a3",
+          "Bd2"
+        ],
+        "hints": [
+          "Your kingside is fully developed while Black's king is already castled.",
+          "Bring your king to safety and connect your rooks before opening the center.",
+          "Castle kingside."
+        ],
+        "explanation": "O-O finishes development and connects White's rooks for the upcoming central battle.",
+        "commonMistakes": [
+          {
+            "san": "Bxh7+",
+            "why": "Sacrificing the bishop on h7 has no follow-up and simply loses a piece after Kxh7.",
+            "reply": "Nxh7"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 1 7",
+        "prompt": "White to move. Both kings are castled—choose a sound connecting move that prepares central or queenside development.",
+        "best": "Re1",
+        "accept": [
+          "Re1",
+          "a4",
+          "h3",
+          "Nbd2",
+          "b4"
+        ],
+        "hints": [
+          "Avoid unsound sacrifices on f7 now that Black's king is safe.",
+          "Improve a back-rank piece (rook or knight) or give your bishop a safe retreat.",
+          "Look at your f1-rook, b1-knight, or c4-bishop."
+        ],
+        "explanation": "Re1 (or Nbd2 / Bb3 / h3) reinforces e4 and connects White's pieces smoothly into the middlegame.",
+        "commonMistakes": [
+          {
+            "san": "Bxf7+",
+            "why": "Taking on f7 trades a bishop for a pawn and opens the f-file for Black's rook after Rxf7.",
+            "reply": "Rxf7"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "code": "C",
+  "id": "module-c",
+  "title": "Tactical Mastery",
+  "lessons": [
+    {
+      "id": "C1",
+      "module": "C",
+      "title": "Forks & Double Attacks",
+      "objective": "Spot forcing moves that attack two high-value targets at once—especially king-and-piece forks.",
+      "explanation": "A fork attacks two targets simultaneously so the opponent can only save one. Always scan knight jumps and queen checks for double attacks.",
+      "demo": {
+        "fen": "r3k3/ppp2ppp/8/1N6/8/8/PPP2PPP/4K3 w - - 0 1",
+        "moves": [
+          "Nxc7+",
+          "Kd7",
+          "Nxa8"
+        ],
+        "note": "Nxc7+ checks the king and attacks the corner rook simultaneously, winning a full rook."
+      },
+      "guided": {
+        "fen": "r3k2r/ppp2ppp/8/1N6/8/8/PPP2PPP/4K2R w Kkq - 0 1",
+        "prompt": "White to move. Deliver a forcing knight fork that wins Black's rook.",
+        "best": "Nxc7+",
+        "accept": [
+          "Nxc7+"
+        ],
+        "hints": [
+          "Look for a square where your knight can check the king and attack a rook.",
+          "Check the c7 pawn in front of Black's king.",
+          "Use your knight on b5."
+        ],
+        "explanation": "Nxc7+ forks the king on e8 and the rook on a8, winning the rook cleanly.",
+        "commonMistakes": [
+          {
+            "san": "O-O",
+            "why": "Castling lets Black castle or defend c7, missing the decisive fork.",
+            "reply": "O-O-O"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "8/1q3pk1/6p1/8/n7/7P/5PP1/3Q2K1 w - - 0 1",
+        "prompt": "White to move. Use a queen check to attack Black's king and loose knight at the same time.",
+        "best": "Qd4+",
+        "accept": [
+          "Qd4+",
+          "Qxa4"
+        ],
+        "hints": [
+          "Black's knight on a4 is undefended.",
+          "Find a check with your queen that also aims straight at a4.",
+          "Look at squares along the d-file or a1–h8 diagonal."
+        ],
+        "explanation": "Qd4+ (or Qa1+) checks Black's king while attacking the undefended knight on a4, winning it next move.",
+        "commonMistakes": [
+          {
+            "san": "g3",
+            "why": "Pushing g3 gives Black time to move the loose knight on a4 to safety.",
+            "reply": "Qe4"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "6k1/5ppp/8/8/3n4/8/5PPP/2Q3K1 b - - 0 1",
+        "prompt": "Black to move. Find the knight fork that wins White's queen.",
+        "best": "Ne2+",
+        "accept": [
+          "Ne2+"
+        ],
+        "hints": [
+          "Look for a knight check that attacks both White's king and queen.",
+          "Scan squares two steps from g1 and c1.",
+          "Look at your knight on d4."
+        ],
+        "explanation": "Ne2+ forks White's king on g1 and queen on c1, winning the queen decisively.",
+        "commonMistakes": [
+          {
+            "san": "Kf8",
+            "why": "Moving the king passively misses the royal fork on e2.",
+            "reply": "Qa3+"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C2",
+      "module": "C",
+      "title": "Pins & Skewers",
+      "objective": "Exploit alignment along files, ranks, and diagonals to freeze pieces (pins) or force valuable pieces away (skewers).",
+      "explanation": "In a pin, the less valuable piece stands in front and cannot move without losing what stands behind it. In a skewer, the more valuable piece is in front and must step aside.",
+      "demo": {
+        "fen": "r3k3/ppp2ppp/8/4q3/8/7P/PPPQ1PP1/R4K2 w - - 0 1",
+        "moves": [
+          "Re1",
+          "Qxe1+",
+          "Qxe1+"
+        ],
+        "note": "Re1 (supported by the king and queen) pins Black's queen to the king on the e-file, winning the queen for a rook."
+      },
+      "guided": {
+        "fen": "r3k3/ppp2ppp/8/4q3/8/7P/PPPQ1PP1/R4K2 w - - 0 1",
+        "prompt": "White to move. Pin Black's queen directly to the king on the e-file.",
+        "best": "Re1",
+        "accept": [
+          "Re1"
+        ],
+        "hints": [
+          "Black's king and queen stand on the same open file.",
+          "Bring your rook to attack the queen from a protected square on the e-file.",
+          "Look at your rook on a1."
+        ],
+        "explanation": "Re1 (protected by Kf1) pins Black's queen to the e8-king, winning the queen for a rook.",
+        "commonMistakes": [
+          {
+            "san": "Rd1",
+            "why": "Putting the rook on the d-file misses the winning pin along the e-file.",
+            "reply": "Qxb2"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "6r1/5kp1/7p/8/8/8/4BPPP/6K1 w - - 0 1",
+        "prompt": "White to move. Deliver a diagonal skewer that wins Black's rook.",
+        "best": "Bc4+",
+        "accept": [
+          "Bc4+"
+        ],
+        "hints": [
+          "Notice that Black's king on f7 and rook on g8 share a light-squared diagonal.",
+          "Give check along the a2–g8 diagonal.",
+          "Look at your bishop on e2."
+        ],
+        "explanation": "Bc4+ skewers Black's king and rook on the a2–g8 diagonal, winning the rook on g8.",
+        "commonMistakes": [
+          {
+            "san": "Kf1",
+            "why": "Moving the king lets Black unalign the king and rook.",
+            "reply": "Ke7"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "6k1/p3qppp/1p1b4/8/8/2N5/5QPP/6K1 b - - 0 1",
+        "prompt": "Black to move. Pin White's queen to the king along a dark-squared diagonal.",
+        "best": "Bc5",
+        "accept": [
+          "Bc5"
+        ],
+        "hints": [
+          "White's queen and king sit on the same dark-squared diagonal (a7–g1).",
+          "Place your bishop on a protected square along that diagonal.",
+          "Look at your bishop on d6."
+        ],
+        "explanation": "Bc5 (protected by the b6-pawn) pins the queen on f2 to the king on g1, winning the queen for the bishop.",
+        "commonMistakes": [
+          {
+            "san": "Kf8",
+            "why": "Moving the king allows White's queen to step off the a7–g1 diagonal.",
+            "reply": "Kf1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C3",
+      "module": "C",
+      "title": "Discovered Attacks & Deflection",
+      "objective": "Unleash hidden attacks by moving a blocker with tempo, or lure an overloaded defender away from its duty.",
+      "explanation": "A discovered attack creates two threats in one move when a front piece steps aside with check or a threat. Deflection forces a key defender off the square it must guard.",
+      "demo": {
+        "fen": "4k3/ppp2ppp/8/8/3q4/3B4/PPP2PPP/3R2K1 w - - 0 1",
+        "moves": [
+          "Bb5+",
+          "c6",
+          "Rxd4"
+        ],
+        "note": "Bb5+ delivers check with the bishop while uncovering the d1-rook's attack on the d4-queen, winning the queen cleanly."
+      },
+      "guided": {
+        "fen": "4k3/ppp2ppp/8/8/3q4/3B4/PPP2PPP/3R2K1 w - - 0 1",
+        "prompt": "White to move. Move your front piece with check to uncover an attack on Black's queen.",
+        "best": "Bb5+",
+        "accept": [
+          "Bb5+"
+        ],
+        "hints": [
+          "Your rook on d1 is already aligned with Black's queen on d4.",
+          "Move the blocking bishop with check so Black has no time to save the queen.",
+          "Look at your bishop on d3."
+        ],
+        "explanation": "Bb5+ delivers check while uncovering the d1-rook's attack on the d4-queen, winning the queen cleanly.",
+        "commonMistakes": [
+          {
+            "san": "Be2",
+            "why": "Uncovering the rook without check lets Black's queen escape safely.",
+            "reply": "Qxb2"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "3r2k1/5ppp/8/3q4/8/7P/5PP1/3QR1K1 w - - 0 1",
+        "prompt": "White to move. Black's rook on d8 is overloaded defending both the d5-queen and the back rank—exploit it!",
+        "best": "Qxd5",
+        "accept": [
+          "Qxd5"
+        ],
+        "hints": [
+          "Notice that Black's d8-rook is the only defender of both the d5-queen and the e8 square.",
+          "Ask what happens if Black's rook leaves the back rank to recapture on d5.",
+          "Capture directly on d5 with your queen."
+        ],
+        "explanation": "Qxd5! wins the queen outright because Rxd5 immediately allows Re8# back-rank checkmate.",
+        "commonMistakes": [
+          {
+            "san": "Qe2",
+            "why": "Retreating the queen misses that Black's d8-rook cannot recapture on d5 without allowing Re8#.",
+            "reply": "Qc5"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "3r2k1/ppp2ppp/3b4/3Q4/8/8/PPP2PPP/4K2R b K - 0 1",
+        "prompt": "Black to move. Uncover your rook's attack on White's queen with a forcing check.",
+        "best": "Bb4+",
+        "accept": [
+          "Bb4+"
+        ],
+        "hints": [
+          "Your d8-rook lines up directly with White's queen on d5.",
+          "Move the blocking piece with check so White cannot rescue the queen.",
+          "Look at your bishop on d6."
+        ],
+        "explanation": "Bb4+ checks White's king while uncovering the d8-rook's attack on the d5-queen, winning the queen next move.",
+        "commonMistakes": [
+          {
+            "san": "Be7",
+            "why": "Moving the bishop without check lets White's queen escape immediately.",
+            "reply": "Qxd8+"
+          }
+        ]
+      }
+    }
+  ]
+}

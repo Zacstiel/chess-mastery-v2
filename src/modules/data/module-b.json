@@ -1,0 +1,252 @@
+{
+  "code": "B",
+  "id": "module-b",
+  "title": "Board Vision",
+  "lessons": [
+    {
+      "id": "B1",
+      "module": "B",
+      "title": "Spotting Undefended Pieces",
+      "objective": "Scan every piece on the board for loose, unprotected targets before choosing a quiet move.",
+      "explanation": "Loose pieces drop off! Build a quick habit of checking whether any opponent piece lacks a defender—and verifying your own pieces are guarded too.",
+      "demo": {
+        "fen": "r3k2r/ppp2ppp/1qn5/3n4/2B5/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 7",
+        "moves": [
+          "Nxd5"
+        ],
+        "note": "Black's knight on d5 has no defender after the queen left d8. White captures it immediately with tempo against the queen."
+      },
+      "guided": {
+        "fen": "r2q1rk1/ppp2ppp/2n1b3/8/4n3/2N2N2/PPP1BPPP/R1BQ1RK1 w - - 0 9",
+        "prompt": "White to move. Spot the completely undefended Black piece in the center and capture it.",
+        "best": "Nxe4",
+        "accept": [
+          "Nxe4",
+          "Qxd8"
+        ],
+        "hints": [
+          "Check each Black minor piece to see whether anything defends it.",
+          "Focus on the e4 square.",
+          "Look at your knight on c3."
+        ],
+        "explanation": "Nxe4 wins the undefended knight cleanly for free.",
+        "commonMistakes": [
+          {
+            "san": "Re1",
+            "why": "Developing the rook quietly gives Black time to rescue the hanging knight on e4.",
+            "reply": "Nxc3"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r1b1k2r/ppp2ppp/2n5/3qp3/1bB5/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 0 8",
+        "prompt": "Black to move. White just attacked your queen—scan White's pieces before retreating.",
+        "best": "Qxc4",
+        "accept": [
+          "Qxc4"
+        ],
+        "hints": [
+          "Check whether the piece attacking your queen has any defender.",
+          "Look closely at the c4 square.",
+          "Your queen on d5 can capture safely."
+        ],
+        "explanation": "Qxc4 wins White's unprotected light-squared bishop cleanly.",
+        "commonMistakes": [
+          {
+            "san": "O-O",
+            "why": "Castling leaves your queen on d5 hanging to Bxd5!",
+            "reply": "Nxd5"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "2rq1rk1/pp1n1ppp/4pn2/3p4/1b1P4/1QNBPN2/PP3PPP/2R2RK1 w - - 0 11",
+        "prompt": "White to move. Scan the queenside carefully—Black left a minor piece completely unguarded.",
+        "best": "Qxb4",
+        "accept": [
+          "Qxb4"
+        ],
+        "hints": [
+          "Inspect the b-file and the fourth rank.",
+          "Check whether anything protects Black's dark-squared bishop.",
+          "Look at your queen on b3."
+        ],
+        "explanation": "Qxb4 captures the undefended bishop on b4 immediately.",
+        "commonMistakes": [
+          {
+            "san": "a3",
+            "why": "Kicking the bishop with a3 lets it retreat safely when it could be captured outright.",
+            "reply": "Bxc3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B2",
+      "module": "B",
+      "title": "Counting Attackers & Defenders",
+      "objective": "Count all attackers and defenders on a contested square before capturing or retreating.",
+      "explanation": "Many club blunders come from miscounting a square by one piece. Count total attackers vs defenders—including long-range queens, rooks, and bishops.",
+      "demo": {
+        "fen": "r1bq1rk1/ppp2ppp/2n5/3np3/2B5/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 0 7",
+        "moves": [
+          "Bxd5",
+          "Ne7",
+          "Bb3"
+        ],
+        "note": "White attacks d5 twice (c4-bishop and c3-knight) while only Black's queen defends it, so capturing wins a full knight."
+      },
+      "guided": {
+        "fen": "r1bq1rk1/ppp2ppp/2n5/3np3/2B5/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 0 7",
+        "prompt": "White to move. Count attackers versus defenders on d5 and win material.",
+        "best": "Bxd5",
+        "accept": [
+          "Bxd5",
+          "Nxd5"
+        ],
+        "hints": [
+          "How many White pieces attack d5, and how many Black pieces defend it?",
+          "Two attackers beat one defender.",
+          "Capture on d5 with your bishop or knight."
+        ],
+        "explanation": "Bxd5 (or Nxd5) wins a full piece because Black's queen is the only defender of d5.",
+        "commonMistakes": [
+          {
+            "san": "d3",
+            "why": "Playing d3 passively gives Black time to save the under-defended knight on d5.",
+            "reply": "Nxc3"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "3r1rk1/ppp2ppp/2n5/8/3B4/8/PPP2PPP/3QR1K1 b - - 0 15",
+        "prompt": "Black to move. Count the pieces targeting the d4 square and win material.",
+        "best": "Nxd4",
+        "accept": [
+          "Nxd4",
+          "Rxd4"
+        ],
+        "hints": [
+          "Compare how many Black pieces attack d4 against how many White pieces protect it.",
+          "Your knight and d8-rook both aim at d4 while only White's queen defends it.",
+          "Capture with your knight on c6 first."
+        ],
+        "explanation": "Nxd4 wins the bishop cleanly because capturing back with the queen loses the queen to Rxd4.",
+        "commonMistakes": [
+          {
+            "san": "Rfe8",
+            "why": "Moving the f8-rook misses winning the under-defended bishop on d4.",
+            "reply": "Rxe8+"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "3r2k1/pp3ppp/2n5/3b4/8/2N5/PP2QPPP/3R2K1 w - - 0 18",
+        "prompt": "White to move. Count attackers and defenders on d5 and win material cleanly.",
+        "best": "Rxd5",
+        "accept": [
+          "Rxd5",
+          "a3",
+          "h4",
+          "Nxd5"
+        ],
+        "hints": [
+          "Look down the d-file and check how many pieces attack d5.",
+          "White attacks d5 twice while Black's rook is the sole defender—and notice Black's weak back rank.",
+          "Capture on d5 with your rook (or knight)."
+        ],
+        "explanation": "Rxd5 (or Nxd5) wins the bishop cleanly because Rxd5 runs straight into Qe8#!",
+        "commonMistakes": [
+          {
+            "san": "h3",
+            "why": "A quiet pawn move lets Black save the under-defended bishop on d5.",
+            "reply": "Nb4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B3",
+      "module": "B",
+      "title": "Reading the Opponent's Threat First",
+      "objective": "Always ask 'What does my opponent threaten right now?' before pursuing your own plan.",
+      "explanation": "Tunnel vision loses winning games. Before making a move, scan your opponent's checks, mate threats, and attacks on your pieces.",
+      "demo": {
+        "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "moves": [
+          "Nf6"
+        ],
+        "note": "White threatened Qxf7#. Developing Nf6 blocks the queen's attack on f7 while bringing a piece into the game."
+      },
+      "guided": {
+        "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "prompt": "Black to move. White threatens immediate checkmate on f7—stop the threat while attacking the queen.",
+        "best": "g6",
+        "accept": [
+          "g6",
+          "Qe7",
+          "Qf6"
+        ],
+        "hints": [
+          "Check what White threatens on f7 on the very next move.",
+          "Block the queen's attack along the fifth rank and f7 diagonal.",
+          "Push a kingside pawn to chase White's queen."
+        ],
+        "explanation": "g6 stops Qxf7# immediately and forces the White queen to retreat.",
+        "commonMistakes": [
+          {
+            "san": "Nf6",
+            "why": "Nf6 attacks the queen but leaves f7 undefended against Qxf7#!",
+            "reply": "Qxf7#"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "6k1/5ppp/8/8/8/2B5/5PPP/4R1K1 b - - 0 1",
+        "prompt": "Black to move. White threatens immediate back-rank checkmate—create safe breathing room for your king.",
+        "best": "f6",
+        "accept": [
+          "f6",
+          "h5",
+          "h6",
+          "f5"
+        ],
+        "hints": [
+          "Look at White's rook on the open e-file and bishop on the long diagonal.",
+          "Your king on g8 is trapped behind its own pawns—and Kf8 would walk into Bb4+!",
+          "Push the f-pawn (or h-pawn) to open a safe escape square."
+        ],
+        "explanation": "Pushing f6 (or h6) creates luft so your king escapes Re8+ safely without running into Bb4+.",
+        "commonMistakes": [
+          {
+            "san": "g5",
+            "why": "Pushing g5 fails to open an escape square on the 7th rank and allows Re8#!",
+            "reply": "Re8#"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r2q1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R4RK1 b - - 0 12",
+        "prompt": "Black to move. White has lined up a queen-and-bishop battery against your castled king—neutralize the mate threat.",
+        "best": "g6",
+        "accept": [
+          "g6",
+          "h6"
+        ],
+        "hints": [
+          "Look at where White's queen on h5 and bishop on d3 both point.",
+          "Stopping Qxh7# is mandatory before doing anything else.",
+          "Use a kingside pawn to block the battery or protect h7."
+        ],
+        "explanation": "g6 (or h6/f5) shuts down the Qxh7# mate threat immediately.",
+        "commonMistakes": [
+          {
+            "san": "Qd6",
+            "why": "Developing the queen ignores the h7 battery and allows Qxh7#!",
+            "reply": "Qxh7#"
+          }
+        ]
+      }
+    }
+  ]
+}

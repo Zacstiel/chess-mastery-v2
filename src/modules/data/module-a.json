@@ -1,0 +1,259 @@
+{
+  "code": "A",
+  "id": "module-a",
+  "title": "Fundamentals",
+  "lessons": [
+    {
+      "id": "A1",
+      "module": "A",
+      "title": "Piece Value & Favorable Trades",
+      "objective": "Compare piece values (P=1, N/B=3, R=5, Q=9) and capture higher-value targets cleanly.",
+      "explanation": "Every trade is a simple balance sheet. Win material when a lower-value piece captures a higher-value target or an undefended piece, and avoid trading a queen or rook for less.",
+      "demo": {
+        "fen": "4k3/ppp2ppp/8/3r4/4B3/8/PPP2PPP/4K3 w - - 0 1",
+        "moves": [
+          "Bxd5"
+        ],
+        "note": "White's bishop (3 points) wins the undefended black rook (5 points), deciding the game immediately."
+      },
+      "guided": {
+        "fen": "1n2k3/pp3ppp/2p5/3r4/2B5/8/PPP2PPP/4K2R w K - 0 1",
+        "prompt": "White to move. Win material cleanly by trading a minor piece for a higher-value target.",
+        "best": "Bxd5",
+        "accept": [
+          "Bxd5"
+        ],
+        "hints": [
+          "Look for an opponent heavy piece standing on an open diagonal.",
+          "Compare the value of your bishop (3) against Black's rook (5).",
+          "Check what your bishop on c4 attacks."
+        ],
+        "explanation": "Bxd5 wins the exchange cleanly: even after cxd5, White traded a 3-point bishop for a 5-point rook.",
+        "commonMistakes": [
+          {
+            "san": "O-O",
+            "why": "Castling lets the rook on d5 escape to safety instead of winning the exchange.",
+            "reply": "Rd2"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r3k2r/ppp2ppp/2n5/3q4/2B5/2P5/PP3PPP/R2QK2R b KQkq - 0 1",
+        "prompt": "Black to move. Your queen is attacked by White's bishop—find the move that keeps material in your favor.",
+        "best": "Qxc4",
+        "accept": [
+          "Qxc4"
+        ],
+        "hints": [
+          "Don't retreat automatically—check whether the attacking piece is protected.",
+          "Scan the c4 square carefully before moving your queen away.",
+          "Look at what your queen on d5 can capture for free."
+        ],
+        "explanation": "Qxc4 captures the completely undefended bishop instead of retreating passively.",
+        "commonMistakes": [
+          {
+            "san": "Qe5+",
+            "why": "Giving a check retreats the queen and misses that the bishop on c4 was undefended.",
+            "reply": "Be2"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "2r3k1/pp3ppp/2n5/3b4/3Q4/2P2N2/PP3PPP/4R1K1 w - - 0 1",
+        "prompt": "White to move. Scan the center for a favorable capture that wins a full piece.",
+        "best": "Qxd5",
+        "accept": [
+          "Qxd5"
+        ],
+        "hints": [
+          "Check whether Black's minor piece in the center is defended.",
+          "Count how many Black pieces guard the d5 square.",
+          "Look at your queen on d4."
+        ],
+        "explanation": "Qxd5 wins the undefended bishop outright while keeping your queen central and active.",
+        "commonMistakes": [
+          {
+            "san": "Rd1",
+            "why": "Moving the rook allows Black to save the undefended bishop on d5.",
+            "reply": "Nxd4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A2",
+      "module": "A",
+      "title": "King Safety & Castling",
+      "objective": "Get the king out of the center early and protect vulnerable f7/f2 squares before attacking.",
+      "explanation": "An uncastled king in an open center invites checks, pins, and forks. Castle early to shelter your king behind intact pawns and connect your rooks.",
+      "demo": {
+        "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        "moves": [
+          "O-O",
+          "Nf6",
+          "d3",
+          "O-O"
+        ],
+        "note": "Both sides develop their kingside minor pieces and castle early, tucking the king safely behind three untouched pawns."
+      },
+      "guided": {
+        "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+        "prompt": "White to move. Both kingside minor pieces are out—secure your king now.",
+        "best": "O-O",
+        "accept": [
+          "O-O",
+          "c3",
+          "Nc3",
+          "h3"
+        ],
+        "hints": [
+          "Your king is still in the center while the kingside is clear.",
+          "Move your king to safety and activate your h1-rook in one turn.",
+          "Use the kingside castling move."
+        ],
+        "explanation": "O-O tucks the king safely away and prepares to bring the rook to the center.",
+        "commonMistakes": [
+          {
+            "san": "Bxf7+",
+            "why": "Sacrificing the bishop on f7 simply loses a minor piece for a pawn after Kxf7.",
+            "reply": "Kxf7"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+        "prompt": "Black to move. White aims two pieces at f7. Shut down the bishop's diagonal cleanly.",
+        "best": "d5",
+        "accept": [
+          "d5"
+        ],
+        "hints": [
+          "White's bishop and knight both target the weak f7 pawn.",
+          "Block the a2–g8 diagonal with a central pawn.",
+          "Look at your d-pawn on the starting rank."
+        ],
+        "explanation": "d5 cuts off the c4-bishop immediately, defends f7, and fights for the center.",
+        "commonMistakes": [
+          {
+            "san": "Bc5",
+            "why": "Ignoring the f7 threat lets White capture on f7 and ruin Black's king safety.",
+            "reply": "Bxf7+"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6",
+        "prompt": "White to move. Finish developing your king safety before starting any flank play.",
+        "best": "O-O",
+        "accept": [
+          "O-O",
+          "Na4",
+          "h3",
+          "a4",
+          "Nd5"
+        ],
+        "hints": [
+          "Check the safety of your king before launching an attack.",
+          "Your kingside is clear and ready for shelter.",
+          "Move your king toward the corner to connect your rooks."
+        ],
+        "explanation": "O-O keeps your king sheltered and lets you contest the center safely.",
+        "commonMistakes": [
+          {
+            "san": "Bxf7+",
+            "why": "Giving up the bishop on f7 leaves White down a piece after Kxf7.",
+            "reply": "Kxf7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A3",
+      "module": "A",
+      "title": "Center Control & Piece Activity",
+      "objective": "Fight for central squares and develop knights and bishops toward the center instead of pushing rim pawns.",
+      "explanation": "Pieces near the center control far more squares than pieces on the edge. Defend central pawns with developing moves so every turn improves your army.",
+      "demo": {
+        "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+        "moves": [
+          "Bc4",
+          "Nf6",
+          "Nc3"
+        ],
+        "note": "White's minor pieces immediately influence d5 and e4, preparing castling and central control."
+      },
+      "guided": {
+        "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+        "prompt": "Black to move. Defend the e5 pawn while developing a piece toward the center.",
+        "best": "Nc6",
+        "accept": [
+          "Nc6",
+          "d5",
+          "Nf6",
+          "d6"
+        ],
+        "hints": [
+          "White's knight attacks your e5 pawn.",
+          "Defend e5 with a minor piece rather than a weakening pawn move.",
+          "Develop your queenside knight."
+        ],
+        "explanation": "Nc6 protects e5 naturally and develops a knight toward the central squares d4 and e5.",
+        "commonMistakes": [
+          {
+            "san": "f6",
+            "why": "Pushing the f-pawn weakens the e8–h5 diagonal and allows Nxe5! with a winning attack.",
+            "reply": "d4"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+        "prompt": "Black to move. Break the pin on your f6-knight and prepare kingside castling.",
+        "best": "Be7",
+        "accept": [
+          "Be7",
+          "dxc4",
+          "c5",
+          "Bb4"
+        ],
+        "hints": [
+          "Your knight on f6 is pinned to your queen.",
+          "Develop a kingside piece that shields the queen and clears the way to castle.",
+          "Look at your dark-squared bishop on f8."
+        ],
+        "explanation": "Be7 unpins the f6-knight cleanly and prepares kingside castling.",
+        "commonMistakes": [
+          {
+            "san": "Ne4",
+            "why": "Moving the pinned knight drops the queen on d8 to Bxd8.",
+            "reply": "Bxd8"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "rnbqkbnr/pp2pppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4",
+        "prompt": "White to move. Recapture in the center with a piece that stays active and safe.",
+        "best": "Nxd4",
+        "accept": [
+          "Nxd4",
+          "Bc4",
+          "Qxd4",
+          "Bb5+"
+        ],
+        "hints": [
+          "Recapture the central pawn on d4.",
+          "Choose a minor piece rather than exposing your queen early.",
+          "Use your kingside knight."
+        ],
+        "explanation": "Nxd4 centralizes the knight cleanly without giving Black free tempo against your queen.",
+        "commonMistakes": [
+          {
+            "san": "e5",
+            "why": "Pushing e5 without recapturing on d4 immediately drops the e5 pawn to dxe5.",
+            "reply": "dxe5"
+          }
+        ]
+      }
+    }
+  ]
+}

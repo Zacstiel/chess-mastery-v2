@@ -1,0 +1,242 @@
+{
+  "code": "D",
+  "id": "module-d",
+  "title": "Checkmating Patterns",
+  "lessons": [
+    {
+      "id": "D1",
+      "module": "D",
+      "title": "Back-Rank & Corridor Mates",
+      "objective": "Recognize when a king is boxed in behind its own pawns and finish immediately on the back rank.",
+      "explanation": "When three castled pawns haven't moved, the king has no escape squares on the second rank. A rook or queen reaching the back rank delivers instant checkmate.",
+      "demo": {
+        "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+        "moves": [
+          "Rd8#"
+        ],
+        "note": "Black's own pawns on f7, g7, and h7 seal every escape square, making Rd8# immediate checkmate."
+      },
+      "guided": {
+        "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+        "prompt": "White to move. Black's king is trapped behind its pawns—deliver checkmate in one.",
+        "best": "Re8#",
+        "accept": [
+          "Re8#"
+        ],
+        "hints": [
+          "Look at the open file leading straight to Black's back rank.",
+          "Black's pawns block all three escape squares on the seventh rank.",
+          "Move your rook to the eighth rank."
+        ],
+        "explanation": "Re8# delivers classic back-rank checkmate.",
+        "commonMistakes": [
+          {
+            "san": "Kf1",
+            "why": "A quiet king move misses immediate checkmate on the back rank.",
+            "reply": "h6"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "6k1/5ppp/8/8/8/8/1Q3PPP/6K1 w - - 0 1",
+        "prompt": "White to move. Find the immediate back-rank checkmate with your queen.",
+        "best": "Qb8#",
+        "accept": [
+          "Qb8#"
+        ],
+        "hints": [
+          "Black's king cannot step to the seventh rank.",
+          "Bring your queen onto the eighth rank.",
+          "Look straight up the b-file."
+        ],
+        "explanation": "Qb8# seals the entire eighth rank for immediate checkmate.",
+        "commonMistakes": [
+          {
+            "san": "Qe5",
+            "why": "Centralizing the queen misses immediate checkmate on the eighth rank.",
+            "reply": "g5"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "3r2k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1",
+        "prompt": "Black to move. White's king has no luft—deliver checkmate in one.",
+        "best": "Rd1#",
+        "accept": [
+          "Rd1#"
+        ],
+        "hints": [
+          "White's own pawns trap the king on the first rank.",
+          "Drop a heavy piece onto the back rank.",
+          "Look straight down the d-file."
+        ],
+        "explanation": "Rd1# delivers immediate back-rank checkmate.",
+        "commonMistakes": [
+          {
+            "san": "Kf8",
+            "why": "Moving the king misses immediate checkmate on the first rank.",
+            "reply": "f3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "D2",
+      "module": "D",
+      "title": "Smothered & Supported Mates",
+      "objective": "Spot smothered knight mates and queen checkmates supported by a helper piece.",
+      "explanation": "A knight can jump over pieces to checkmate a king boxed in by its own army. Similarly, a queen right next to the enemy king is unstoppable when protected by a bishop, knight, or pawn.",
+      "demo": {
+        "fen": "6rk/6pp/8/6N1/8/8/5PPP/6K1 w - - 0 1",
+        "moves": [
+          "Nf7#"
+        ],
+        "note": "Black's rook and pawns block every escape square around h8, so the knight delivers a pure smothered mate."
+      },
+      "guided": {
+        "fen": "6rk/6pp/8/4N3/8/8/5PPP/6K1 w - - 0 1",
+        "prompt": "White to move. Black's king is boxed in by its own pieces—deliver smothered checkmate.",
+        "best": "Nf7#",
+        "accept": [
+          "Nf7#"
+        ],
+        "hints": [
+          "Notice that Black's king on h8 has zero legal escape squares.",
+          "A knight check cannot be blocked—only captured.",
+          "Jump your knight from e5 toward the kingside."
+        ],
+        "explanation": "Nf7# delivers smothered checkmate because nothing can capture the knight or free the king.",
+        "commonMistakes": [
+          {
+            "san": "Kf1",
+            "why": "Moving the king misses the immediate smothered mate.",
+            "reply": "Rf8"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "2r3k1/5p1p/3q1BpQ/8/8/8/5PPP/6K1 w - - 0 1",
+        "prompt": "White to move. Combine your queen and bishop to deliver checkmate in one.",
+        "best": "Qg7#",
+        "accept": [
+          "Qg7#"
+        ],
+        "hints": [
+          "Your bishop on f6 already controls the g7 square and seals h8.",
+          "Bring your queen right in front of Black's king where the bishop defends it.",
+          "Look at your queen on h6."
+        ],
+        "explanation": "Qg7# is checkmate: the f6-bishop protects the queen and takes away every flight square.",
+        "commonMistakes": [
+          {
+            "san": "h3",
+            "why": "Pushing a quiet pawn allows Black to capture the f6-bishop (Qxf6) and ruin your attack.",
+            "reply": "Qxf6"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "6k1/5ppp/8/8/4n3/8/6PP/6RK b - - 0 1",
+        "prompt": "Black to move. White's king is hemmed into the corner—deliver smothered mate in one.",
+        "best": "Nf2#",
+        "accept": [
+          "Nf2#"
+        ],
+        "hints": [
+          "White's own rook and pawns box the h1-king into the corner.",
+          "Find a knight check that nothing can capture.",
+          "Look at your knight on e4."
+        ],
+        "explanation": "Nf2# delivers smothered checkmate in the corner.",
+        "commonMistakes": [
+          {
+            "san": "Kf8",
+            "why": "Moving the king misses immediate smothered mate.",
+            "reply": "Re1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "D3",
+      "module": "D",
+      "title": "Forcing Mate in Two",
+      "objective": "Calculate two-move forcing sequences—including queen sacrifices that clear the way for checkmate.",
+      "explanation": "When every move is a check, your opponent's replies are strictly limited. Always calculate checks first—even bold queen sacrifices!",
+      "demo": {
+        "fen": "r3r1k1/5ppp/2Q5/8/8/8/5PPP/4R1K1 w - - 0 1",
+        "moves": [
+          "Qxe8+",
+          "Rxe8",
+          "Rxe8#"
+        ],
+        "note": "Qxe8+ forces Black's rook to recapture on e8, leaving the back rank undefended against Rxe8#."
+      },
+      "guided": {
+        "fen": "r3r1k1/5ppp/2Q5/8/8/8/5PPP/4R1K1 w - - 0 1",
+        "prompt": "White to move. Sacrifice boldly with check to force checkmate in two moves.",
+        "best": "Qxe8+",
+        "accept": [
+          "Qxe8+",
+          "Rxe8+"
+        ],
+        "hints": [
+          "Start with the most forcing check available on the back rank.",
+          "Black only has one legal reply if you capture on e8 with check.",
+          "Look at your queen on c6."
+        ],
+        "explanation": "Qxe8+ forces Rxe8, and then Rxe8# finishes the game on the back rank.",
+        "commonMistakes": [
+          {
+            "san": "h3",
+            "why": "Playing quietly allows Black to trade or defend the back rank instead of getting mated in two.",
+            "reply": "Rxe1+"
+          }
+        ]
+      },
+      "independent": {
+        "fen": "5r1k/6pp/7N/8/8/1Q6/5PPP/6K1 w - - 0 1",
+        "prompt": "White to move. Force a classic smothered checkmate in two moves!",
+        "best": "Qg8+",
+        "accept": [
+          "Qg8+"
+        ],
+        "hints": [
+          "Can you force Black's rook to block the king's last escape square?",
+          "Your knight on h6 guards g8, so Black's king cannot capture there.",
+          "Give check on the back rank with your queen."
+        ],
+        "explanation": "Qg8+ forces Rxg8 (since the knight protects g8), and then Nf7# is smothered checkmate.",
+        "commonMistakes": [
+          {
+            "san": "Kf1",
+            "why": "Moving the king misses the forced two-move smothered mate.",
+            "reply": "Rxf2+"
+          }
+        ]
+      },
+      "transfer": {
+        "fen": "4r1k1/5ppp/8/8/8/2q5/5PPP/R3R1K1 b - - 0 1",
+        "prompt": "Black to move. Find the forcing check that delivers checkmate in two moves.",
+        "best": "Qxe1+",
+        "accept": [
+          "Qxe1+",
+          "Rxe1+"
+        ],
+        "hints": [
+          "White's king is trapped behind its pawns on the first rank.",
+          "Sacrifice with check to drag White's defender into a pin/mate.",
+          "Look at your queen on c3."
+        ],
+        "explanation": "Qxe1+ forces Rxe1, and then Rxe1# delivers back-rank checkmate.",
+        "commonMistakes": [
+          {
+            "san": "Kf8",
+            "why": "Moving the king misses the forced back-rank mate in two.",
+            "reply": "Rxe8+"
+          }
+        ]
+      }
+    }
+  ]
+}
