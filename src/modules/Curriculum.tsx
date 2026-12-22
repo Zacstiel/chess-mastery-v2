@@ -75,7 +75,12 @@ const freshExercise = (): ExerciseState => ({
   showingRefutation: false,
 });
 
-function parseModuleParam(): { code: ModuleCode | null; testOut: boolean } {
+function parseModuleParam(): {
+  code: ModuleCode | null;
+  testOut: boolean;
+  review: boolean;
+  lessonId: string | null;
+} {
   const query = location.hash.includes("?")
     ? location.hash.slice(location.hash.indexOf("?") + 1)
     : "";
@@ -83,7 +88,13 @@ function parseModuleParam(): { code: ModuleCode | null; testOut: boolean } {
   const raw = params.get("module")?.toUpperCase();
   const code =
     raw && raw in MODULE_BY_CODE ? (raw as ModuleCode) : null;
-  return { code, testOut: params.get("testout") === "1" };
+  const lessonId = params.get("lesson")?.toUpperCase() || null;
+  return {
+    code,
+    testOut: params.get("testout") === "1",
+    review: params.get("review") === "1",
+    lessonId,
+  };
 }
 
 export default function Curriculum({ theme, sound }: Props) {
@@ -97,6 +108,12 @@ export default function Curriculum({ theme, sound }: Props) {
   );
   const [testOutMode, setTestOutMode] = useState<boolean>(
     () => parseModuleParam().testOut,
+  );
+  const [reviewMode, setReviewMode] = useState<boolean>(
+    () => parseModuleParam().review,
+  );
+  const [targetLessonId, setTargetLessonId] = useState<string | null>(
+    () => parseModuleParam().lessonId,
   );
   const [moduleData, setModuleData] = useState<CurriculumModuleData | null>(null);
   const [moduleLoading, setModuleLoading] = useState(false);
@@ -153,11 +170,28 @@ export default function Curriculum({ theme, sound }: Props) {
         }
         setModuleData(data);
         const byId = new Map(progress.map((p) => [p.id, p]));
+        const explicitIdx = targetLessonId
+          ? data.lessons.findIndex((l) => l.id === targetLessonId)
+          : -1;
+        const dueIdx = reviewMode
+          ? data.lessons.findIndex((l) => {
+              const card = byId.get(l.id);
+              return card ? card.dueAt <= Date.now() : false;
+            })
+          : -1;
         const firstIncomplete = data.lessons.findIndex(
           (l) => !byId.get(l.id)?.completed,
         );
-        setLessonIndex(firstIncomplete >= 0 ? firstIncomplete : 0);
-        setStep(testOutMode ? "transfer" : "overview");
+        const chosenIdx =
+          explicitIdx >= 0
+            ? explicitIdx
+            : dueIdx >= 0
+              ? dueIdx
+              : firstIncomplete >= 0
+                ? firstIncomplete
+                : 0;
+        setLessonIndex(chosenIdx);
+        setStep(testOutMode || reviewMode ? "transfer" : "overview");
         setDemoPly(0);
         setExState(freshExercise());
       })
@@ -172,7 +206,7 @@ export default function Curriculum({ theme, sound }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [activeCode, testOutMode]);
+  }, [activeCode, testOutMode, reviewMode, targetLessonId]);
 
   const access = useMemo(
     () => evaluateModuleAccess(progress, signals),
@@ -283,6 +317,9 @@ export default function Curriculum({ theme, sound }: Props) {
       });
       if (result.status === "illegal") return false;
 
+      const stageToRecord: CurriculumStage =
+        reviewMode && step === "transfer" ? "review" : step;
+
       if (result.status === "mate" || result.status === "correct") {
         if (sound) playSound(result.san);
         const outcome: Outcome =
@@ -291,7 +328,7 @@ export default function Curriculum({ theme, sound }: Props) {
             : exState.usedHint
               ? "assisted"
               : "clean";
-        void persistStage(activeLesson, step, outcome);
+        void persistStage(activeLesson, stageToRecord, outcome);
         setExState((prev) => ({
           ...prev,
           solved: true,
@@ -311,7 +348,7 @@ export default function Curriculum({ theme, sound }: Props) {
       }
 
       if (!exState.hadMistake && step !== "guided") {
-        void persistStage(activeLesson, step, "failed");
+        void persistStage(activeLesson, stageToRecord, "failed");
       }
 
       if (result.status === "mistake") {
@@ -340,7 +377,7 @@ export default function Curriculum({ theme, sound }: Props) {
       }));
       return false;
     },
-    [activeLesson, currentExercise, exState, persistStage, sound, step],
+    [activeLesson, currentExercise, exState, persistStage, reviewMode, sound, step],
   );
 
   const handleHint = () => {
@@ -411,26 +448,43 @@ export default function Curriculum({ theme, sound }: Props) {
     if (step === "guided") return goToStep("independent");
     if (step === "independent") return goToStep("transfer");
     // Finished transfer -> advance to next lesson or return to hub
+    if (reviewMode) {
+      setActiveCode(null);
+      setTestOutMode(false);
+      setReviewMode(false);
+      setTargetLessonId(null);
+      location.hash = "#curriculum";
+      return;
+    }
     if (lessonIndex + 1 < moduleData.lessons.length) {
       selectLesson(lessonIndex + 1, testOutMode ? "transfer" : "overview");
     } else {
       setActiveCode(null);
       setTestOutMode(false);
+      setReviewMode(false);
+      setTargetLessonId(null);
       location.hash = "#curriculum";
     }
   };
 
   const openModule = (code: ModuleCode, testOut = false) => {
+    const due = !testOut && access[code].dueCount > 0;
     setTestOutMode(testOut);
+    setReviewMode(due);
+    setTargetLessonId(null);
     setActiveCode(code);
     location.hash =
-      "#curriculum?module=" + code + (testOut ? "&testout=1" : "");
+      "#curriculum?module=" +
+      code +
+      (testOut ? "&testout=1" : due ? "&review=1" : "");
   };
 
   const backToHub = () => {
     clearTimers();
     setActiveCode(null);
     setTestOutMode(false);
+    setReviewMode(false);
+    setTargetLessonId(null);
     location.hash = "#curriculum";
   };
 
@@ -472,25 +526,27 @@ export default function Curriculum({ theme, sound }: Props) {
           <p className="curr-kicker">
             <GraduationCap size={15} />{" "}
             {activeCode
-              ? `Module ${activeCode}${testOutMode ? " · Test out" : ""}`
+              ? `Module ${activeCode}${testOutMode ? " · Test out" : reviewMode ? " · Review" : ""}`
               : "Complete Academy · Modules A–J"}
           </p>
           <h1>
             {activeCode ? MODULE_BY_CODE[activeCode].title : "Chess Curriculum"}
           </h1>
         </div>
-        <div className="curr-stats" aria-label="Curriculum progress">
-          <div className="curr-stat">
-            <span>Modules ready</span>
-            <strong>
-              {completedModules} / {readyCount}
-            </strong>
+        {!activeCode && (
+          <div className="curr-stats" aria-label="Curriculum progress">
+            <div className="curr-stat">
+              <span>Completed</span>
+              <strong>
+                {completedModules} / {readyCount}
+              </strong>
+            </div>
+            <div className="curr-stat">
+              <span>Due reviews</span>
+              <strong>{dueTotal}</strong>
+            </div>
           </div>
-          <div className="curr-stat">
-            <span>Due reviews</span>
-            <strong>{dueTotal}</strong>
-          </div>
-        </div>
+        )}
       </header>
 
       {error && (

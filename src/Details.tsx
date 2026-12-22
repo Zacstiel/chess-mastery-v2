@@ -20,6 +20,16 @@ type DetailsProps = {
   patterns?: Record<string, number>;
   weakPuzzleFocus?: { theme: string; label: string; reason: string };
   onOpenWeakPuzzles?: (theme: string) => void;
+  curriculum?: {
+    completedModules: number;
+    totalModules: number;
+    dueCount: number;
+    dueModule: string | null;
+    nextModule: string | null;
+    nextTitle: string | null;
+    href: string;
+  };
+  onOpenCurriculum?: (href: string) => void;
   onPlan: (days: number, goal: string) => void;
   onReview: () => void;
 };
@@ -53,6 +63,8 @@ export default function Details({
   patterns,
   weakPuzzleFocus,
   onOpenWeakPuzzles,
+  curriculum,
+  onOpenCurriculum,
   onPlan,
   onReview,
 }: DetailsProps) {
@@ -235,6 +247,39 @@ export default function Details({
                 <span>Practice {weakPuzzleFocus.label.toLowerCase()} puzzles</span>
                 <span aria-hidden="true">→</span>
               </button>
+            )}
+            {curriculum && (
+              <>
+                <p className="details__pattern">
+                  <span>Curriculum (A–J)</span>
+                  <span className="details__pattern-value">
+                    {curriculum.completedModules} / {curriculum.totalModules}{" "}
+                    modules
+                    {curriculum.dueCount > 0
+                      ? ` · ${curriculum.dueCount} due`
+                      : ""}
+                  </span>
+                </p>
+                {onOpenCurriculum && (
+                  <button
+                    className="details__pattern-cta"
+                    type="button"
+                    onClick={() => {
+                      dialog.current?.close();
+                      onOpenCurriculum(curriculum.href);
+                    }}
+                  >
+                    <span>
+                      {curriculum.dueCount > 0 && curriculum.dueModule
+                        ? `Review Module ${curriculum.dueModule}${curriculum.nextTitle ? `: ${curriculum.nextTitle}` : ""}`
+                        : curriculum.nextModule && curriculum.nextTitle
+                          ? `Continue Module ${curriculum.nextModule}: ${curriculum.nextTitle}`
+                          : "Open Curriculum (A–J)"}
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                )}
+              </>
             )}
             {skills.length ? (
               skills.map((skill) => (

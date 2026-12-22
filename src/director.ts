@@ -4,6 +4,12 @@ import type { PuzzleProfile, WeakThemeFocus } from "./puzzleTypes";
 import { drillIndex, item, tasksFor, type DrillMeta } from "./drills";
 import { retention } from "./schedule";
 import { activeUnit, units, unitFor, sharedCards, firstUnit } from "./academy";
+import { curriculumSummary, MODULE_BY_CODE } from "./modules/catalog";
+import type {
+  CurriculumProgress,
+  ExistingMasterySignals,
+  ModuleCode,
+} from "./modules/types";
 import unitSkills from "./unit-skills.json" with { type: "json" };
 import {
   path,
@@ -382,4 +388,51 @@ export function puzzleFocus(
 ): WeakThemeFocus | null {
   const patterns = riskProfile(t, drillIndex, reviewPatterns);
   return resolveWeakThemes(patterns, profile, availableThemes)[0] ?? null;
+}
+
+export type CurriculumDailyCue = {
+  completedModules: number;
+  totalModules: number;
+  dueCount: number;
+  dueModule: ModuleCode | null;
+  dueLessonId: string | null;
+  nextModule: ModuleCode | null;
+  nextTitle: string | null;
+  reason: string | null;
+  href: string;
+};
+
+export function curriculumDailyCue(
+  progress: readonly CurriculumProgress[],
+  signals: ExistingMasterySignals,
+  now = Date.now(),
+): CurriculumDailyCue {
+  const summary = curriculumSummary(progress, signals, now);
+  if (summary.dueCount > 0 && summary.dueModule) {
+    const meta = MODULE_BY_CODE[summary.dueModule];
+    const lessonParam = summary.dueLessonId
+      ? `&lesson=${encodeURIComponent(summary.dueLessonId)}`
+      : "";
+    return {
+      ...summary,
+      nextTitle: meta.title,
+      reason: `Review Module ${meta.code}: ${meta.title} from your curriculum.`,
+      href: `#curriculum?module=${meta.code}&review=1${lessonParam}`,
+    };
+  }
+  if (summary.nextModule) {
+    const meta = MODULE_BY_CODE[summary.nextModule];
+    return {
+      ...summary,
+      nextTitle: meta.title,
+      reason: null,
+      href: `#curriculum?module=${meta.code}`,
+    };
+  }
+  return {
+    ...summary,
+    nextTitle: null,
+    reason: null,
+    href: "#curriculum",
+  };
 }

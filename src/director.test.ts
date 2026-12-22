@@ -190,3 +190,73 @@ it("labels shared FSRS cards with the practiced Anti-London unit and backfills v
   expect(v4.log[0].cardKey).toBe("m1");
   expect(v4.log[1].cardKey).toBe("quiz:d5");
 });
+
+import { curriculumDailyCue } from "./director";
+import { EMPTY_SIGNALS } from "./modules/catalog";
+import type { CurriculumProgress } from "./modules/types";
+
+describe("curriculumDailyCue", () => {
+  it("points to Module A when progress and signals are empty", () => {
+    expect(curriculumDailyCue([], EMPTY_SIGNALS, now)).toEqual({
+      completedModules: 0,
+      totalModules: 10,
+      dueCount: 0,
+      dueModule: null,
+      dueLessonId: null,
+      nextModule: "A",
+      nextTitle: "Fundamentals",
+      reason: null,
+      href: "#curriculum?module=A",
+    });
+  });
+
+  it("prioritizes a due curriculum lesson card with review link and reason", () => {
+    const dueCard: CurriculumProgress = {
+      id: "F1",
+      module: "F",
+      completed: true,
+      testedOut: false,
+      independentClean: 1,
+      transferClean: 1,
+      attempts: 2,
+      updatedAt: now - 1000,
+      dueAt: now,
+    };
+    const cue = curriculumDailyCue([dueCard], EMPTY_SIGNALS, now);
+    expect(cue).toMatchObject({
+      dueCount: 1,
+      dueModule: "F",
+      dueLessonId: "F1",
+      nextTitle: "Positional Chess",
+      href: "#curriculum?module=F&review=1&lesson=F1",
+    });
+    expect(cue.reason).toContain("Review Module F: Positional Chess");
+  });
+
+  it("returns completed summary with #curriculum href when all modules are satisfied via signals and nothing is due", () => {
+    const cue = curriculumDailyCue(
+      [],
+      {
+        placementScore: 4,
+        puzzlesSolved: 10,
+        matePuzzlesSolved: 5,
+        openingUnitsCompleted: 1,
+        positionalDone: 4,
+        scenarioOrThinkingDone: 4,
+        calculationDone: 4,
+        endgamesCompleted: 4,
+        sparringPlayed: 2,
+        reviewsCompleted: 1,
+      },
+      now,
+    );
+    expect(cue).toMatchObject({
+      completedModules: 10,
+      nextModule: null,
+      nextTitle: null,
+      reason: null,
+      href: "#curriculum",
+    });
+  });
+});
+

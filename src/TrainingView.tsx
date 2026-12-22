@@ -10,10 +10,13 @@ import Details from "./Details";
 import {
   daily,
   breakdown,
+  curriculumDailyCue,
   puzzleFocus,
   reviews,
   startSession,
+  type CurriculumDailyCue,
 } from "./director";
+import { loadCurriculumState } from "./modules/store";
 import type { PuzzleMode } from "./puzzleTypes";
 import Unit, { completed } from "./Unit";
 import Openings from "./Openings";
@@ -392,6 +395,18 @@ function Home({
       active = false;
     };
   }, [now]);
+  const [currCue, setCurrCue] = useState<CurriculumDailyCue | null>(null);
+  useEffect(() => {
+    let active = true;
+    loadCurriculumState()
+      .then(({ progress, signals }) => {
+        if (active) setCurrCue(curriculumDailyCue(progress, signals, now));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [now]);
   const today = daily(t, now, personal.patterns);
   const endingFirst =
     !!endings.length &&
@@ -400,6 +415,12 @@ function Home({
     !paused &&
     !personal.due;
   const labFirst = !!personal.due && !ready.length && !paused;
+  const curriculumFirst =
+    !!currCue?.dueCount &&
+    !ready.length &&
+    !paused &&
+    !personal.due &&
+    !endingFirst;
   useEffect(() => {
     if (location.hash === "#continue-training") {
       history.replaceState(null, "", location.pathname + location.search);
@@ -441,6 +462,10 @@ function Home({
       location.hash = "#review?mode=mistakes&daily=1";
       return;
     }
+    if (curriculumFirst && currCue) {
+      location.hash = currCue.href;
+      return;
+    }
     save(startSession(t, today.tasks, Date.now()));
   }
   return (
@@ -470,7 +495,9 @@ function Home({
               ? "Retry a mistake from your games first."
               : endingFirst
                 ? "Review an endgame from your practice."
-                : today.reason}
+                : curriculumFirst && currCue?.reason
+                  ? currCue.reason
+                  : today.reason}
         </p>
         {summary && recall.length > 0 && (
           <small>
@@ -501,6 +528,10 @@ function Home({
           onOpenWeakPuzzles={(theme) => {
             location.hash =
               "#puzzles?mode=weak&theme=" + encodeURIComponent(theme);
+          }}
+          curriculum={currCue ?? undefined}
+          onOpenCurriculum={(href) => {
+            location.hash = href;
           }}
           plan={t.plan!}
           onPlan={(days, goal) =>
