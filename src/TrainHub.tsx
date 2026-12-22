@@ -142,6 +142,12 @@ export default function TrainHub({ modules, home, start, puzzles }: Props) {
             </article>
           );
         })}
+        <article className="train-module">
+          <h2>Game Review</h2>
+          <a className="train-module__puzzles-btn" href="#review">
+            Review a game →
+          </a>
+        </article>
         {puzzles && (
           <article className="train-module" key="tactical-puzzles">
             <div className="train-module__top">

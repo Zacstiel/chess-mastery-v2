@@ -39,6 +39,7 @@ import {
 import { useAnalysis } from "./engine";
 import { playSound } from "./audio";
 
+const Review = lazy(() => import("./review/Review"));
 const TrainingView = lazy(() => import("./TrainingView"));
 
 function Icon({
@@ -94,9 +95,13 @@ function App({
   initial: Session;
   loadFailed: boolean;
 }) {
+  const [route, setRoute] = useState(location.hash);
   const [analysisPage, setPage] = useState(location.hash === "#analysis");
   useEffect(() => {
-    const changed = () => setPage(location.hash === "#analysis");
+    const changed = () => {
+      setPage(location.hash === "#analysis");
+      setRoute(location.hash);
+    };
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
   }, []);
@@ -406,7 +411,11 @@ function App({
         </main>
       ) : (
         <Suspense fallback={<p role="status">Loading training…</p>}>
-          <TrainingView key={restoreKey} theme={theme} sound={sound} />
+          {route.split("?")[0] === "#review" ? (
+            <Review theme={theme} key={route + restoreKey} />
+          ) : (
+            <TrainingView key={restoreKey} theme={theme} sound={sound} />
+          )}
         </Suspense>
       )}
       {modal === "settings" && (

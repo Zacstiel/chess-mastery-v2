@@ -32,8 +32,21 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         globPatterns: ["**/*.{html,js,css,png,woff2,txt}"],
-        globIgnores: ["engine/stockfish.*", "packs/**"],
+        globIgnores: [
+          "engine/stockfish.*",
+          "packs/**",
+          "assets/Review*-*.js",
+          "assets/Review*-*.css",
+        ],
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/Review[^/]*\.(js|css)$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "game-review",
+              expiration: { maxEntries: 20 },
+            },
+          },
           {
             urlPattern: ({ url }) => url.pathname.startsWith("/engine/"),
             handler: "CacheFirst",
