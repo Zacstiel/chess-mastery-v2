@@ -315,8 +315,7 @@ dialog {
   color: var(--text);
   padding: 18px 22px 24px;
 }
-dialog::backdrop,
-.promote {
+dialog::backdrop {
   background: #080909ab;
 }
 dialog p,
@@ -348,16 +347,9 @@ textarea {
   border-radius: 5px;
 }
 .promote {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  z-index: 99;
-}
-.promote > div {
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--panel);
+  width: min(280px, 90vw);
+  padding: 18px;
+  text-align: center;
 }
 .promote button {
   height: 44px;
@@ -676,4 +668,52 @@ textarea {
     transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+.brand img {
+  border-radius: 9px;
+}
+.update-banner {
+  display: none;
+}
+.app:has(
+    .home,
+    .welcome,
+    .train-hub,
+    .play-setup,
+    .openings-page,
+    .eg-catalog
+  ):not(:has(.board))
+  .update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.update-banner button,
+.screen-error :is(button, a) {
+  min-height: 44px;
+  color: var(--accent);
+  padding-inline: 10px;
+}
+.screen-error {
+  max-width: 420px;
+  padding: 24px;
+  margin: 10vh auto;
+  display: grid;
+  gap: 14px;
+}
+.app :is(input, select, textarea, button, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.app .board:focus-visible {
+  outline-color: #65b7ff;
+}
+dialog {
+  max-height: calc(100dvh - 32px - var(--bottom-inset) - var(--top-inset));
+  overscroll-behavior: contain;
 }

@@ -113,6 +113,10 @@ test("promotion selection, settings and legal move hints", async ({ page }) => {
     "a8",
   ])
     await square(page, sq).click();
+  await expect(
+    page.getByRole("dialog", { name: "Promote your pawn" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Queen" })).toBeFocused();
   await page.getByText("Knight").click();
   await expect(current(page)).toHaveText("bxa8=N");
   await page.reload();

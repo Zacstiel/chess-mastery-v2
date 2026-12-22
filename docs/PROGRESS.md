@@ -92,3 +92,4 @@
 - P11.3 · Make placement optional and let learners choose their opening.
 - P11.4 · Improve touch feedback and fit analysis and placement on short screens.
 - P11.5 · Prepare and verify offline runtime assets and optional puzzle packs.
+- P11.6 · Ship full-bleed knight icons, deferred PWA updates and accessible recovery.

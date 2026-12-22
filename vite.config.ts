@@ -17,18 +17,28 @@ export default defineConfig({
     react(),
     offlineInventory(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
+      injectRegister: false,
       manifest: {
         name: "Chess Mastery",
         short_name: "Chess Mastery",
         lang: "en",
-        background_color: "#16181a",
-        theme_color: "#16181a",
-        icons: [192, 512].map((size) => ({
-          src: "/icon" + size + ".png",
-          sizes: size + "x" + size,
-          type: "image/png",
-        })),
+        background_color: "#174d39",
+        theme_color: "#174d39",
+        id: "/",
+        scope: "/",
+        start_url: "/",
+        display: "standalone",
+        description:
+          "Practice openings, puzzles, sparring and endgames on your device.",
+        icons: [192, 512].flatMap((size) =>
+          ["any", "maskable"].map((purpose) => ({
+            purpose,
+            src: (purpose === "any" ? "/icon" : "/maskable") + size + ".png",
+            sizes: size + "x" + size,
+            type: "image/png",
+          })),
+        ),
       },
       workbox: {
         importScripts: ["sw-library.js"],
@@ -40,8 +50,8 @@ export default defineConfig({
             return { manifest, warnings: [] };
           },
         ],
-        skipWaiting: true,
-        globPatterns: ["**/*.{html,js,css,png,woff2,txt}"],
+        skipWaiting: false,
+        globPatterns: ["**/*.{html,js,css,png,svg,woff2,txt}"],
         globIgnores: [
           "engine/stockfish.*",
           "packs/**",

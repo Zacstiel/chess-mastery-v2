@@ -1,11 +1,11 @@
-import { lazy, Suspense } from "react";
+import Updates from "./Updates";
+import { lazy, Suspense, Component } from "react";
 import "./training.css";
 import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ChartNoAxesColumn,
   ChessKing,
-  ChessKnight,
   Volume2,
   VolumeX,
   Settings2,
@@ -100,6 +100,26 @@ function Modal({
       {children}
     </dialog>
   );
+}
+class ScreenBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <section className="screen-error" role="alert">
+        <h1>Could not open this screen</h1>
+        <p>Reconnect and reload. Use Settings to prepare for offline access.</p>
+        <button className="secondary" onClick={() => location.reload()}>
+          Reload
+        </button>
+        <a href="#training">Home</a>
+      </section>
+    ) : (
+      this.props.children
+    );
+  }
 }
 function App({
   initial,
@@ -286,7 +306,7 @@ function App({
     <div className={"app" + (light ? " light" : "")}>
       <header>
         <div className="brand">
-          <ChessKnight size={32} strokeWidth={2.2} />
+          <img src="/mark.svg" width="34" height="34" alt="" />
           <b>
             Chess <span>Mastery</span>
           </b>
@@ -310,6 +330,7 @@ function App({
           />
         </div>
       </header>
+      <Updates blocked={!!modal || !!error} />
       {error && (
         <div role="alert">
           Local storage is unavailable. Your session may not be saved.
@@ -448,19 +469,29 @@ function App({
           </aside>
         </main>
       ) : (
-        <Suspense fallback={<p role="status">Loading training…</p>}>
-          {route.split("?")[0] === "#curriculum" ? (
-            <Curriculum theme={theme} sound={sound} key={restoreKey} />
-          ) : route.split("?")[0] === "#endgame" ? (
-            <Endgame theme={theme} sound={sound} key={route + restoreKey} />
-          ) : route === "#play" ? (
-            <Play theme={theme} sound={sound} key={restoreKey} />
-          ) : route.split("?")[0] === "#review" ? (
-            <Review theme={theme} key={route + restoreKey} />
-          ) : (
-            <TrainingView key={restoreKey} theme={theme} sound={sound} />
-          )}
-        </Suspense>
+        <ScreenBoundary
+          key={
+            ["#curriculum", "#play", "#review", "#endgame"].includes(
+              route.split("?")[0],
+            )
+              ? route.split("?")[0]
+              : "training"
+          }
+        >
+          <Suspense fallback={<p role="status">Loading training…</p>}>
+            {route.split("?")[0] === "#curriculum" ? (
+              <Curriculum theme={theme} sound={sound} key={restoreKey} />
+            ) : route.split("?")[0] === "#endgame" ? (
+              <Endgame theme={theme} sound={sound} key={route + restoreKey} />
+            ) : route === "#play" ? (
+              <Play theme={theme} sound={sound} key={restoreKey} />
+            ) : route.split("?")[0] === "#review" ? (
+              <Review theme={theme} key={route + restoreKey} />
+            ) : (
+              <TrainingView key={restoreKey} theme={theme} sound={sound} />
+            )}
+          </Suspense>
+        </ScreenBoundary>
       )}
       {modal === "settings" && (
         <Modal title="Settings" close={close}>

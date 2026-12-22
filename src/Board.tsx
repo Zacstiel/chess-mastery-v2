@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Chessboard } from "react-chessboard";
 import { type Chess, type Square } from "chess.js";
 
@@ -38,6 +38,13 @@ export default function Board({
   const [focus, setFocus] = useState<Square>("e2");
   const [keyboard, setKeyboard] = useState(false);
   const [promotion, promote] = useState<{ from: string; to: string }>();
+  const promotionDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = promotionDialog.current;
+    if (!node) return;
+    node.showModal();
+    return () => node.close();
+  }, [promotion]);
   const { dark, light } = themes[theme];
   useEffect(() => {
     select(undefined);
@@ -220,7 +227,12 @@ export default function Board({
         }}
       />
       {promotion && (
-        <div className="promote">
+        <dialog
+          ref={promotionDialog}
+          className="promote"
+          aria-label="Promote your pawn"
+          onCancel={() => promote(undefined)}
+        >
           <div>
             <strong>Promote your pawn</strong>
             {Object.entries({
@@ -241,7 +253,7 @@ export default function Board({
             ))}
             <button onClick={() => promote(undefined)}>Cancel</button>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
