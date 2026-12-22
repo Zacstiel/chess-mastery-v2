@@ -1,5 +1,5 @@
 import { Lab } from "./Lab";
-import { db } from "../store";
+import { db, enqueueDbWrite } from "../store";
 import type { RecordGame } from "./data";
 import { Library } from "./GameView";
 import { useState, useEffect } from "react";
@@ -34,14 +34,16 @@ export default function Review({ theme }: { theme: number }) {
     const key =
       Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
     try {
-      await db.reviewGames.add({
-        ...game,
-        side: side === "w" ? "w" : "b",
-        at: Date.now(),
-        complete: false,
-        marks: [],
-        id: key,
-      });
+      await enqueueDbWrite(() =>
+        db.reviewGames.add({
+          ...game,
+          side: side === "w" ? "w" : "b",
+          at: Date.now(),
+          complete: false,
+          marks: [],
+          id: key,
+        }),
+      );
       location.hash = "#review?game=" + key;
     } catch {
       setError("Could not save this game. Check device storage.");

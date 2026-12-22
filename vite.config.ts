@@ -41,6 +41,9 @@ export default defineConfig({
           "assets/Play-*.css",
           "assets/Endgame-*.js",
           "assets/Endgame-*.css",
+          "assets/Curriculum*-*.js",
+          "assets/Curriculum*-*.css",
+          "assets/module-*",
           "assets/kpk-*",
           "assets/positions-*",
           "endgames/**",
@@ -54,6 +57,16 @@ export default defineConfig({
             options: {
               cacheName: "play-endgame",
               expiration: { maxEntries: 24 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: /\/assets\/(Curriculum[^/]*|module-[^/]+)\.(js|css)$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "curriculum",
+              expiration: { maxEntries: 32 },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
           {
@@ -62,6 +75,7 @@ export default defineConfig({
             options: {
               cacheName: "extended-font",
               expiration: { maxEntries: 3 },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
           {
@@ -70,6 +84,7 @@ export default defineConfig({
             options: {
               cacheName: "game-review",
               expiration: { maxEntries: 20 },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
           {

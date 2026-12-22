@@ -73,7 +73,7 @@ export async function reply(
     movetime: 700,
     signal,
   });
-  const san = best.line.split(" ")[0];
+  const san = best.line.split(" ")[0] || moves[0];
   if (!probe || g.board().flat().filter(Boolean).length !== 3) return san;
   const target = outcome(g, probe);
   for (const m of [san, ...moves]) {

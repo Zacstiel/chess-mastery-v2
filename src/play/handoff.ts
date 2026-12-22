@@ -1,4 +1,4 @@
-import { db } from "../store";
+import { db, enqueueDbWrite } from "../store";
 import { reconstruct, type Match } from "../playing";
 import { parseGames } from "../review/pgn";
 import { names } from "./bot";
@@ -31,8 +31,10 @@ export function exportGame(m: Match) {
 }
 export async function review(m: Match) {
   const record = exportGame(m);
-  await db.transaction("rw", db.reviewGames, async () => {
-    if (!(await db.reviewGames.get(m.id))) await db.reviewGames.add(record);
-  });
+  await enqueueDbWrite(() =>
+    db.transaction("rw", db.reviewGames, async () => {
+      if (!(await db.reviewGames.get(m.id))) await db.reviewGames.add(record);
+    }),
+  );
   location.hash = "#review?game=" + m.id;
 }

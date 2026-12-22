@@ -1,3 +1,7 @@
+import {
+  validateCurriculumBackup,
+  type CurriculumBackup,
+} from "./modules/types";
 import { validateGames, type GamesBackup } from "./playing";
 import { archive, type Archive } from "./review/data";
 import { replay } from "./game";
@@ -14,7 +18,7 @@ import type {
 } from "./puzzleTypes";
 
 export const BACKUP_APP = "chess-mastery-v2";
-export const BACKUP_SCHEMA_VERSION = 4;
+export const BACKUP_SCHEMA_VERSION = 5;
 
 const validStages = new Set<Stage>([
   "Learn",
@@ -42,6 +46,7 @@ export type BackupPayload = {
   puzzles?: PuzzleBackupData;
   reviews?: Archive;
   play?: GamesBackup;
+  curriculum?: CurriculumBackup;
 };
 
 export type ParseBackupResult =
@@ -52,6 +57,7 @@ export type ParseBackupResult =
       puzzles?: PuzzleBackupData;
       reviews?: Archive;
       play?: GamesBackup;
+      curriculum?: CurriculumBackup;
     }
   | { ok: false; error: string };
 
@@ -67,12 +73,14 @@ export function serializeBackup(
     trials: [],
     progress: [],
   },
+  curriculum: CurriculumBackup = { progress: [], attempts: [] },
 ): string {
   const payload: BackupPayload = {
     app: BACKUP_APP,
     schemaVersion: BACKUP_SCHEMA_VERSION,
     reviews,
     play,
+    curriculum,
     exportedAt: new Date().toISOString(),
     session,
     training,
@@ -325,6 +333,7 @@ export function parseBackup(raw: string): ParseBackupResult {
     (parsed.schemaVersion !== 1 &&
       parsed.schemaVersion !== 2 &&
       parsed.schemaVersion !== 3 &&
+      parsed.schemaVersion !== 4 &&
       parsed.schemaVersion !== BACKUP_SCHEMA_VERSION)
   ) {
     return { ok: false, error: "Unsupported backup app or schema version." };
@@ -349,9 +358,14 @@ export function parseBackup(raw: string): ParseBackupResult {
     puzzles = validated;
   }
   try {
+    const version = parsed.schemaVersion as number;
     const reviews =
-      parsed.schemaVersion === 3 || parsed.schemaVersion === 4
-        ? archive(parsed.reviews, reviveCard)
+      version >= 3 ? archive(parsed.reviews, reviveCard) : undefined;
+    const play =
+      version >= 4 ? validateGames(parsed.play, reviveCard) : undefined;
+    const curriculum =
+      version >= 5 && parsed.curriculum !== undefined
+        ? validateCurriculumBackup(parsed.curriculum, reviveCard)
         : undefined;
     return {
       ok: true,
@@ -359,10 +373,8 @@ export function parseBackup(raw: string): ParseBackupResult {
       training,
       puzzles,
       reviews,
-      play:
-        parsed.schemaVersion === 4
-          ? validateGames(parsed.play, reviveCard)
-          : undefined,
+      play,
+      curriculum,
     };
   } catch {
     return { ok: false, error: "Saved game or review data is invalid." };

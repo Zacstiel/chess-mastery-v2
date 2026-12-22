@@ -1,4 +1,9 @@
 import type {
+  CurriculumAttempt,
+  CurriculumBackup,
+  CurriculumProgress,
+} from "./modules/types";
+import type {
   Match,
   Profile,
   Progress,
@@ -36,6 +41,8 @@ export const defaults = {
 };
 export type Session = typeof defaults;
 export const db = new Dexie("chess-mastery-v2") as Dexie & {
+  curriculumProgress: EntityTable<CurriculumProgress, "id">;
+  curriculumAttempts: EntityTable<CurriculumAttempt, "id">;
   sparringGames: EntityTable<Match, "id">;
   sparringProfile: EntityTable<Profile, "id">;
   endgameProgress: EntityTable<Progress, "id">;
@@ -83,6 +90,11 @@ db.version(4).stores({
   endgameAttempts: "id,exercise,at",
   endgameSessions: "id",
 });
+db.version(5).stores({
+  curriculumProgress: "id,module,dueAt",
+  curriculumAttempts: "id,lessonId,at",
+});
+const curriculumTables = [db.curriculumProgress, db.curriculumAttempts];
 const playTables = [
   db.sparringGames,
   db.sparringProfile,
@@ -161,6 +173,8 @@ export async function exportBackupData(fallbackTraining: Training) {
     endProgress,
     trials,
     practice,
+    currProgress,
+    currAttempts,
   ] = await db.transaction(
     "r",
     [
@@ -171,6 +185,7 @@ export async function exportBackupData(fallbackTraining: Training) {
       db.puzzlePacks,
       ...reviewTables,
       ...playTables,
+      ...curriculumTables,
     ],
     () =>
       Promise.all([
@@ -188,6 +203,8 @@ export async function exportBackupData(fallbackTraining: Training) {
         db.endgameProgress.toArray(),
         db.endgameAttempts.toArray(),
         db.endgameSessions.toArray(),
+        db.curriculumProgress.toArray(),
+        db.curriculumAttempts.orderBy("at").reverse().limit(500).toArray(),
       ]),
   );
   const puzzles: PuzzleBackupData | undefined =
@@ -215,6 +232,10 @@ export async function exportBackupData(fallbackTraining: Training) {
     puzzles,
     play: { matches, profiles, progress: endProgress, trials, practice },
     reviews: { games, positions, cards, attempts },
+    curriculum: {
+      progress: currProgress,
+      attempts: [...currAttempts].reverse(),
+    },
   };
 }
 
@@ -224,6 +245,7 @@ export function restoreBackupData(
   puzzles?: PuzzleBackupData,
   reviews?: Archive,
   play?: GamesBackup,
+  curriculum?: CurriculumBackup,
 ): Promise<Training> {
   return new Promise<Training>((resolve, reject) => {
     void enqueueDbWrite(async () => {
@@ -244,6 +266,7 @@ export function restoreBackupData(
             db.puzzleLogs,
             ...reviewTables,
             ...playTables,
+            ...curriculumTables,
           ],
           async () => {
             const current = await progress.get(training.lessonId);
@@ -253,6 +276,17 @@ export function restoreBackupData(
             };
             await db.sessions.put(session);
             await progress.put(next);
+            if (curriculum) {
+              for (const table of curriculumTables) await table.clear();
+              if (curriculum.progress.length > 0) {
+                await db.curriculumProgress.bulkAdd(curriculum.progress);
+              }
+              if (curriculum.attempts.length > 0) {
+                await db.curriculumAttempts.bulkAdd(
+                  curriculum.attempts.slice(-500),
+                );
+              }
+            }
             if (play) {
               for (const t of playTables) await t.clear();
               await db.sparringGames.bulkAdd(play.matches);
