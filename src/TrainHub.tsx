@@ -143,6 +143,9 @@ export default function TrainHub({ modules, home, start, puzzles }: Props) {
           );
         })}
         <article className="train-module">
+          <a className="train-module__puzzles-btn" href="#play">
+            Play against a bot →
+          </a>
           <h2>Game Review</h2>
           <a className="train-module__puzzles-btn" href="#review">
             Review a game →

@@ -39,6 +39,7 @@ import {
 import { useAnalysis } from "./engine";
 import { playSound } from "./audio";
 
+const Play = lazy(() => import("./play/Play"));
 const Review = lazy(() => import("./review/Review"));
 const TrainingView = lazy(() => import("./TrainingView"));
 
@@ -430,7 +431,9 @@ function App({
         </main>
       ) : (
         <Suspense fallback={<p role="status">Loading training…</p>}>
-          {route.split("?")[0] === "#review" ? (
+          {route === "#play" ? (
+            <Play theme={theme} sound={sound} key={restoreKey} />
+          ) : route.split("?")[0] === "#review" ? (
             <Review theme={theme} key={route + restoreKey} />
           ) : (
             <TrainingView key={restoreKey} theme={theme} sound={sound} />
