@@ -6,6 +6,7 @@ import {
   ChevronDown,
   CircleDot,
   Dumbbell,
+  Puzzle,
 } from "lucide-react";
 import "./trainhub.css";
 
@@ -23,9 +24,10 @@ type Props = {
   modules: TrainHubModule[];
   home: () => void;
   start: (id: string, index?: number) => void;
+  puzzles?: { open: () => void };
 };
 
-export default function TrainHub({ modules, home, start }: Props) {
+export default function TrainHub({ modules, home, start, puzzles }: Props) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const done = modules.reduce((sum, module) => sum + module.done, 0);
   const total = modules.reduce((sum, module) => sum + module.total, 0);
@@ -140,6 +142,33 @@ export default function TrainHub({ modules, home, start }: Props) {
             </article>
           );
         })}
+        {puzzles && (
+          <article className="train-module" key="tactical-puzzles">
+            <div className="train-module__top">
+              <span className="train-module__number" aria-hidden="true">
+                <Puzzle size={17} />
+              </span>
+              <div className="train-module__copy">
+                <h2>Tactical Puzzles</h2>
+                <p>
+                  Offline tactical packs, adaptive rating, Survival mode, and
+                  weak-theme focus.
+                </p>
+              </div>
+              <span className="train-module__count">Offline</span>
+            </div>
+            <div className="train-module__actions">
+              <button
+                className="train-module__puzzles-btn"
+                type="button"
+                onClick={puzzles.open}
+              >
+                Open puzzles
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </article>
+        )}
       </section>
     </main>
   );

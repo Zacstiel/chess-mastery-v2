@@ -18,6 +18,8 @@ type DetailsProps = {
   }[];
   plan: { days: number; goal: string; started: number };
   patterns?: Record<string, number>;
+  weakPuzzleFocus?: { theme: string; label: string; reason: string };
+  onOpenWeakPuzzles?: (theme: string) => void;
   onPlan: (days: number, goal: string) => void;
   onReview: () => void;
 };
@@ -49,6 +51,8 @@ export default function Details({
   skills,
   plan,
   patterns,
+  weakPuzzleFocus,
+  onOpenWeakPuzzles,
   onPlan,
   onReview,
 }: DetailsProps) {
@@ -219,6 +223,19 @@ export default function Details({
                   : "None recorded yet"}
               </span>
             </p>
+            {weakPuzzleFocus && onOpenWeakPuzzles && (
+              <button
+                className="details__pattern-cta"
+                type="button"
+                onClick={() => {
+                  dialog.current?.close();
+                  onOpenWeakPuzzles(weakPuzzleFocus.theme);
+                }}
+              >
+                <span>Practice {weakPuzzleFocus.label.toLowerCase()} puzzles</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
             {skills.length ? (
               skills.map((skill) => (
                 <details className="details__skill" key={skill.name}>

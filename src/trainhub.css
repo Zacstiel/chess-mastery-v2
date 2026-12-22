@@ -150,7 +150,8 @@
   font-weight: 650;
   cursor: pointer;
 }
-.train-module__start {
+.train-module__start,
+.train-module__puzzles-btn {
   color: var(--accent);
   background: transparent;
 }

@@ -1,11 +1,13 @@
 import TrainHub from "./TrainHub";
 import { lazy, Suspense } from "react";
 const DrillView = lazy(() => import("./DrillView"));
+const PuzzlesView = lazy(() => import("./PuzzlesView"));
 import { beginDrill, drillIndex, drills, hub, loadDrillModule } from "./drills";
 import { riskProfile } from "./blunder";
 import { loadLesson, loadUnit } from "./content";
 import Details from "./Details";
-import { daily, breakdown, reviews, startSession } from "./director";
+import { daily, breakdown, puzzleFocus, reviews, startSession } from "./director";
+import type { PuzzleMode } from "./puzzleTypes";
 import Unit, { completed } from "./Unit";
 import Openings from "./Openings";
 import { activeUnit, unitFor, units, firstUnit } from "./academy";
@@ -96,12 +98,29 @@ export default function TrainingView({
       () => setError(true),
     );
   }
+  const parsePuzzleHash = () => {
+    const hash = location.hash;
+    if (!hash.startsWith("#puzzles")) return null;
+    const query = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : "";
+    const params = new URLSearchParams(query);
+    const rawMode = params.get("mode");
+    const mode: PuzzleMode =
+      rawMode === "weak" ||
+      rawMode === "survival" ||
+      rawMode === "theme" ||
+      rawMode === "adaptive"
+        ? rawMode
+        : "adaptive";
+    return { mode, theme: params.get("theme") };
+  };
   const [train, setTrain] = useState(location.hash === "#train");
   const [catalog, setCatalog] = useState(location.hash === "#openings");
+  const [puzzleRoute, setPuzzleRoute] = useState(parsePuzzleHash);
   useEffect(() => {
     const change = () => {
       setTrain(location.hash === "#train");
       setCatalog(location.hash === "#openings");
+      setPuzzleRoute(parsePuzzleHash());
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", change);
@@ -167,7 +186,8 @@ export default function TrainingView({
   }, [state, activeId, needDrill, needLesson, missingSummaryUnits, loadAttempt]);
 
   if (!state) return <p role="status">Loading training…</p>;
-  const waitingForData = !train && !catalog && (needDrill || needLesson);
+  const waitingForData =
+    !train && !catalog && !puzzleRoute && (needDrill || needLesson);
   return (
     <>
       {error && (
@@ -175,9 +195,27 @@ export default function TrainingView({
           Progress could not be saved. Reload to recover the last saved session.
         </p>
       )}
-      {train && state.stage !== "Placement" ? (
+      {puzzleRoute && state.stage !== "Placement" ? (
+        <Suspense fallback={<p role="status">Loading puzzles…</p>}>
+          <PuzzlesView
+            training={state}
+            theme={theme}
+            sound={sound}
+            initialMode={puzzleRoute.mode}
+            initialTheme={puzzleRoute.theme}
+            back={() => {
+              location.hash = "#train";
+            }}
+          />
+        </Suspense>
+      ) : train && state.stage !== "Placement" ? (
         <TrainHub
           modules={hub(state)}
+          puzzles={{
+            open: () => {
+              location.hash = "#puzzles";
+            },
+          }}
           home={() => {
             location.hash = "";
           }}
@@ -354,6 +392,11 @@ function Home({
           reviews={cards}
           skills={breakdown(t, now)}
           patterns={riskProfile(t, drillIndex)}
+          weakPuzzleFocus={puzzleFocus(t) ?? undefined}
+          onOpenWeakPuzzles={(theme) => {
+            location.hash =
+              "#puzzles?mode=weak&theme=" + encodeURIComponent(theme);
+          }}
           plan={t.plan!}
           onPlan={(days, goal) =>
             save({ ...t, plan: { days, goal, started: Date.now() } })

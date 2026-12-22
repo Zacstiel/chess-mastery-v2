@@ -209,6 +209,17 @@
   font-weight: 650;
   text-align: right;
 }
+.details__pattern-cta {
+  width: 100%;
+  min-height: 2.5rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
 .details__skill {
   flex: 0 0 auto;
   border: 1px solid var(--line);
