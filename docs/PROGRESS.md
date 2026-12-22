@@ -26,3 +26,10 @@
 - Putih mencakup dua unit London, Italian Pianissimo dan English Reversed Sicilian. Hitam mencakup Caro-Kann Advance, QGD Orthodox, anti-London, respons English dan Réti.
 - Kesembilan unit mendukung enam tahap, Coach, FSRS, skill, bookmark dan Daily Director. Validasi chess.js dan Stockfish lulus untuk 153 posisi latihan termasuk 23 posisi transfer unik dan 5.348 pilihan legal.
 - TypeScript, build PWA, 49 tes Vitest dan 8 tes Playwright lulus. QA Chromium 390×844 (emulasi sentuh) dan 1366×768 mencakup Home, Skills, Openings, Learn kedua warna, Coach, Scenario, Quiz dan Review. Berhenti setelah Phase 5.
+
+## Phase 6
+
+- Learn membedakan penghitung tahap dan sesi. Teks Caro-Kann sudah memakai “development idea” dan dilindungi tes browser.
+- Train memuat 40 latihan dalam lima modul. Delapan skenario memiliki lima keputusan per skenario. Thinking, Blunder, Positional dan Calculation masing-masing memuat delapan latihan. Hints, FSRS, skill dan Daily Director terintegrasi.
+- chess.js dan Stockfish memvalidasi 72 keputusan baru dan 2.559 pilihan legal. TypeScript, build PWA, 62 tes Vitest dan 10 tes Playwright lulus. QA visual Chromium pada 390×844 dan 1366×768 mencakup Home, Train, Scenario, Thinking dan Calculation.
+- Berhenti setelah Phase 6.

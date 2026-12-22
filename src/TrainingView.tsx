@@ -1,5 +1,6 @@
 import TrainHub from "./TrainHub";
-import DrillView from "./DrillView";
+import { lazy, Suspense } from "react";
+const DrillView = lazy(() => import("./DrillView"));
 import { beginDrill, hub } from "./drills";
 import Details from "./Details";
 import { daily, breakdown, reviews, startSession } from "./director";
@@ -151,13 +152,15 @@ export default function TrainingView({
           resume={() => save({ ...state, ...state.daily, daily: undefined })}
         />
       ) : state.stage === "Trainer" ? (
-        <DrillView
-          key={state.stage + state.index}
-          t={state}
-          save={save}
-          theme={theme}
-          sound={sound}
-        />
+        <Suspense fallback={<p role="status">Loading drill…</p>}>
+          <DrillView
+            key={state.stage + state.index}
+            t={state}
+            save={save}
+            theme={theme}
+            sound={sound}
+          />
+        </Suspense>
       ) : (
         <Exercise
           key={state.stage + state.index}

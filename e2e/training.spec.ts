@@ -1,3 +1,6 @@
+import { solve } from "./drill-helpers";
+import { daily } from "../src/director";
+import { initial } from "../src/training";
 import { expect, test } from "@playwright/test";
 import { lessons, core, scenario } from "../src/training";
 
@@ -13,6 +16,7 @@ test("adaptive placement, London, hints, recovery, scenario and review", async (
   };
   for (const value of [0, 2, 0, 0, 1]) await answer(value);
   await expect(page.getByText("5 / 5")).toBeVisible();
+  await page.locator(".budget select").selectOption("30");
   await page.getByText("Start Today's Training").click();
   const move = async (from: string, to: string) => {
     for (const sq of [from, to])
@@ -44,6 +48,8 @@ test("adaptive placement, London, hints, recovery, scenario and review", async (
     await next();
   }
   for (const value of [0, 1, 0, 2]) await answer(value);
+  for (const task of daily({ ...initial, minutes: 30 }, Date.now()).tasks)
+    if (task.stage === "Trainer") await solve(page, task.id);
   await expect(page.getByText("Central break mastered")).toBeVisible();
   await expect(page.getByText(/Next review/)).toBeVisible();
   await page.clock.setFixedTime(new Date(Date.now() + 11 * 60 * 1000));

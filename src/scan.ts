@@ -38,7 +38,6 @@ export function scan(d: Drill, t: Training): Check[] {
     wrong: value ? "No" : "Yes",
     why,
   });
-  const knight = g.moves({ verbose: true }).find((m) => m.san === d.line[0])!;
   const safer =
     Object.keys(d.choices).find(
       (m) => m !== d.line[0] && d.choices[m].loss <= 65,
@@ -93,7 +92,7 @@ export function scan(d: Drill, t: Training): Check[] {
     },
     {
       prompt:
-        checklist[6] + " Predict the coach line after " + knight.san + ".",
+        checklist[6] + " Predict the coach line after " + d.line[0] + ".",
       right: d.line[1],
       wrong: alt,
       why:

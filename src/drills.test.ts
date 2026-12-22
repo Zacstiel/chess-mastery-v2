@@ -83,3 +83,19 @@ it("provides eight distinct positional plans with board-specific explanations", 
   expect(new Set(questions.map((q) => q.why)).size).toBe(8);
   for (const q of questions) expect(q.right).not.toBe(q.wrong);
 });
+import { daily } from "./director";
+it("budgets whole scenarios and prioritizes weak motifs and due cards", () => {
+  const queue = daily(home, now).tasks;
+  expect(queue.some((a) => a.stage === "Trainer")).toBeTruthy();
+  expect(queue.filter((a) => a.id.startsWith("scenario-"))).toHaveLength(5);
+  expect(
+    daily({ ...home, minutes: 5 }, now).tasks.every(
+      (a) => !a.id.startsWith("scenario-"),
+    ),
+  ).toBe(true);
+  const t = advance({ ...beginDrill(home, "blunder"), missed: true }, now);
+  expect(daily(t, now).tasks.find((a) => a.stage === "Trainer")?.id).toBe(
+    "blunder-1-0",
+  );
+  expect(daily(t, now + 601000).tasks[0].id).toBe("blunder-0-0");
+});

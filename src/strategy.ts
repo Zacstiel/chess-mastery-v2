@@ -10,7 +10,7 @@ const plans = [
   [
     "Resolve the tension on d5",
     "Move the rook off the c-file",
-    "The c-pawn exchange clears the file in front of the rook. After the knight recaptures, reassess the bishop exchange.",
+    "Trading the c-pawn gives your rook a future on the c-file once the knight moves. After the knight recaptures, reassess the bishop exchange.",
   ],
   [
     "Use a central square with tempo",

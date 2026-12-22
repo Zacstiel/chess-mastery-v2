@@ -23,7 +23,9 @@ const home = migrate({ ...initial, stage: "Home" }, now);
 describe.each(Object.values(units))("$course / $chapter", (unit) => {
   it("plays the whole unit and schedules recall independently from the quiz", () => {
     const t = switchUnit(home, unit.id);
-    const tasks = daily(t, now).tasks;
+    const tasks = daily({ ...t, minutes: 30 }, now).tasks.filter(
+      (a) => a.stage !== "Trainer",
+    );
     expect([...new Set(tasks.map((a) => a.stage))]).toEqual(stages);
     expect(unit.main.length).toBeGreaterThanOrEqual(6);
     expect(unit.scenario.length).toBeGreaterThanOrEqual(5);
@@ -51,7 +53,9 @@ describe.each(Object.values(units))("$course / $chapter", (unit) => {
       reviews(session).filter((c) => c.task.stage === "Quiz"),
     ).toHaveLength(4);
     expect(breakdown(session, now).some((s) => s.mastery !== null)).toBe(true);
-    expect(daily(session, now + 7 * day).tasks[0]).toEqual({
+    const weekly = daily(session, now + 7 * day).tasks;
+    expect(weekly[0].stage).toBe("Review");
+    expect(weekly).toContainEqual({
       stage: "Transfer",
       id: unit.transfer[0],
     });

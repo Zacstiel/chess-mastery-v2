@@ -3,7 +3,7 @@ import { strategy } from "./strategy";
 import { risk } from "./blunder";
 import ScanPanel from "./ScanPanel";
 import { scan } from "./scan";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { ArrowLeft, Lightbulb } from "lucide-react";
 import { Chess } from "chess.js";
 import Board from "./Board";
@@ -36,9 +36,6 @@ export type Panel = {
   draft: Draft;
   update: (patch: Partial<Draft>, state?: Partial<Training>) => void;
 };
-export function safeOptions(d: Drill) {
-  return Object.keys(d.choices).filter((s) => d.choices[s].loss <= 65);
-}
 function explain(d: Drill) {
   const g = new Chess(d.fen + " 0 1");
   const m = g.move(d.line[0]);
@@ -77,7 +74,6 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
   const started = useRef(performance.now());
   const update: Panel["update"] = (patch, state) =>
     save({ ...t, ...state, draft: { ...draft, ...patch } });
-  const [error, setError] = useState("");
   const timed = d.module === "scenario" && d.n === 6;
   const remaining = draft.remaining ?? 60;
   const answer = d.line[0];
@@ -100,13 +96,21 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
       .sort((a, b) => d.choices[a].loss - d.choices[b].loss)
       .slice(0, 2),
   ].sort();
-  const hints = [
-    "What changed after " + d.moves.at(-1) + "?",
-    "Look near the highlighted square, " + solution.from + ".",
-    info.cue,
-    "Compare " + candidates.join(", ") + ".",
-    "Play " + answer + ". " + info.goal,
-  ];
+  const hints = before
+    ? [
+        "Which move leaves a forcing reply?",
+        "Check the last move and the exposed pieces.",
+        info.cue,
+        risk(d)[0].why,
+        "Choose " + risk(d)[0].right + ".",
+      ]
+    : [
+        "What changed after " + d.moves.at(-1) + "?",
+        "Look near the highlighted square, " + solution.from + ".",
+        info.cue,
+        "Compare " + candidates.join(", ") + ".",
+        "Play " + answer + ". " + info.goal,
+      ];
   const panel = { d, t, draft, update };
   const questions =
     d.module === "positional"
@@ -191,10 +195,16 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
             flipped={game.turn() === "b"}
             onMove={move}
             locked={!ready || !!showing}
-            cue={!showing && t.hint >= 2 ? solution.from : undefined}
+            cue={
+              !showing && t.hint >= 2
+                ? before
+                  ? game.history({ verbose: true }).at(-1)?.to
+                  : solution.from
+                : undefined
+            }
           />
           <div className="files" aria-hidden>
-            {Array.from(d.side === "b" ? "hgfedcba" : "abcdefgh", (f) => (
+            {Array.from(game.turn() === "b" ? "hgfedcba" : "abcdefgh", (f) => (
               <span key={f}>{f}</span>
             ))}
           </div>
@@ -282,7 +292,6 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
                   Hint {t.hint} of 5 · {hints[t.hint - 1]}
                 </p>
               )}
-              {error && <p role="alert">{error}</p>}
             </>
           )}
         </div>
@@ -301,7 +310,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           ) : (
             <button
               className="secondary"
-              disabled={t.hint === 5 || before}
+              disabled={t.hint === 5}
               onClick={() => update({}, { hint: t.hint + 1 })}
             >
               <Lightbulb size={16} />

@@ -75,6 +75,11 @@ async function build(module, n) {
     if (taught.has(fen)) throw Error("Repeated board " + moves.join(" "));
     const side = game.turn();
     const base = await check(game.fen(), depth);
+    if (module === "scenario" && i === 0) {
+      const relative = base.score * (side === "w" ? 1 : -1);
+      if ((n === 2 && relative > -150) || (n === 3 && relative < 150))
+        throw Error("Scenario advantage changed");
+    }
     const m = game.move(base.pv[0], { strict: true });
     const targets = fork(game, m);
     const after = await check(game.fen(), depth);

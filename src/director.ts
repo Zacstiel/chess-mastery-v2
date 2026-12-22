@@ -1,4 +1,5 @@
-import { drills, item } from "./drills";
+import { riskProfile, motif } from "./blunder";
+import { drills, item, tasksFor, type Drill } from "./drills";
 import { retention } from "./schedule";
 import { activeUnit, units, unitFor, sharedCards, firstUnit } from "./academy";
 import {
@@ -246,14 +247,18 @@ export function daily(t: Training, now: number) {
   const transfers = [
     ...current.transfer,
     ...Object.values(units)
-      .filter((u) => u !== current && t.log.some((a) => unitFor(a.id) === u))
+      .filter(
+        (u) =>
+          u !== current &&
+          t.log.some((a) => !drills[a.id] && unitFor(a.id) === u),
+      )
       .flatMap((u) => u.transfer),
   ];
   const unseen = transfers.find((id) => !t.log.some((a) => a.id === id));
   const weekly =
     unseen && t.plan && now - (t.lastTransfer ?? t.plan.started) >= 7 * day;
-  if (weekly) add({ stage: "Transfer", id: unseen });
   for (const task of due) add(task);
+  if (weekly) add({ stage: "Transfer", id: unseen });
   const unit = stages.flatMap((stage) =>
     path({ ...t, tasks: undefined, stage }).map((id) => ({ stage, id })),
   );
@@ -285,19 +290,58 @@ export function daily(t: Training, now: number) {
     ))
       add(task);
   }
-  for (const task of fresh) add(task);
-  if (!tasks.length) for (const item of practice) add(item);
+  // Reserve time, not a fixed number of moves. A scenario enters as a complete group.
+  const extra: Task[] = [];
+  const reserve = due.length
+    ? 0
+    : Math.min(
+        Math.floor(limit * 0.4),
+        Math.max(0, limit - tasks.length - Number(fresh.length > 0)),
+      );
+  let room = reserve;
+  const profile = riskProfile(t, drills);
+  const weight = (d: Drill) =>
+    (d.module === "blunder" ? (profile[motif(d)] ?? 0) * 5 : 0) +
+    (skill(d.id).name === weak?.name ? 3 : 0) +
+    (skill(d.id).name === goal ? 2 : 0);
+  const starts = Object.values(drills).filter(
+    (d) =>
+      !d.i &&
+      !t.log.some((a) => a.id === d.id) &&
+      !t.drillBookmarks?.[d.module],
+  );
+  starts.sort((a, b) => weight(b) - weight(a) || a.n - b.n);
+  for (const d of starts) {
+    const group = tasksFor(d.module, d.n);
+    const cost =
+      d.module === "scenario"
+        ? Math.ceil((d.n === 6 ? 300 : 150) / seconds)
+        : d.module === "thinking"
+          ? 3
+          : d.module === "calculation"
+            ? 3
+            : 2;
+    if (room < Math.max(cost, group.length) || group.some((a) => t.due[a.id]))
+      continue;
+    room -= Math.max(cost, group.length);
+    extra.push(...group);
+  }
+  const openingLimit = limit - (reserve - room);
+  for (const task of fresh) if (tasks.length < openingLimit) add(task);
+  if (!tasks.length)
+    for (const task of practice) if (tasks.length < openingLimit) add(task);
+  for (const task of extra) add(task);
   const placementMiss = t.answers.indexOf(false);
   const initialFocus =
     placementMiss < 0
       ? undefined
       : skill(placementPath(t.answers)[placementMiss]);
-  const reason = failures
-    ? "Rebuild the foundations for " + failures.name.toLowerCase() + "."
-    : weekly
-      ? "Test your plan in an unfamiliar position."
-      : due.length
-        ? "Recall due positions before continuing the unit."
+  const reason = due.length
+    ? "Recall due positions before continuing the unit."
+    : failures
+      ? "Rebuild the foundations for " + failures.name.toLowerCase() + "."
+      : weekly
+        ? "Test your plan in an unfamiliar position."
         : weak
           ? "Strengthen " + weak.name.toLowerCase() + " through practice."
           : initialFocus

@@ -52,6 +52,17 @@ for (const name of modules) {
       }
       const m = g.move(line[0], { strict: true });
       if (fork(g, m).join() !== targets.join()) throw Error(id);
+      if (id === "scenario-1-4" && !(targets.includes("h8") && targets.includes("d6")))
+        throw Error("Missing double attack");
+      if (name === "positional") {
+        const expected = ["e4", "cxd5", "Ne4", "Bc5", "Nf1", "Nf3", "Nxd4", "Nxd5"];
+        const target = ["d5", null, "f6", "d4", "g3", "e5", null, null][n];
+        if (m.san !== expected[n] ||
+            (target && !g.attackers(target, side).includes(m.to)) ||
+            (n === 2 && !g.attackers("e4", side).includes("d3")) ||
+            (n === 7 && m.captured !== "n"))
+          throw Error("Positional annotation mismatch " + id);
+      }
       if (name === "blunder") {
         if (n < 2 && (!m.captured || g.isAttacked(m.to, g.turn())))
           throw Error("Not loose " + id);

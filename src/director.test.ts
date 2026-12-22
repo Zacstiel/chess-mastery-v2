@@ -68,9 +68,11 @@ describe("daily training", () => {
     for (let week = 1; week <= 13; week++) {
       const at = now + day * 7 * week;
       const tasks = daily(t, at).tasks;
-      expect(tasks[0].stage).toBe("Transfer");
-      expect(t.log.some((e) => e.id === tasks[0].id)).toBe(false);
-      t = advance(startSession(t, [tasks[0]], at), at);
+      const transfer = tasks.find((a) => a.stage === "Transfer")!;
+      expect(transfer).toBeDefined();
+      if (week > 1) expect(tasks[0].stage).toBe("Review");
+      expect(t.log.some((e) => e.id === transfer.id)).toBe(false);
+      t = advance(startSession(t, [transfer], at), at);
       expect(
         daily(t, at + day).tasks.some((task) => task.stage === "Transfer"),
       ).toBe(false);

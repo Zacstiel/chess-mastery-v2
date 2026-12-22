@@ -38,3 +38,12 @@
 - Papan, notasi, panah dan Coach mengikuti sisi yang dilatih. Evaluasi tersimpan dari perspektif Putih dan selisihnya dibalik untuk langkah Hitam. Alternatif hingga 65 cp diterima. Kredit kesesuaian strategi memakai daftar alternatif terkurasi.
 - npm run validate memakai chess.js dan Stockfish 17.1 Lite satu thread. Depth 16 untuk jalur contoh dan respons, 13 untuk kandidat, 15 untuk pemeriksaan ulang dekat ambang. Cache lokal berdasarkan versi engine, FEN dan depth. Kandidat baru diperiksa lagi terhadap SAN anotasi, giliran, klaim serangan dan semua balasan sebelum publikasi. Evaluasi dibatasi kedalaman pencarian.
 - Dua agen gpt-6-luna menangani katalog dan draf kurikulum berikut tes dasar. Agen utama menangani pipeline, pemeriksaan anotasi, integrasi dan QA. Riset pengguna dipakai kembali.
+
+## Phase 6
+
+- Home mempertahankan satu unit aktif. Tautan Train membuka /#train setelah placement. Learn manual menghitung langkah tahap, sedangkan sesi harian menghitung seluruh antrean.
+- Versi 6 adalah versi data latihan di Dexie. Skema database tetap. Migrasi mempertahankan progres opening, FSRS dan rencana. Setiap modul memiliki bookmark manual sendiri. Skenario menyimpan satu kartu per keputusan dan kalkulasi satu kartu per variasi.
+- Daily Director mendahulukan review jatuh tempo sebelum transfer mingguan. Saat tidak ada review, hingga 40% anggaran sesi dialokasikan ke latihan baru menurut tujuan, skill lemah dan pola kesalahan. Skenario baru harus muat utuh. Prompt Thinking berkurang setelah dua dan empat hasil mandiri yang bersih.
+- Calculation memakai dua ketukan per langkah pada papan statis atau SAN. Bandingkan replay setelah submit. Stockfish lokal memeriksa variasi lain untuk kedua sisi pada depth 18. Jika engine gagal, variasi tersebut tidak dinilai. Ambang alternatif 65 cp. Kredit alternatif skenario berlaku pada keputusan itu, lalu latihan kembali ke jalur contoh.
+- Pipeline chess.js dan Stockfish 17.1 Lite memakai depth 16 untuk jalur contoh, 18 untuk Blunder dan Calculation, 13 untuk kandidat dan 15 di dekat ambang. Skrip publikasi memeriksa posisi unik, kesinambungan, notasi, serangan dan kecocokan anotasi. Evaluasi terbatas pada kedalaman tersebut.
+- Dua agen gpt-6-luna menangani tampilan hub, draf copy dan tes dasar. Arsitektur, materi tervalidasi, integrasi dan QA ditangani agen utama.
