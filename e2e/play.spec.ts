@@ -55,3 +55,55 @@ for (const width of [390, 1366])
       });
     });
   });
+for (const width of [390, 1366])
+  test.describe("Endgame " + width, () => {
+    test.use({
+      viewport: { width, height: width === 390 ? 844 : 768 },
+      isMobile: width === 390,
+      hasTouch: width === 390,
+    });
+    test("mate, FSRS, lazy pawn table, offline resume", async ({ page }) => {
+      const requests: string[] = [];
+      page.on("request", (r) => requests.push(r.url()));
+      await page.goto("/#endgame");
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await page.reload();
+      const practice = (index: number) =>
+        page
+          .getByRole("button", { name: "Practice", exact: true })
+          .nth(index)
+          .click();
+      await expect(page.locator(".eg-item")).toHaveCount(16);
+      await practice(0);
+      await page.getByRole("button", { name: "Get a hint" }).click();
+      await shot(page, "endgame");
+      expect(requests.some((s) => s.includes("kpk"))).toBe(false);
+      for (const sq of ["g5", "g7"])
+        await page.locator('[data-square="' + sq + '"]').click();
+      await expect(
+        page.getByText("Assisted practice saved.", { exact: false }),
+      ).toBeVisible();
+      await page.getByText("All endgames").click();
+      await practice(6);
+      await expect(page.getByText("Your move", { exact: true })).toBeVisible();
+      expect(requests.some((s) => s.endsWith("kpk-v1.bin"))).toBe(true);
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await page.getByText("Save & exit").click();
+      await page.reload();
+      await expect(page.getByText("Resume session")).toBeVisible();
+      await page.context().setOffline(true);
+      await page.reload();
+      await page.getByText("Resume session").click();
+      await expect(page.getByText("Your move", { exact: true })).toBeVisible();
+      expect(
+        requests.filter(
+          (s) =>
+            s.startsWith("http") && !s.startsWith("http://localhost:4173/"),
+        ),
+      ).toEqual([]);
+    });
+  });

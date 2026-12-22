@@ -1,0 +1,489 @@
+.endgame-lab {
+  --eg-accent: var(--accent);
+  max-width: 1180px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 26px 22px 42px;
+  color: var(--text);
+}
+.endgame-lab button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.eg-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.eg-eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+.eg-heading h1,
+.eg-coach-title h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.eg-heading p {
+  color: var(--muted);
+  margin: 0;
+  max-width: 570px;
+  line-height: 1.5;
+}
+.eg-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--hover);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13px;
+  transition:
+    filter 0.15s,
+    border-color 0.15s;
+}
+.eg-button:hover {
+  filter: brightness(1.12);
+  border-color: var(--accent);
+}
+.eg-primary {
+  background: var(--accent);
+  color: var(--bg) !important;
+  border-color: var(--accent);
+  min-height: 46px;
+  padding-inline: 17px;
+}
+.eg-progress {
+  display: grid;
+  grid-template-columns: auto minmax(70px, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+  margin-bottom: 27px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.eg-progress-copy {
+  display: grid;
+  gap: 3px;
+}
+.eg-progress-copy strong {
+  font-size: 14px;
+}
+.eg-progress-copy span,
+.eg-due-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+.eg-progress progress,
+.eg-progress-note progress {
+  accent-color: var(--accent);
+  width: 100%;
+  height: 7px;
+}
+.eg-group {
+  margin: 26px 0 30px;
+}
+.eg-group-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.eg-group-heading h2 {
+  font-size: 18px;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.eg-group-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.eg-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.eg-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.eg-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.eg-state {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.eg-state:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #d49c58;
+}
+.eg-state.is-mastered:before {
+  background: var(--accent);
+}
+.eg-attempts {
+  color: var(--muted);
+  font-size: 11px;
+}
+.eg-item h3 {
+  font-size: 16px;
+  margin: 12px 0 4px;
+}
+.eg-item p {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0 0 15px;
+}
+.eg-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.eg-modes .eg-review {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--accent), transparent 55%);
+  color: var(--accent);
+}
+.eg-empty {
+  padding: 28px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+}
+.eg-arena {
+  max-width: 1280px;
+  padding-top: 14px;
+}
+.eg-arena-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 40px;
+  margin-bottom: 14px;
+}
+.eg-back {
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+.eg-back:hover {
+  color: var(--text) !important;
+}
+.eg-back span {
+  color: var(--accent);
+  margin-right: 7px;
+  font-size: 18px;
+}
+.eg-mode {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: var(--hover);
+  font-size: 11px;
+  font-weight: 700;
+}
+.eg-move-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.eg-arena-layout {
+  display: grid;
+  grid-template-columns: minmax(0, min(68vw, calc(100dvh - 118px))) minmax(
+      290px,
+      360px
+    );
+  justify-content: center;
+  align-items: center;
+  gap: clamp(20px, 3vw, 42px);
+}
+.eg-board-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.eg-board-wrap .board {
+  width: 100%;
+}
+.eg-coach-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.eg-coach-title h1 {
+  font-size: clamp(24px, 2.5vw, 32px);
+  margin-bottom: 17px;
+}
+.eg-goal {
+  padding: 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 10px 10px 0;
+}
+.eg-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-weight: 800;
+}
+.eg-goal p {
+  margin: 6px 0 0;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.eg-turn {
+  display: grid;
+  grid-template-columns: 9px auto 1fr;
+  align-items: center;
+  gap: 9px;
+  margin: 17px 0;
+}
+.eg-turn-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.eg-turn strong {
+  font-size: 13px;
+}
+.eg-turn-status {
+  text-align: right;
+  color: var(--muted);
+  font-size: 11px;
+}
+.eg-feedback {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+.eg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.eg-actions button {
+  min-height: 43px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--hover);
+  font-weight: 700;
+}
+.eg-actions button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.eg-actions button.primary,
+.eg-actions button.eg-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.eg-actions button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.eg-progress-note {
+  margin-top: auto;
+  padding-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.eg-progress-note progress {
+  grid-column: 1/-1;
+}
+@media (max-width: 760px) {
+  .endgame-lab {
+    padding: 16px 13px 30px;
+  }
+  .eg-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 18px;
+  }
+  .eg-heading h1 {
+    font-size: 32px;
+  }
+  .eg-heading p {
+    font-size: 14px;
+  }
+  .eg-progress {
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    padding: 13px;
+    margin-bottom: 20px;
+  }
+  .eg-progress-copy {
+    grid-column: 1;
+  }
+  .eg-progress > progress {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .eg-due-count {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .eg-group {
+    margin: 20px 0 24px;
+  }
+  .eg-cards {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .eg-item {
+    padding: 14px;
+  }
+  .eg-modes {
+    gap: 6px;
+  }
+  .eg-modes .eg-button {
+    flex: 1;
+  }
+  .eg-modes .eg-review {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+  .eg-arena {
+    padding: 8px 10px 18px;
+  }
+  .eg-arena-header {
+    margin-bottom: 7px;
+    min-height: 34px;
+  }
+  .eg-arena-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .eg-board-wrap {
+    width: min(100%, calc(100vw - 20px), calc(100dvh - 370px));
+    align-self: center;
+  }
+  .eg-coach-panel {
+    padding: 13px;
+    gap: 0;
+  }
+  .eg-coach-title h1 {
+    font-size: 22px;
+    margin: 4px 0 10px;
+  }
+  .eg-goal {
+    padding: 9px 11px;
+  }
+  .eg-goal p {
+    font-size: 13px;
+    margin-top: 3px;
+  }
+  .eg-turn {
+    margin: 10px 0;
+  }
+  .eg-feedback {
+    margin-bottom: 8px;
+  }
+  .eg-actions {
+    gap: 6px;
+  }
+  .eg-actions button {
+    min-height: 40px;
+    padding: 7px 10px;
+  }
+  .eg-progress-note {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .eg-modes .eg-button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+.eg-links {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 15px 18px 0;
+}
+.eg-links a,
+.eg-actions a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.eg-actions button:disabled {
+  opacity: 0.5;
+}
+main.endgame-lab {
+  display: block;
+  width: 100%;
+}
+.endgame-lab header {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.eg-coach-panel {
+  height: auto;
+  width: auto;
+  min-height: 0;
+}
+.eg-arena-layout {
+  grid-template-columns: minmax(0, min(62vw, 100dvh - 175px)) minmax(
+      270px,
+      355px
+    );
+}
+@media (max-width: 760px) {
+  .eg-coach-panel {
+    width: 100%;
+    gap: 8px;
+  }
+  .eg-arena-header {
+    justify-content: flex-start;
+  }
+}

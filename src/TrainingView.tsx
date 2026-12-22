@@ -1,3 +1,4 @@
+import { retention as endingRetention } from "./schedule";
 import TrainHub from "./TrainHub";
 import { lazy, Suspense } from "react";
 const DrillView = lazy(() => import("./DrillView"));
@@ -355,7 +356,49 @@ function Home({
       active = false;
     };
   }, [now]);
+  const [endings, setEndings] = useState<ReturnType<typeof breakdown>>([]);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      db.endgameProgress.toArray(),
+      db.endgameAttempts.orderBy("at").reverse().limit(100).toArray(),
+    ])
+      .then(([cards, trials]) => {
+        if (!active || !cards.length) return;
+        const memories = cards.flatMap((c) => endingRetention(c, now) ?? []);
+        const assisted = trials.filter((a) => a.outcome === "assisted").length;
+        setEndings([
+          {
+            name: "Endgame technique",
+            mastery:
+              (100 * cards.filter((c) => c.days.length >= 2).length) / 16,
+            confidence: Math.min(100, trials.length * 10),
+            independent:
+              trials.filter((a) => a.outcome === "clean").length + " clean",
+            assisted: assisted + " assisted",
+            transfer: "—",
+            seconds: null,
+            retention: memories.length
+              ? (100 * memories.reduce((a, b) => a + b, 0)) / memories.length
+              : null,
+            failures: trials.slice(0, 3).filter((a) => a.outcome === "failed")
+              .length,
+            next: Math.min(...cards.map((c) => c.dueAt)),
+          },
+        ]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [now]);
   const today = daily(t, now, personal.patterns);
+  const endingFirst =
+    !!endings.length &&
+    (endings[0].next ?? Infinity) <= now &&
+    !ready.length &&
+    !paused &&
+    !personal.due;
   const labFirst = !!personal.due && !ready.length && !paused;
   useEffect(() => {
     if (location.hash === "#continue-training") {
@@ -390,6 +433,10 @@ function Home({
       );
   const summary = t.stage === "Summary";
   function begin() {
+    if (endingFirst) {
+      location.hash = "#endgame?daily";
+      return;
+    }
     if (labFirst) {
       location.hash = "#review?mode=mistakes&daily=1";
       return;
@@ -421,7 +468,9 @@ function Home({
             ? "Pick up where you left off."
             : labFirst
               ? "Retry a mistake from your games first."
-              : today.reason}
+              : endingFirst
+                ? "Review an endgame from your practice."
+                : today.reason}
         </p>
         {summary && recall.length > 0 && (
           <small>
@@ -444,7 +493,7 @@ function Home({
         )}
         <Details
           reviews={cards}
-          skills={breakdown(t, now)}
+          skills={[...breakdown(t, now), ...endings]}
           patterns={riskProfile(t, drillIndex, personal.patterns)}
           weakPuzzleFocus={
             puzzleFocus(t, undefined, undefined, personal.patterns) ?? undefined

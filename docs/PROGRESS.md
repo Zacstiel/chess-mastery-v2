@@ -63,3 +63,4 @@
 - P9.3 · Add five bounded bot presets, adaptive sparring, clocks and takebacks.
 - P9.4 · Connect progressive sparring hints and replayable PGN handoff to Game Review.
 - P9.5 · Generate exact offline KPK bitbase and verify sixteen endgame exercises.
+- P9.6 · Connect playable Endgame Lab to local WDL, FSRS and daily practice.
