@@ -204,3 +204,6 @@
     margin-top: 12px;
   }
 }
+.welcome__art{min-height:0;width:100%;height:auto}
+.welcome__board{grid-template-rows:repeat(4,1fr)}
+.welcome__skip{min-height:44px}

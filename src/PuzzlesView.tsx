@@ -83,7 +83,7 @@ export default function PuzzlesView({
   const [packs, setPacks] = useState<InstalledPuzzlePack[]>([]);
   const [puzzles, setPuzzles] = useState<StoredPuzzle[]>([]);
   const [profile, setProfile] = useState<PuzzleProfile>(() =>
-    createPuzzleProfile(training.answers),
+    createPuzzleProfile(training.answers.length===5?training.answers:undefined),
   );
   const [logs, setLogs] = useState<PuzzleLogEntry[]>([]);
 
@@ -180,7 +180,7 @@ export default function PuzzlesView({
 
   const reloadLocal = useCallback(async () => {
     try {
-      const data = await loadPuzzleState(training.answers);
+      const data = await loadPuzzleState(training.answers.length===5?training.answers:undefined);
       if (!mountedRef.current) return data;
       setPacks(data.packs);
       setPuzzles(data.puzzles);

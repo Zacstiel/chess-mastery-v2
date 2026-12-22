@@ -86,12 +86,24 @@ export default function TrainingView({
   const [loadAttempt, retryLoad] = useState(0);
   const [, bump] = useState(0);
 
+  function returnHome(current: Training) {
+    history.replaceState(null, "", "#training");
+    if (current.welcome) save({ ...current, welcome: false });
+    else if (current.stage === "Placement") save(resetStep(current, "Home"));
+    else if (!["Home", "Summary"].includes(current.stage)) save(park(current));
+    else setState(current);
+  }
   useEffect(() => {
     loadTraining(
       { ...initial, stage: "Home", welcome: true, unitPending: true },
       migrate,
     ).then(
       (loaded) => {
+        if (location.hash === "#home") {
+          latestRef.current = loaded;
+          returnHome(loaded);
+          return;
+        }
         if (loaded.welcome && location.hash) {
           latestRef.current = loaded;
           save({ ...loaded, welcome: false });
@@ -139,7 +151,8 @@ export default function TrainingView({
   useEffect(() => {
     const change = () => {
       const current = latestRef.current;
-      if (current?.welcome && location.hash)
+      if (current && location.hash === "#home") returnHome(current);
+      else if (current?.welcome && location.hash)
         save({ ...current, welcome: false });
       setTrain(location.hash === "#train");
       setCatalog(location.hash === "#openings");
@@ -500,7 +513,8 @@ function Home({
       <section>
         <div className="kicker">
           <GraduationCap size={20} />
-          {summary ? "Session complete" : "Home"} · Placement{" "}
+          {summary ? "Session complete" : "Home"}
+          {t.answers.length === 5 ? " · Placement" : ""}
           {t.answers.length === 5 ? (
             <span>{score} / 5</span>
           ) : (

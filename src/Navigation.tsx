@@ -16,7 +16,7 @@ const destinations = [
 export default function Navigation({ route }: { route: string }) {
   const current = route.split("?")[0];
   const activePage =
-    !current || current === "#continue-training"
+    !current || current === "#home" || current === "#continue-training"
       ? "#training"
       : destinations.some((d) => d.href === current)
         ? current
@@ -28,7 +28,7 @@ export default function Navigation({ route }: { route: string }) {
         return (
           <a
             className={`primaryNav__link${active ? " is-active" : ""}`}
-            href={href}
+            href={href === "#training" ? "#home" : href}
             aria-current={active ? "page" : undefined}
             key={href}
           >

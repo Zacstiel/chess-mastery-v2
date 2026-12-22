@@ -432,3 +432,4 @@ progress::-webkit-progress-value {
 .check-link{color:var(--accent);font-size:13px;min-height:44px;padding:0 3px}
 .first-unit .academy-link{margin:0 auto}
 .first-unit button.primary{width:100%;min-height:48px}
+@media(max-width:410px){.home>section:first-child>.kicker{font-size:12px;gap:5px}.home .check-link{font-size:12px}}

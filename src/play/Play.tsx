@@ -55,9 +55,10 @@ export default function Play({
           p ?? {
             id: "main",
             config: defaults,
-            level: t?.answers.length
-              ? Math.max(0, t.answers.filter(Boolean).length - 2)
-              : 2,
+            level:
+              t?.answers.length === 5
+                ? Math.max(0, t.answers.filter(Boolean).length - 2)
+                : 2,
             scores: [],
             played: 0,
             wins: 0,

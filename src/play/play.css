@@ -513,3 +513,17 @@
     padding: 6px;
   }
 }
+@media(max-width:760px){
+ .play-setup {padding:12px 14px}
+ .play-setup__intro>.play-setup__train,.play-setup__intro>p,.play-setup__intro>.play-setup__eyebrow{display:none}
+ .play-setup__intro h1{font-size:28px;margin:0}
+ .play-setup__card{margin-top:10px}
+ .play-setup__section{padding:10px 0}
+ .play-setup__section-head{margin-bottom:7px}
+ .play-setup__extras{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .play-setup__field{min-width:0}
+ .play-setup__field select{min-width:0;padding:0 4px}
+ .play-setup__levels button,.play-setup__times button{font-size:12px;min-height:44px}
+ .play-setup__toggle small{display:none}
+ .play-setup__start{margin-top:10px}
+}

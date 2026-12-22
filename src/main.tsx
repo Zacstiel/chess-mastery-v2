@@ -299,6 +299,14 @@ function App({
     }
   }
   const close = () => {
+    if (modal === "settings")
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLButtonElement>(
+            'header button[aria-label="Settings"]',
+          )
+          ?.focus({ preventScroll: true }),
+      );
     setBackupMsg(undefined);
     setModal(undefined);
   };

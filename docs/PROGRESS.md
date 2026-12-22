@@ -93,3 +93,4 @@
 - P11.4 · Improve touch feedback and fit analysis and placement on short screens.
 - P11.5 · Prepare and verify offline runtime assets and optional puzzle packs.
 - P11.6 · Ship full-bleed knight icons, deferred PWA updates and accessible recovery.
+- P11.7 · Verify responsive screens and legacy restores, fix focus and board sizing.
