@@ -873,7 +873,7 @@ function Exercise({
               : "Start " + stages[stages.findIndex((s) => s === t.stage) + 1]
           : "Continue";
   return (
-    <main className="lesson">
+    <main className={placement ? "lesson placement" : "lesson"}>
       <section className="playarea">
         <div className="lessonhead">
           {placement ? (

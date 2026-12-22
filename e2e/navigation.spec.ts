@@ -42,3 +42,44 @@ test("welcome to bot and back to Home", async ({ page }) => {
   await page.locator(".primaryNav").getByText("Home").click();
   await expect(page.getByText("Start Today's Training")).toBeVisible();
 });
+for (const [width, height] of [
+  [360, 680],
+  [390, 720],
+])
+  test(
+    "short viewport " + width + " avoids Android controls",
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await page.addStyleTag({ content: ":root{--bottom-inset:24px}" });
+      await page.getByRole("button", { name: "Start quick check" }).click();
+      const last = page.locator(".answers button").last();
+      await expect(last).toBeVisible();
+      const fits = async (selector: string) => {
+        const b = await page.locator(selector).boundingBox();
+        expect(b!.y + b!.height).toBeLessThanOrEqual(height - 24);
+      };
+      await fits(".answers button:last-child");
+      await page.goto("/#analysis");
+      await expect(page.locator(".stats")).toContainText("Depth");
+      await fits(".analysisPage .navigation");
+      const title = await page.locator(".engine h1").boundingBox();
+      const stats = await page.locator(".stats").boundingBox();
+      expect(stats!.y).toBeGreaterThanOrEqual(title!.y + title!.height);
+      const sq = page.locator("[data-square=e2]");
+      await sq.dispatchEvent("pointerdown", {
+        isPrimary: true,
+        button: 0,
+        pointerType: "touch",
+      });
+      await expect(page.locator(".board")).toHaveAttribute(
+        "data-selected",
+        "e2",
+      );
+      await sq.dispatchEvent("pointercancel");
+      await expect(page.locator(".board")).not.toHaveAttribute(
+        "data-selected",
+        "e2",
+      );
+    },
+  );

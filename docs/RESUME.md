@@ -1,6 +1,6 @@
 # Lanjutkan sesi
 
-Phase 11 berjalan. P11.3 selesai. Lanjutkan P11.4. Verifikasi tes dan push setiap checkpoint.
+Phase 11 berjalan. P11.4 selesai. Lanjutkan P11.5. Verifikasi tes dan push setiap checkpoint.
 
 1. Baca `AGENTS.md`, cek `git status`, `git fetch origin`, `git log -8 --oneline`, lalu baca `.agents/skills/usage-efficient/SKILL.md`, `docs/PROGRESS.md`, dan `docs/ROADMAP.md`. Gunakan `rg` untuk `docs/MASTER_SPEC.md` khusus bagian **Phase 11** / QA & PWA checklist.
 2. Route aktif: `/`, `/#train`, `/#openings`, `/#puzzles`, `/#review`, `/#play`, `/#endgame`, `/#curriculum` (mendukung `?module=A..J`, `&testout=1`, `&review=1&lesson=ID`), dan `/#analysis`. Home tetap bersih tanpa tombol baru; review kurikulum jatuh tempo terintegrasi ke `Daily Director` & drawer `Skills`.

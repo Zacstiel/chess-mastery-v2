@@ -27,6 +27,13 @@ export default function Board({
   cue,
   guide,
 }: Props) {
+  const [press, setPress] = useState<Square>();
+  const [invalid, reject] = useState<Square>();
+  useEffect(() => {
+    if (!invalid) return;
+    const timer = setTimeout(() => reject(undefined), 320);
+    return () => clearTimeout(timer);
+  }, [invalid]);
   const [selection, select] = useState<Square>();
   const [focus, setFocus] = useState<Square>("e2");
   const [keyboard, setKeyboard] = useState(false);
@@ -35,7 +42,7 @@ export default function Board({
   useEffect(() => {
     select(undefined);
     promote(undefined);
-  }, [game]);
+  }, [game.fen(), flipped, locked]);
   const styles: Record<string, CSSProperties> = {};
   const last = game.history({ verbose: true }).at(-1);
   if (last)
@@ -46,13 +53,17 @@ export default function Board({
     styles[king] = { background: "radial-gradient(#f34a46,transparent 74%)" };
   }
   if (cue) styles[cue] = { boxShadow: "inset 0 0 0 4px #e69229" };
-  if (selection) {
-    styles[selection] = { backgroundColor: "#ffd831aa" };
-    for (const move of game.moves({ square: selection, verbose: true })) {
+  const marked = press ?? selection;
+  if (marked) {
+    styles[marked] = {
+      backgroundColor: "#f5cd45e0",
+      boxShadow: "inset 0 0 0 3px #604007aa",
+    };
+    for (const move of game.moves({ square: marked, verbose: true })) {
       styles[move.to] = {
         backgroundImage: move.isCapture()
-          ? "radial-gradient(transparent 57%,#15281366 58%)"
-          : "radial-gradient(#17281655 24%,transparent 26%)",
+          ? "radial-gradient(transparent 57%,#142c20a8 58%)"
+          : "radial-gradient(#142c208a 27%,transparent 29%)",
       };
     }
   }
@@ -63,6 +74,7 @@ export default function Board({
         boxShadow: "inset 0 0 0 4px #f6b445",
       };
     }
+  if (invalid) styles[invalid] = { boxShadow: "inset 0 0 0 4px #d7352a" };
   if (keyboard)
     styles[focus] = { ...styles[focus], boxShadow: "inset 0 0 0 4px #1981eb" };
   function drop(from: string, to: string) {
@@ -75,7 +87,15 @@ export default function Board({
       promote({ from, to });
       return false;
     }
-    return onMove(from, to);
+    const accepted = onMove(from, to);
+    if (
+      !accepted &&
+      !game
+        .moves({ square: from as Square, verbose: true })
+        .some((m) => m.to === to)
+    )
+      reject(to as Square);
+    return accepted;
   }
   function click(square: Square) {
     if (pick) {
@@ -101,7 +121,26 @@ export default function Board({
             ". Use the arrow keys to navigate and Enter to select."
       }
       tabIndex={locked && !pick ? -1 : 0}
-      onPointerDown={() => setKeyboard(false)}
+      onPointerDownCapture={(e) => {
+        setKeyboard(false);
+        if (
+          !e.isPrimary ||
+          e.button !== 0 ||
+          locked ||
+          pick ||
+          promotion ||
+          game.isGameOver()
+        )
+          return;
+        const sq = (e.target as Element).closest<HTMLElement>("[data-square]")
+          ?.dataset.square as Square | undefined;
+        if (sq && game.get(sq)?.color === game.turn()) setPress(sq);
+      }}
+      onPointerUpCapture={() => setPress(undefined)}
+      onPointerCancel={() => setPress(undefined)}
+      onPointerLeave={() => setPress(undefined)}
+      data-selected={marked}
+      data-invalid={invalid}
       onBlur={() => setKeyboard(false)}
       onKeyDown={(e) => {
         if (promotion) return;
@@ -129,7 +168,11 @@ export default function Board({
         options={{
           position: game.fen(),
           boardOrientation: flipped ? "black" : "white",
-          animationDurationInMs: 145,
+          animationDurationInMs: window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches
+            ? 0
+            : 190,
           darkSquareStyle: { backgroundColor: dark },
           lightSquareStyle: { backgroundColor: light },
           darkSquareNotationStyle: { color: light },

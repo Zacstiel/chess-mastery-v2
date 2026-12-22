@@ -554,3 +554,126 @@ textarea {
     width: calc(100% - 14px);
   }
 }
+:root {
+  --bottom-inset: env(safe-area-inset-bottom, 0px);
+  --top-inset: env(safe-area-inset-top, 0px);
+}
+.app {
+  padding-top: var(--top-inset);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.analysisPage .navigation {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 0;
+}
+.analysisPage .engine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+.analysisPage .engine > .row:not(.stats) {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.analysisPage .engine > .stats {
+  position: static;
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+}
+.analysisPage .engine > .pageLink {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.analysisPage .line {
+  grid-column: 1/-1;
+  white-space: normal;
+  word-spacing: 2px;
+}
+@media (max-width: 900px) {
+  .analysisPage .navigation {
+    order: -1;
+    flex-shrink: 0;
+  }
+  .analysisPage .engine {
+    gap: 2px;
+    padding: 8px 12px;
+  }
+  .analysisPage .analysis-help {
+    font-size: 12px;
+  }
+  .analysisPage .player {
+    height: 31px;
+  }
+  .analysisPage .playarea {
+    width: min(
+      100%,
+      560px,
+      max(236px, calc(100dvh - 353px - var(--bottom-inset) - var(--top-inset)))
+    );
+  }
+  .analysisPage .line {
+    font-size: 13px;
+    margin: 5px 0 0;
+  }
+  .analysisPage aside {
+    gap: 6px;
+  }
+  .analysisPage {
+    gap: 6px;
+  }
+  .lesson.placement .playarea {
+    width: min(
+      100%,
+      560px,
+      max(208px, calc(100dvh - 444px - var(--bottom-inset) - var(--top-inset)))
+    );
+  }
+  .lesson.placement .lessonpanel {
+    padding: 10px 13px;
+    gap: 6px;
+  }
+  .lesson.placement .lessonhead {
+    height: 44px;
+  }
+  .lesson.placement .lessonhead button {
+    min-height: 44px;
+  }
+  .lesson.placement .lessonfoot {
+    height: 24px;
+  }
+  .lesson.placement .lessonpanel h1 {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .lesson.placement .answers {
+    margin-top: 8px;
+    gap: 5px;
+  }
+  .lesson.placement .answers button {
+    padding-block: 6px;
+  }
+  .app > .lesson {
+    padding-bottom: calc(12px + var(--bottom-inset));
+  }
+  .app > header .tools button {
+    width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

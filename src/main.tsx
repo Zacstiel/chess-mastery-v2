@@ -396,33 +396,33 @@ function App({
                 />
               </div>
               <History moves={moves} cursor={cursor} onJump={jump} />
-              <div className="navigation">
-                <Icon
-                  label="Starting position"
-                  icon={ChevronFirst}
-                  disabled={!cursor}
-                  action={() => jump(0)}
-                />
-                <Icon
-                  label="Previous move"
-                  icon={ChevronLeft}
-                  disabled={!cursor}
-                  action={() => jump(cursor - 1)}
-                />
-                <Icon
-                  label="Next move"
-                  icon={ChevronRight}
-                  disabled={cursor === moves.length}
-                  action={() => jump(cursor + 1)}
-                />
-                <Icon
-                  label="Last position"
-                  icon={ChevronLast}
-                  disabled={cursor === moves.length}
-                  action={() => jump(moves.length)}
-                />
-              </div>
             </section>
+            <div className="navigation">
+              <Icon
+                label="Starting position"
+                icon={ChevronFirst}
+                disabled={!cursor}
+                action={() => jump(0)}
+              />
+              <Icon
+                label="Previous move"
+                icon={ChevronLeft}
+                disabled={!cursor}
+                action={() => jump(cursor - 1)}
+              />
+              <Icon
+                label="Next move"
+                icon={ChevronRight}
+                disabled={cursor === moves.length}
+                action={() => jump(cursor + 1)}
+              />
+              <Icon
+                label="Last position"
+                icon={ChevronLast}
+                disabled={cursor === moves.length}
+                action={() => jump(moves.length)}
+              />
+            </div>
             <div className="actions">
               <button className="primary" onClick={() => setModal("reset")}>
                 <Plus />
