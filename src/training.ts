@@ -4,17 +4,15 @@ import data from "./london.json" with { type: "json" };
 import transfer from "./transfer";
 import { schedule, type Outcome, type ReviewCard } from "./schedule";
 
-type Choice = { loss: number; reply: string; capture: string | null };
-type Lesson = {
-  moves: string[];
-  san: string;
-  from: string;
-  to: string;
-  choices: Record<string, Choice>;
-};
+import {
+  activeUnit,
+  firstUnit,
+  units,
+  sharedCards,
+  type Lesson,
+} from "./academy";
 export const lessons: Record<string, Lesson> = { ...data, ...transfer };
 export const core = Object.keys(lessons).filter((k) => k.startsWith("m"));
-const deviation = ["d4", "d5", "d6"];
 export const scenario = Object.keys(lessons).filter((k) => k.startsWith("s"));
 export const stages = [
   "Learn",
@@ -160,6 +158,11 @@ type Cursor = Pick<
 >;
 export type Task = { stage: Stage; id: string };
 export type Training = {
+  unitId?: string;
+  parked?: Record<
+    string,
+    { daily?: Cursor; bookmarks?: Partial<Record<Stage, Cursor>> }
+  >;
   tasks?: Task[];
   seconds?: number;
   plan?: { days: number; goal: string; started: number };
@@ -201,20 +204,39 @@ export const initial: Training = {
 };
 export function path(t: Training) {
   if (t.tasks?.length) return t.tasks.map((task) => task.id);
+  const unit = activeUnit(t);
   switch (t.stage) {
     case "Placement":
       return placementPath(t.answers);
     case "Deviation":
-      return deviation;
+      return unit.deviation;
     case "Scenario":
-      return scenario;
+      return unit.scenario;
     case "Quiz":
-      return ["d5", "s9", "s12", "s11"];
+      return unit.quiz;
     case "Review":
       return t.queue;
     default:
-      return core;
+      return unit.main;
   }
+}
+export function switchUnit(t: Training, id: string): Training {
+  if (!units[id] || t.stage === "Placement") return t;
+  const current = activeUnit(t).id;
+  const parked = {
+    ...t.parked,
+    [current]: { daily: t.daily, bookmarks: t.bookmarks },
+  };
+  const target = parked[id];
+  return {
+    ...resetStep(t, "Home"),
+    unitId: id,
+    parked,
+    bookmarks: target?.bookmarks,
+    daily: target?.daily,
+    manual: false,
+    tasks: undefined,
+  };
 }
 export function grade(id: string, san: string) {
   const lesson = lessons[id];
@@ -377,7 +399,8 @@ export function advance(t: Training, now: number): Training {
           : "clean";
     const assisted = !!t.hint || t.stage === "Learn" || t.stage === "Guided";
     const firstTransfer = t.stage === "Transfer";
-    const cardKey = t.stage === "Quiz" ? "quiz:" + id : id;
+    const cardKey =
+      t.stage === "Quiz" ? "quiz:" + id : (sharedCards.get(id) ?? id);
     const entry: RecordOfPlay = {
       id,
       stage: t.stage,
@@ -434,7 +457,8 @@ export function advance(t: Training, now: number): Training {
 
 // Preserve the original deadline even when Phase 3 did not record enough attempts to estimate memory.
 export function migrate(saved: Training, now: number): Training {
-  if (saved.version === 4) return saved;
+  if (saved.version === 5) return saved;
+  if (saved.version === 4) return { ...saved, version: 5, unitId: firstUnit };
   const due: Training["due"] = {};
   for (const [id, legacy] of Object.entries(saved.due)) {
     let card: ReviewCard | undefined;
@@ -454,7 +478,8 @@ export function migrate(saved: Training, now: number): Training {
   return {
     ...saved,
     due,
-    version: 4,
+    version: 5,
+    unitId: firstUnit,
     plan: { goal: "Opening recall", days: 30, started: now },
   };
 }

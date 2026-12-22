@@ -4,13 +4,18 @@ import "./unit.css";
 
 type UnitStage = (typeof stages)[number];
 type UnitProps = {
+  unitId?: string;
   log: { stage: string; id: string }[];
   active?: string;
   onSelect: (stage: UnitStage) => void;
 };
 
-export function completed(log: UnitProps["log"], stage: UnitStage) {
-  const valid = new Set(path({ ...initial, stage }));
+export function completed(
+  log: UnitProps["log"],
+  stage: UnitStage,
+  unitId?: string,
+) {
+  const valid = new Set(path({ ...initial, unitId, stage }));
   return new Set(
     log
       .filter((entry) => entry.stage === stage && valid.has(entry.id))
@@ -18,12 +23,12 @@ export function completed(log: UnitProps["log"], stage: UnitStage) {
   ).size;
 }
 
-export default function Unit({ log, active, onSelect }: UnitProps) {
+export default function Unit({ unitId, log, active, onSelect }: UnitProps) {
   return (
     <ol className="unit-list">
       {stages.map((stage) => {
-        const count = completed(log, stage);
-        const total = path({ ...initial, stage }).length;
+        const count = completed(log, stage, unitId);
+        const total = path({ ...initial, unitId, stage }).length;
         const selected = active === stage;
         return (
           <li key={stage}>

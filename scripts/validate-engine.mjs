@@ -1,3 +1,11 @@
+import {
+  mkdirSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  renameSync,
+} from "node:fs";
+import { createHash } from "node:crypto";
 import { Chess } from "chess.js";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
@@ -49,25 +57,34 @@ async function search(game, depth) {
 send("uci");
 send("isready");
 
-const positions = new Map();
+const cache = "node_modules/.cache/mastery-17.1-lite-v1";
+mkdirSync(cache, { recursive: true });
 async function check(fen, depth) {
-  const key = fen + " " + depth;
-  if (!positions.has(key))
-    positions.set(key, await search(new Chess(fen), depth));
-  return positions.get(key);
+  const file =
+    cache +
+    "/" +
+    createHash("sha256")
+      .update(fen + " " + depth)
+      .digest("hex");
+  if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8"));
+  const value = await search(new Chess(fen), depth);
+  writeFileSync(file + process.pid, JSON.stringify(value));
+  renameSync(file + process.pid, file);
+  return value;
 }
 
 export { check, send };
 export async function choices(board, san, base, after) {
+  const sign = board.turn() === "w" ? 1 : -1;
   const entry = { choices: {} };
   for (const candidate of board.moves()) {
     board.move(candidate);
     const analysis = candidate === san ? after : await check(board.fen(), 13);
-    let delta = base.score - analysis.score;
+    let delta = sign * (base.score - analysis.score);
     let reply = analysis.pv[0];
     if (candidate !== san && delta >= 50 && delta < 130) {
       const deeper = await check(board.fen(), 15);
-      delta = base.score - deeper.score;
+      delta = sign * (base.score - deeper.score);
       reply = deeper.pv[0];
     }
     const response = board.move(reply, { strict: true });
