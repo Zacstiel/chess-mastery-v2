@@ -285,11 +285,13 @@ export function startSession(
   t: Training,
   tasks: Task[],
   now: number,
+  origin: "daily" | "review" = "daily",
 ): Training {
   if (!tasks.length) return t;
   return {
     ...resetStep(t, tasks[0].stage),
     tasks,
+    origin,
     start: t.log.length,
     startedAt: now,
     manual: false,

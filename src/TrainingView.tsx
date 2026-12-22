@@ -237,6 +237,7 @@ function Home({
                 t,
                 ready.map((c) => c.task),
                 Date.now(),
+                "review",
               ),
             )
           }
@@ -453,6 +454,7 @@ function Exercise({
         <div className="row">
           <span className="kicker">{t.stage}</span>
           <small>
+            {t.tasks && t.origin !== "review" ? "Session " : ""}
             {t.index + 1} of {ids.length}
           </small>
         </div>

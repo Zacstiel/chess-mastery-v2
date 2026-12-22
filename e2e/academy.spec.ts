@@ -69,15 +69,27 @@ for (const [width, height] of [
         page.locator(".opening-unit").filter({ hasText: name }).click();
       await choose(units.italian.title);
       await stage("Learn");
+      await expect(page.locator(".lessonpanel small").first()).toHaveText(
+        "1 of 6",
+      );
       await shot("italian");
       await home();
       await go.click();
       await page.getByRole("tab", { name: "Black" }).click();
       await expect(page.locator(".opening-unit")).toHaveCount(5);
+      await expect(page.getByText(/development idea/)).toBeVisible();
       await shot("black");
       await choose(units.caro.title);
+      await stage("Learn");
+      await expect(page.locator(".lessonpanel small").first()).toHaveText(
+        "1 of 6",
+      );
+      await home();
       await page.getByText("Start Today's Training").click();
       await expect(page.locator(".files")).toHaveText("hgfedcba");
+      await expect(page.locator(".lessonpanel small").first()).toHaveText(
+        /^Session 1 of \d+$/,
+      );
       await shot("caro");
       const play = async (id: string) => {
         for (const square of [lessons[id].from, lessons[id].to]) {

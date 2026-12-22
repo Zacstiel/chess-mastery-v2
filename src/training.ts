@@ -156,6 +156,7 @@ type Cursor = Pick<
   | "queue"
   | "start"
   | "startedAt"
+  | "origin"
   | "tasks"
   | "seconds"
 >;
@@ -166,6 +167,7 @@ export type Training = {
     string,
     { daily?: Cursor; bookmarks?: Partial<Record<Stage, Cursor>> }
   >;
+  origin?: "daily" | "review" | "manual";
   tasks?: Task[];
   seconds?: number;
   plan?: { days: number; goal: string; started: number };
@@ -362,6 +364,7 @@ function cursor(t: Training): Cursor {
     start,
     startedAt,
     tasks,
+    origin,
     seconds,
   } = t;
   return {
@@ -375,6 +378,7 @@ function cursor(t: Training): Cursor {
     start,
     startedAt,
     tasks,
+    origin,
     seconds,
   };
 }
@@ -392,6 +396,7 @@ export function openStage(t: Training, stage: Stage, now: number): Training {
     start: t.log.length,
     startedAt: now,
     ...saved,
+    origin: "manual",
     manual: true,
   };
 }
