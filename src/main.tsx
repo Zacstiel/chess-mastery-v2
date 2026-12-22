@@ -108,8 +108,10 @@ function App({
   useEffect(() => {
     document.title = analysisPage
       ? "Chess Mastery · Analysis"
-      : "Chess Mastery";
-  }, [analysisPage]);
+      : route.startsWith("#review")
+        ? "Chess Mastery · Game Review"
+        : "Chess Mastery";
+  }, [analysisPage, route]);
   const [session, setSession] = useState(initial);
   const [error, setError] = useState(loadFailed);
   const [modal, setModal] = useState<"settings" | "reset" | "copy">();

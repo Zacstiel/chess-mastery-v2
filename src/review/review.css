@@ -203,3 +203,29 @@
     max-height: 104px;
   }
 }
+.rv-actions {
+  display: flex;
+  gap: 8px;
+}
+.rv-actions button {
+  flex: 1;
+}
+.rv-tools .primary {
+  height: 44px;
+  font-size: 14px;
+}
+.rv-grid .rv-tools {
+  margin-top: 0;
+}
+.rv .review-panel .review-coach {
+  max-height: min(360px, 46dvh);
+}
+.rv .review-panel .review-coach strong {
+  color: var(--text);
+}
+@media (max-width: 760px) {
+  .rv .review-panel .review-coach {
+    max-height: clamp(155px, 100dvh - 605px, 280px);
+    padding: 8px 10px;
+  }
+}

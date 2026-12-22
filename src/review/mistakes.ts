@@ -3,7 +3,7 @@ import { schedule, type Outcome } from "../schedule";
 import { db } from "../store";
 import { evaluate, grades, critical } from "./analyze";
 import { cardKey, type RecordGame, type Card, type Position } from "./data";
-import { explain } from "./coach";
+import { explain, resource } from "./coach";
 
 export function cardsFor(
   game: RecordGame,
@@ -21,7 +21,8 @@ export function cardsFor(
           ? "Missed mate"
           : Math.abs(after.cp) === 10000
             ? "Checkmate"
-            : explain(fens[i + 1], after.pv).motif;
+            : (resource(fen, before.pv[0], game.moves[i])?.motif ??
+              explain(fens[i + 1], after.pv).motif);
       return {
         id: cardKey(fen),
         fen,

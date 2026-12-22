@@ -7,7 +7,7 @@ import Board from "../Board";
 import { db } from "../store";
 import { analyze, grades, summary, critical } from "./analyze";
 import { boards, type RecordGame, type Position } from "./data";
-import { explain } from "./coach";
+import { explain, resource } from "./coach";
 import ReviewPanel, { EvalBar } from "./ReviewPanel";
 
 export function Library({ id, theme }: { id: string; theme: number }) {
@@ -140,6 +140,9 @@ function GameView({
     result = results[i];
   const note = done && result ? explain(fens[ply], after.pv) : null;
   const h = game.headers;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [selection, done, !!preview]);
   if (selection)
     return (
       <Lab
@@ -150,30 +153,40 @@ function GameView({
     );
   const coach = result ? (
     <div className="rv-stack">
-      <strong>
-        {game.moves[i]} · {result.label}
-      </strong>
+      <div className="rv-actions">
+        {before.pv.length > 0 && (
+          <button onClick={() => view({ base: i, line: before.pv, count: 1 })}>
+            Show best move
+          </button>
+        )}
+        {critical(result.label) && !!after.pv.length && (
+          <button onClick={() => view({ base: ply, line: after.pv, count: 1 })}>
+            Show refutation
+          </button>
+        )}
+      </div>
+      <p>
+        <strong>
+          {game.moves[i]} · {result.label}.{" "}
+        </strong>
+        {Math.abs(after.cp) === 10000 && !!after.pv.length
+          ? "Stockfish sees a forced mate. "
+          : ""}
+        {note?.text}
+      </p>
       {critical(result.label) && result.side === game.side && (
         <button onClick={() => choose([cardKey(fens[i])])}>
           Retry this position
         </button>
       )}
-      <p>
-        {critical(result.label) ? "Look for the reply you allowed. " : ""}
-        {note?.text}
-      </p>
       {before.pv.length > 0 && (
-        <>
-          <p>Engine choice · {before.pv.join(" ")}</p>
-          <button onClick={() => view({ base: i, line: before.pv, count: 1 })}>
-            Show best move
-          </button>
-        </>
-      )}
-      {critical(result.label) && !!after.pv.length && (
-        <button onClick={() => view({ base: ply, line: after.pv, count: 1 })}>
-          Show refutation
-        </button>
+        <p>
+          Engine choice · {before.pv.join(" ")}.{" "}
+          {critical(result.label)
+            ? (resource(fens[i], before.pv[0], game.moves[i])?.text ??
+              explain(fens[i], before.pv).text)
+            : ""}
+        </p>
       )}
     </div>
   ) : (
@@ -350,11 +363,10 @@ function GameView({
             </section>
           ) : (
             <>
-              <div className="rv-row">
-                <strong>
-                  {result?.label ?? "Starting position"} · {mistakes.length} to
-                  retry
-                </strong>
+              <div className="rv-row rv-tools">
+                {!mistakes.length && (
+                  <strong>{result?.label ?? "Start"}</strong>
+                )}
                 {!!points.length && (
                   <button
                     onClick={() =>
@@ -364,17 +376,17 @@ function GameView({
                     Next mistake
                   </button>
                 )}
+                {!!mistakes.length && (
+                  <button
+                    className="primary"
+                    onClick={() =>
+                      choose(mistakes.map((r) => cardKey(fens[r.i])))
+                    }
+                  >
+                    Retry your mistakes
+                  </button>
+                )}
               </div>
-              {!!mistakes.length && (
-                <button
-                  className="primary"
-                  onClick={() =>
-                    choose(mistakes.map((r) => cardKey(fens[r.i])))
-                  }
-                >
-                  Retry your mistakes
-                </button>
-              )}
               <ReviewPanel
                 moves={game.moves}
                 marks={marks}

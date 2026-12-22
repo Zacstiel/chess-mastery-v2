@@ -12,6 +12,9 @@ export default function Review({ theme }: { theme: number }) {
     [side, setSide] = useState("w"),
     [error, setError] = useState("");
   const game = games[index];
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const query = new URLSearchParams(location.hash.split("?")[1]);
   const id = query.get("game");
   const [history, list] = useState<RecordGame[]>([]);
@@ -92,6 +95,8 @@ export default function Review({ theme }: { theme: number }) {
                   const f = e.target.files?.[0];
                   if (!f) return;
                   e.target.value = "";
+                  setGames([]);
+                  setRaw("");
                   if (f.size > 2e6 || !f.name.toLowerCase().endsWith(".pgn"))
                     return setError("Choose a .pgn file under 2 MB.");
                   try {

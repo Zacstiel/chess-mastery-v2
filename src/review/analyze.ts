@@ -16,7 +16,8 @@ export function classify(
     b = sign * after.cp;
   const loss = Math.max(0, a - b),
     drop = Math.max(0, chance(a) - chance(b));
-  const best = before.forced || before.pv[0] === move || b === 10000;
+  const best =
+    before.forced || before.pv[0] === move || b === 10000 || !before.pv.length;
   const mateLost = a === 10000 && b !== 10000,
     mateAllowed = a !== -10000 && b === -10000;
   const label = best

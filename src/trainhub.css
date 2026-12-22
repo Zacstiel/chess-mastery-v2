@@ -221,3 +221,4 @@
     padding: 14px 14px 11px;
   }
 }
+.train-module a.train-module__puzzles-btn{display:inline-flex;min-height:44px;align-items:center;text-decoration:none;margin-right:18px}

@@ -35,6 +35,8 @@ export const THEME_LABELS: Record<string, string> = {
 export const BLUNDER_TO_THEMES: Record<string, string[]> = {
   "Loose piece": ["hangingPiece"],
   Checkmate: ["mateIn1", "mateIn2"],
+  "Missed capture": ["hangingPiece"],
+  "Missed defense": ["defensiveMove"],
   "Missed mate": ["mateIn1", "mateIn2"],
   Pin: ["pin"],
   Skewer: ["skewer"],

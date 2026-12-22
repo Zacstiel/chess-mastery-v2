@@ -12,7 +12,7 @@ export function tactic(g: Chess, m: Move) {
   if (g.isCheckmate())
     return { motif: "Checkmate", text: m.san + " ends the game." };
   const victim = m.captured;
-  if (victim && !g.isAttacked(m.to, g.turn()))
+  if (victim && !m.isEnPassant() && !g.isAttacked(m.to, g.turn()))
     return {
       motif: "Loose piece",
       text:
@@ -106,4 +106,41 @@ export function explain(fen: string, line: string[]) {
   return line.length
     ? tactic(start, start.move(line[0]))
     : { motif: "Position", text: "The game has ended." };
+}
+
+// Describe only concrete resources on the original board.
+export function resource(fen: string, best: string, played: string) {
+  const board = new Chess(fen),
+    m = board.move(best);
+  board.undo();
+  const actual = board.move(played);
+  board.undo();
+  if (m.captured && !actual.captured)
+    return {
+      motif: "Missed capture",
+      text:
+        best +
+        " takes the " +
+        name[m.captured] +
+        ". Check captures before choosing a quiet move.",
+    };
+  if (
+    m.from !== actual.from &&
+    board.isAttacked(m.from, m.color === "w" ? "b" : "w")
+  ) {
+    board.move(best);
+    if (!board.isAttacked(m.to, board.turn()))
+      return {
+        motif: "Missed defense",
+        text:
+          "The " +
+          name[m.piece] +
+          " on " +
+          m.from +
+          " is under attack. " +
+          best +
+          " moves it out of danger.",
+      };
+  }
+  return null;
 }

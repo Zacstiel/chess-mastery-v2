@@ -78,3 +78,9 @@ describe("parseGames", () => {
     ).toThrow();
   });
 });
+it("checks en passant, rejects false check claims and unfinished annotations", () => {
+  const [game] = parseGames("1. e4 a6 2. e5 d5 3. exd6");
+  expect(game.moves.at(-1)).toBe("exd6");
+  for (const text of ["1. e4+", "1. e4 {missing", "1. d4 (1. e4", "1. --"])
+    expect(() => parseGames(text)).toThrow();
+});

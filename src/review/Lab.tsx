@@ -100,6 +100,14 @@ function Exercise({
     [preview, show] = useState("");
   const ctrl = useRef<AbortController | null>(null);
   useEffect(() => () => ctrl.current?.abort(), []);
+  const [hasSource, link] = useState(false);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    void db.reviewGames
+      .get(card.gameId)
+      .then((g) => link(!!g))
+      .catch(() => link(false));
+  }, [card.gameId]);
   const answer = new Chess(card.fen).move(card.best);
   const hints = [
     "What can your opponent force on the next move?",
@@ -115,7 +123,14 @@ function Exercise({
   }, [card, preview]);
   function move(from: string, to: string, promotion?: string) {
     if (ctrl.current || result) return false;
-    const san = new Chess(card.fen).move({ from, to, promotion }).san;
+    const legal = g
+      .moves({ verbose: true })
+      .find((m) => m.from === from && m.to === to && m.promotion === promotion);
+    if (!legal) {
+      fail("That move is not legal. Try another square.");
+      return false;
+    }
+    const san = legal.san;
     const c = new AbortController();
     ctrl.current = c;
     lock(true);
@@ -182,7 +197,9 @@ function Exercise({
             <button className="primary" onClick={next}>
               Continue
             </button>
-            <a href={"#review?game=" + card.gameId}>Open original game</a>
+            {hasSource && (
+              <a href={"#review?game=" + card.gameId}>Open original game</a>
+            )}
           </>
         ) : (
           <>

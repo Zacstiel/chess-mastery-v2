@@ -71,11 +71,108 @@ for (const width of [390, 1366])
       await button("Retry this position").click();
       await expect(page.getByText("Find a better move")).toBeVisible();
       await shot("lab");
+      for (const sq of ["g2", "g5"])
+        await page.locator('[data-square="' + sq + '"]').click();
+      await expect(page.getByRole("alert")).toContainText("not legal");
       await button("Get a hint").click();
       for (const sq of ["g2", "g4"])
         await page.locator('[data-square="' + sq + '"]').click();
       await expect(page.getByText(/Next review/)).toBeVisible();
       await button("Continue").click();
       await expect(page.getByText("Session complete")).toBeVisible();
+      await button("Settings").click();
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        button("Export JSON").click(),
+      ]);
+      const path = await download.path();
+      const data = JSON.parse(
+        (await import("node:fs")).readFileSync(path, "utf8"),
+      );
+      expect(data.schemaVersion).toBe(3);
+      expect(data.reviews.attempts[0].outcome).toBe("failed");
+      expect(data.reviews.games[0].complete).toBe(true);
+      await page.getByLabel("Import backup JSON file").setInputFiles(path);
+      await expect(page.getByText("Backup restored.")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await page.context().setOffline(true);
+      await page.reload();
+      await expect(button("Graph")).toBeVisible();
+      await page.clock.setFixedTime(new Date(Date.now() + 11 * 60000));
+      await page.goto("/#training");
+      await expect(
+        page.getByText("Retry a mistake from your games first."),
+      ).toBeVisible();
+      await page.getByText("Start Today's Training").click();
+      await expect(page.getByText("Find a better move")).toBeVisible();
     });
   });
+
+test("upgrade a v2 database without losing board or puzzle records", async ({
+  page,
+}) => {
+  await page.goto("/icon192.png");
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open("chess-mastery-v2", 20);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          for (const name of [
+            "sessions",
+            "profiles",
+            "attempts",
+            "reviews",
+            "progress",
+            "puzzlePacks",
+            "puzzles",
+            "puzzleProfile",
+            "puzzleLogs",
+          ]) {
+            const store = db.createObjectStore(name, {
+              keyPath:
+                name === "progress" || name === "reviews" ? "lessonId" : "id",
+              autoIncrement: name === "attempts" || name === "puzzleLogs",
+            });
+            if (name === "sessions")
+              store.put({ id: "board", moves: ["e4"], cursor: 1 });
+            if (name === "puzzleProfile")
+              store.put({ id: "main", rating: 1337 });
+          }
+        };
+        req.onsuccess = () => {
+          req.result.close();
+          resolve();
+        };
+        req.onerror = () => reject(req.error);
+      }),
+  );
+  await page.goto("/#review");
+  await expect(page.getByText("Learn from your games")).toBeVisible();
+  const state = await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const req = indexedDB.open("chess-mastery-v2");
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction([
+            "sessions",
+            "puzzleProfile",
+            "reviewPositions",
+            "mistakeCards",
+          ]);
+          const board = tx.objectStore("sessions").get("board"),
+            puzzles = tx.objectStore("puzzleProfile").get("main");
+          tx.oncomplete = () => {
+            resolve([db.version, board.result.cursor, puzzles.result.rating]);
+            db.close();
+          };
+        };
+        req.onerror = () => reject(req.error);
+      }),
+  );
+  expect(state).toEqual([30, 1, 1337]);
+});

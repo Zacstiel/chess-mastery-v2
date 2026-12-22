@@ -157,7 +157,11 @@ export default function ReviewPanel({
         </div>
       )}
 
-      {tab === "Coach" && <div className="review-coach">{coach}</div>}
+      {tab === "Coach" && (
+        <div key={ply} className="review-coach">
+          {coach}
+        </div>
+      )}
 
       {tab === "Graph" && (
         <div className="review-graph-panel">

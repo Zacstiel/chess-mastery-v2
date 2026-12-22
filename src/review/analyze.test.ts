@@ -61,3 +61,14 @@ it("skips forced positions even at the endpoint", async () => {
   expect(rows[0].forced).toBe(true);
   expect(search.mock.calls.some(([o]) => o.fen === fen)).toBe(false);
 });
+it("does not publish a position on cancellation during search", async () => {
+  const c = new AbortController();
+  const save = vi.fn(write);
+  await expect(
+    analyze(game, [], c.signal, save, vi.fn(), async (o) => {
+      c.abort();
+      return search(o);
+    }),
+  ).rejects.toThrow();
+  expect(save).not.toHaveBeenCalled();
+});

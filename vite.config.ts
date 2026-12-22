@@ -37,8 +37,17 @@ export default defineConfig({
           "packs/**",
           "assets/Review*-*.js",
           "assets/Review*-*.css",
+          "assets/dm-sans-latin-ext-*.woff2",
         ],
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/dm-sans-latin-ext-.*\.woff2$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "extended-font",
+              expiration: { maxEntries: 3 },
+            },
+          },
           {
             urlPattern: /\/assets\/Review[^/]*\.(js|css)$/,
             handler: "CacheFirst",

@@ -36,7 +36,11 @@ export function parseGames(raw: string): Game[] {
         const m = g.move(
           san.replace(/^0-0(-0)?/, (s) => s.replaceAll("0", "O")),
         );
-        if (san.endsWith("#") && !g.isCheckmate()) throw Error();
+        if (
+          (san.endsWith("#") && !g.isCheckmate()) ||
+          (san.endsWith("+") && !g.isCheck())
+        )
+          throw Error();
         moves.push(m.san);
       } catch {
         throw Error(
@@ -67,6 +71,7 @@ export function parseGames(raw: string): Game[] {
       if (--nesting < 0) throw Error("Unexpected closing parenthesis.");
       continue;
     }
+    if (s === "{" || s === "}") throw Error("Check the comment braces.");
     if (nesting || /^\s|^[;%$]|^\{.*\}$|^\d+\.+$|^\.+$|^[!?]+$/s.test(s))
       continue;
     if (key) {

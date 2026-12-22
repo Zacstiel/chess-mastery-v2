@@ -10,7 +10,8 @@
     "test": "vitest run src",
     "e2e": "playwright test",
     "validate": "node scripts/london.mjs && node scripts/transfer.mjs && node scripts/academy.mjs && node scripts/publish.mjs && node scripts/train.mjs scenario thinking blunder positional calculation && node scripts/publish-train.mjs",
-    "validate:puzzles": "node scripts/validate-puzzles.mjs"
+    "validate:puzzles": "node scripts/validate-puzzles.mjs",
+    "validate:review": "node scripts/validate-review.mjs && vitest run src/review"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

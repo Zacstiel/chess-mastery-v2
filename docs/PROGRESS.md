@@ -48,11 +48,10 @@
 - Commit 3 menghadirkan rute lazy `/#puzzles` (`PuzzlesView.tsx`, `PuzzlePackManager.tsx`, `puzzles.css` — chunk terpisah `20.79 kB` JS / `8.88 kB` CSS), kartu **Tactical Puzzles** di bawah 5 modul `TrainHub` (`.train-module__puzzles-btn`), tautan *weak-theme* di drawer `Skills`, serta `e2e/puzzles.spec.ts` (unduh pack, error offline saat unduh, reload offline Dexie, solve dengan Hint, dan mode Survival).
 - QA visual Chromium `390×844` dan `1366×768` menemukan dan memperbaiki override tinggi/padding `header.puzzles-head`, tinggi/lebar `aside.puzzles-side`, susunan vertikal `.puzzles-turn`, serta kerapatan mode/stat mobile sehingga papan 8×8 dan kontrol tampil utuh tanpa scroll horizontal. Seluruh verifikasi lulus (`tsc --noEmit`, `npm run validate`, `npm run validate:puzzles`, Vitest 17 file / 94 tes, `vite build`, precache `52 entries / 1199.71 KiB`, Playwright E2E 12/12). Siap masuk Phase 8.
 
-
 ## Phase 8
 
-- P8.1 · Import local PGN collections and validate mainlines.
-- P8.2 · Add isolated Dexie v3 review tables and atomic versioned backups.
-- P8.3 · Analyze capped Stockfish passes with forced-chain reuse and mover-relative grading.
-- P8.4 · Connect self-review, resumable game analysis, Coach previews and evaluation graph.
-- P8.5 · Schedule game mistakes with FSRS and accept immediate mates in retry drills.
+- P8.1–P8.3 menambahkan impor PGN multi-partai, tabel Dexie v3, backup v3 dan analisis Stockfish lokal yang dapat dijeda. Posisi dengan satu langkah legal mewarisi evaluasi kelanjutannya.
+- P8.4–P8.5 mencakup penandaan mandiri atau Skip to analysis, grafik, Coach, preview jalur, Mistake Lab, hint bertingkat, FSRS dan profil motif. Kartu dipisahkan dari partai agar tetap tersedia saat riwayat dihapus.
+- P8.6 mencakup regresi migrasi v2, backup v1/v2/v3, muat ulang offline, latihan harian dan pemeriksaan anggaran build. Chunk Review 25,08 kB JS dimuat saat dibutuhkan. Entry 229,08 kB (+0,48 kB), store 103,36 kB dan precache 1.186,62 KiB, turun dari 1.199,71 KiB.
+- TypeScript, build PWA, 108 tes unit, validasi opening/trainer, 280 puzzle dan validate:review lulus. Stockfish dan chess.js memeriksa orientasi kedua sisi, satu-satunya langkah legal serta empat skakmat langsung. Uji tambahan pada emulasi HP menggunakan partai 40 langkah dari sisi Hitam untuk memeriksa penandaan, cancel, reload dan resume.
+- Seluruh 15 tes Playwright lulus. QA Chromium pada 390×844 (emulasi sentuh) dan 1366×768 mencakup Home, impor, self-review, Coach dengan refutasi dan Mistake Lab. Tidak ada overflow horizontal dan CTA Home terlihat utuh. Berhenti di Phase 8.

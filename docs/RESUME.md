@@ -1,11 +1,10 @@
 # Lanjutkan sesi
 
-Phase 8 berjalan · P8.5 selesai. Lanjutkan P8.6 sesuai rencana. Setiap checkpoint wajib diuji dan di-push ke origin/master.
+Phase 8 selesai di master. Berhenti sampai ada arahan berikutnya. Phase 9 belum dimulai.
 
-1. Baca `AGENTS.md`, cek `git status` dan `git log -6`, lalu baca `.agents/skills/usage-efficient/SKILL.md` dan `docs/ROADMAP.md`. Baca `docs/MASTER_SPEC.md` secara selektif dengan `rg` (§09–§10 untuk Phase 8 Game Review & Mistake Lab).
-2. Di checkout baru jalankan `npm ci`. Route tersedia: `/`, `/#train`, `/#openings`, `/#puzzles` (mendukung `?mode=weak&theme=...`), dan `/#analysis`.
-3. Skema Dexie kini **version 2** (`src/store.ts`): tabel v1 tetap utuh, ditambah `puzzlePacks`, `puzzles`, `puzzleProfile`, dan `puzzleLogs` (maks 500 entri). Unduhan pack atomik + cek SHA-256 berada di `src/puzzleStore.ts`. Backup lokal kini `schemaVersion: 2` (`src/backup.ts`, tetap kompatibel mengimpor backup v1).
-4. Lima pack puzzle CC0 (280 puzzle unik, ~122,5 KB total) berada di `public/packs/` bersama `manifest.json` dan `LICENSE.txt`, dikecualikan dari precache Workbox (`globIgnores: ["engine/stockfish.*", "packs/**"]`). Regenerasi/validasi via `scripts/ingest-puzzles.mjs` dan `npm run validate:puzzles` (cache Stockfish `MultiPV 2` di `node_modules/.cache/mastery-puzzle-sf-v1`).
-5. Solver (`src/PuzzlesView.tsx`, lazy chunk `20.79 kB` JS / `8.88 kB` CSS) memakai `evaluatePuzzleMove()` (`src/puzzles.ts`) yang otomatis menerima segala langkah skakmat legal (`isCheckmate()`), hint bertahap tanpa kenaikan rating gratis, `playedUcis` untuk highlight langkah terakhir lawan, Survival 3 nyawa, dan integrasi `riskProfile()` (`director.puzzleFocus()`).
-6. Regresi penuh: `npx tsc --noEmit`, `npm test` (17 file / 94 tes), `npm run validate`, `npm run validate:puzzles`, `npm run build` (`index` `228.60 kB` + `store` `102.76 kB`, precache `52 entries / 1199.71 KiB`), dan `npm run e2e` (12/12 tes Playwright lulus).
-7. Saat memulai Phase 8: rancang Game Review & Mistake Lab (impor PGN, klasifikasi kesalahan lokal dengan singleton Stockfish worker, dan simpan hasil ke Dexie secara terpisah tanpa membengkakkan entry bundle atau merusak backup v2).
+1. Baca AGENTS.md dan cek git status, git fetch origin, git log -6 serta kesesuaian HEAD dengan origin/master. Baca .agents/skills/usage-efficient/SKILL.md dan docs/ROADMAP.md. Ambil hanya bagian MASTER_SPEC yang relevan dengan rg.
+2. Di checkout baru jalankan npm ci. Gunakan npm run dev atau npm run build lalu npm run preview. Rute /#train, /#openings, /#puzzles dan /#analysis tetap tersedia.
+3. Buka /#review dari Train atau Analysis. Paste atau upload PGN, pilih sisi, tandai momen penting atau tekan Skip to analysis. Buka kembali dari Game history untuk melanjutkan analisis. /#review?mode=mistakes menampilkan kartu jatuh tempo. Retry your mistakes membuka kesalahan partai aktif.
+4. src/review/ berisi parser, penyimpanan, analisis, Coach, UI dan Mistake Lab. Gunakan searchPosition di src/engine.ts untuk menjaga satu worker. Dexie versi 3 menambah empat tabel. Backup schemaVersion 3 tetap menerima v1/v2. Jangan ubah progres pengguna atau commit PGN pribadi.
+5. Regresi memakai npm test, npm run validate, npm run validate:puzzles, npm run validate:review, npm run build (termasuk tsc --noEmit) dan npm run e2e. Atur REVIEW_QA ke direktori di luar repo untuk screenshot 390×844 dan 1366×768. Cek precache dan cache runtime engine serta Review.
+6. Jika Phase 9 disetujui, baca §09 dan §11 untuk Sparring & Endgame Lab. Impor API dan FEN mandiri tetap ditunda.

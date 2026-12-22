@@ -97,12 +97,16 @@ export function archive(
       assert(
         fen &&
           p.id === p.gameId + ":" + p.ply &&
+          Number.isInteger(p.ply) &&
+          p.ply >= 0 &&
+          Math.abs(p.cp) <= 10000 &&
           Number.isInteger(p.cp) &&
           Number.isInteger(p.depth) &&
           [12, 14].includes(p.pass) &&
           typeof p.forced === "boolean" &&
           Array.isArray(p.pv) &&
-          p.pv.length <= 4,
+          p.pv.length <= 4 &&
+          (p.pv.length > 0 || new Chess(fen).isGameOver()),
       );
       boards({ startFen: fen, moves: p.pv, headers: {} });
       return [p.id, p];
@@ -118,9 +122,18 @@ export function archive(
       revived &&
         c.id === cardKey(c.fen) &&
         Number.isInteger(c.cp) &&
-        typeof c.motif === "string",
+        typeof c.motif === "string" &&
+        !Object.hasOwn(Object.prototype, c.motif) &&
+        typeof c.gameId === "string" &&
+        Number.isInteger(c.ply) &&
+        c.ply >= 0 &&
+        c.best !== c.bad,
     );
-    if (games.has(c.gameId)) assert(games.get(c.gameId)?.[c.ply] === c.fen);
+    if (games.has(c.gameId)) {
+      assert(games.get(c.gameId)?.[c.ply] === c.fen);
+      assert(positions.get(c.gameId + ":" + c.ply)?.pv[0] === c.best);
+      assert(a.games.find((g) => g.id === c.gameId)?.moves[c.ply] === c.bad);
+    }
     for (const san of [c.best, c.bad])
       boards({ startFen: c.fen, moves: [san], headers: {} });
     Object.assign(c, revived);
