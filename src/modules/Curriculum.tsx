@@ -654,7 +654,9 @@ export default function Curriculum({ theme, sound }: Props) {
                             ? "Independent recall"
                             : "Transfer test (unseen)"}
                     </strong>
-                    <span className="curr-objective">{sideToMove}</span>
+                    <span className="curr-objective">
+                      {exState.solved ? "Solved" : sideToMove}
+                    </span>
                   </div>
                   <p className="curr-prompt">{currentExercise.prompt}</p>
 

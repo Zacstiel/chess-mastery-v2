@@ -133,7 +133,7 @@ for (const width of [390, 1366])
     });
   });
 
-for (const version of [2, 3])
+for (const version of [2, 3, 4])
   test(
     "preserve records when upgrading database v" + version,
     async ({ page }) => {
@@ -154,12 +154,21 @@ for (const version of [2, 3])
                 "puzzles",
                 "puzzleProfile",
                 "puzzleLogs",
-                ...(version === 3
+                ...(version >= 3
                   ? [
                       "reviewGames",
                       "reviewPositions",
                       "mistakeCards",
                       "mistakeAttempts",
+                    ]
+                  : []),
+                ...(version >= 4
+                  ? [
+                      "sparringGames",
+                      "sparringProfile",
+                      "endgameProgress",
+                      "endgameAttempts",
+                      "endgameSessions",
                     ]
                   : []),
               ]) {
@@ -201,6 +210,8 @@ for (const version of [2, 3])
                 "mistakeCards",
                 "sparringGames",
                 "endgameProgress",
+                "curriculumProgress",
+                "curriculumAttempts",
               ]);
               const pos = tx.objectStore("reviewPositions").get("sentinel");
               const board = tx.objectStore("sessions").get("board"),
@@ -219,10 +230,10 @@ for (const version of [2, 3])
           }),
       );
       expect(state).toEqual([
-        40,
+        50,
         1,
         1337,
-        version === 3 ? "existing" : undefined,
+        version >= 3 ? "existing" : undefined,
       ]);
     },
   );
