@@ -486,3 +486,30 @@
     padding-inline: 8px;
   }
 }
+.play-last {
+  text-align: center;
+  padding-top: 10px;
+}
+.play-last button {
+  color: var(--accent);
+  padding: 10px;
+}
+.play-panel__actions button.primary {
+  color: #1e2b13;
+  background: var(--button);
+  flex-basis: 100%;
+}
+@media (max-width: 760px) {
+  .play-panel__moves {
+    max-height: 64px;
+    min-height: 0;
+    overflow: auto;
+  }
+  .play-panel__side {
+    gap: 6px;
+  }
+  .play-panel__actions button {
+    min-height: 42px;
+    padding: 6px;
+  }
+}

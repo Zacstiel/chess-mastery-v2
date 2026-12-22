@@ -61,3 +61,4 @@
 - P9.1 · Isolate bot UCI settings and fix review chips and evaluation rail.
 - P9.2 · Persist matches and endgame cards with Dexie v4 and backward-compatible backups.
 - P9.3 · Add five bounded bot presets, adaptive sparring, clocks and takebacks.
+- P9.4 · Connect progressive sparring hints and replayable PGN handoff to Game Review.

@@ -1,3 +1,5 @@
+import { review } from "./handoff";
+import { searchPosition } from "../engine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Color } from "chess.js";
 import Board from "../Board";
@@ -170,7 +172,7 @@ type Props = {
 function Game({ initial, theme, sound, profile, finish, again, leave }: Props) {
   const [m, set] = useState(initial),
     [paused, pause] = useState(false),
-    [now, tick] = useState(performance.now),
+    [now, tick] = useState(() => performance.now()),
     [error, fail] = useState("");
   const start = useRef(now),
     request = useRef<AbortController | null>(null),
@@ -282,6 +284,33 @@ function Game({ initial, theme, sound, profile, finish, again, leave }: Props) {
     };
   }, [m, paused]);
   const opposite: Color = m.side === "w" ? "b" : "w";
+  const [suggestion, suggest] = useState("");
+  const hint = m.hint ?? 0;
+  useEffect(() => {
+    suggest("");
+    if (!mine || paused || m.result || hint < 2) return;
+    const c = new AbortController();
+    searchPosition({ fen: g.fen(), depth: 12, movetime: 420, signal: c.signal })
+      .then((r) => {
+        if (c.signal.aborted) return;
+        const best = new Chess(g.fen()).move(r.line.split(" ")[0]);
+        suggest(
+          [
+            "",
+            "",
+            "Consider activity near " + best.to[0] + "-file.",
+            "Look at the piece on " + best.from + ".",
+            "Aim for " + best.to + ".",
+            "Try " + best.san + ". " + r.line,
+          ][hint],
+        );
+      })
+      .catch(() => {
+        if (!c.signal.aborted)
+          suggest("Hint unavailable. Check forcing moves first.");
+      });
+    return () => c.abort();
+  }, [m, paused]);
   const time = (s: Color) => (timed ? clock(remaining(now)[s]) : "Untimed");
   return (
     <Panel
@@ -309,10 +338,36 @@ function Game({ initial, theme, sound, profile, finish, again, leave }: Props) {
           onMove={(from, to, promotion) => move({ from, to, promotion })}
         />
       }
-      feedback={error || m.config.objective}
+      feedback={
+        error ||
+        (m.result
+          ? m.moves.length +
+            " half-moves · " +
+            (m.assisted ? "Assisted" : "Independent") +
+            " · " +
+            m.config.objective
+          : hint && !paused
+            ? "Hint " +
+              hint +
+              "/5 · " +
+              (hint === 1
+                ? "What checks, captures or threats are available?"
+                : suggestion || "Checking…")
+            : m.config.objective)
+      }
       actions={
         m.result ? (
           <>
+            {!!m.moves.length && (
+              <button
+                className="primary"
+                onClick={() =>
+                  review(m).catch(() => fail("Could not open Game Review."))
+                }
+              >
+                Review this game
+              </button>
+            )}
             <button onClick={again}>Rematch</button>
             <button onClick={leave}>New game</button>
           </>
@@ -328,6 +383,21 @@ function Game({ initial, theme, sound, profile, finish, again, leave }: Props) {
           </button>
         ) : (
           <>
+            {m.config.hints && (
+              <button
+                disabled={!mine || hint === 5}
+                onClick={() =>
+                  save({
+                    ...m,
+                    times: remaining(performance.now()),
+                    hint: hint + 1,
+                    assisted: true,
+                  })
+                }
+              >
+                {hint ? "Next hint" : "Hint"}
+              </button>
+            )}
             {m.config.takeback && (
               <button
                 disabled={m.moves.length < (mine ? 2 : 1)}

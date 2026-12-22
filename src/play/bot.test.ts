@@ -31,3 +31,21 @@ it("adjusts only after eligible games", () => {
   expect(updateProfile(p, m).level).toBe(3);
   expect(updateProfile(p, { ...m, assisted: true }).level).toBe(2);
 });
+import { exportGame } from "./handoff";
+it("round trips a black start with headers and side", () => {
+  const g = new Chess();
+  g.move("e4");
+  const record = exportGame({
+    id: "example",
+    at: 1234,
+    side: "b",
+    fen: g.fen(),
+    moves: ["c5", "Nf3"],
+    config: { minutes: 5, increment: 3 },
+    level: 2,
+    result: "0-1",
+  } as Match);
+  expect(record.headers.Black).toBe("You");
+  expect(record.headers.Result).toBe("0-1");
+  expect(record.headers.TimeControl).toBe("300+3");
+});
