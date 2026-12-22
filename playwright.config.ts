@@ -9,9 +9,9 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173",
     launchOptions: {
-      executablePath: existsSync("/usr/bin/chromium")
-        ? "/usr/bin/chromium"
-        : undefined,
+      executablePath: ["/usr/bin/chromium", "/usr/bin/google-chrome"].find(
+        existsSync,
+      ),
       args: ["--no-proxy-server"],
     },
     viewport: { width: 1366, height: 768 },

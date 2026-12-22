@@ -136,3 +136,57 @@ it("puts a due relearning step ahead of older ordinary reviews", () => {
   expect(daily(queue, at - 1).tasks[0].id).toBe("m2");
   expect(daily(queue, at).tasks[0].id).toBe("m1");
 });
+
+import { reviews } from "./director";
+import { switchUnit } from "./training";
+it("excludes Guided from mastery and failures in breakdown", () => {
+  const guided: RecordOfPlay = {
+    stage: "Guided",
+    id: "m1",
+    outcome: "assisted",
+    san: "d4",
+    at: now,
+    assisted: true,
+  };
+  const clean: RecordOfPlay = {
+    stage: "Independent",
+    id: "m1",
+    outcome: "clean",
+    san: "d4",
+    at: now + 1000,
+    assisted: false,
+  };
+  const t: Training = {
+    ...initial,
+    log: [clean, guided, { ...guided, outcome: "failed" }],
+  };
+  const center = breakdown(t, now + 2000)[0];
+  expect(center.mastery).toBe(100);
+  expect(center.assisted).toBe("Not measured");
+  expect(center.failures).toBe(0);
+});
+
+it("labels shared FSRS cards with the practiced Anti-London unit and backfills v4 cardKeys", () => {
+  const anti = switchUnit(migrate({ ...initial, stage: "Home" }, now), "anti");
+  const played = advance({ ...anti, stage: "Independent", played: "d5" }, now);
+  expect(played.due["qgd-m1"]).toBeDefined();
+  const list = reviews(played, now);
+  expect(list[0].task.id).toBe("anti-m1");
+  expect(list[0].label).toContain("Against the London");
+  expect(list[0].label).not.toContain("Queen's Gambit Declined");
+
+  const v4 = migrate(
+    {
+      ...initial,
+      version: 4,
+      stage: "Home",
+      log: [
+        { stage: "Independent", id: "m1", outcome: "clean", san: "d4", at: now },
+        { stage: "Quiz", id: "d5", outcome: "clean", san: "", at: now },
+      ],
+    },
+    now,
+  );
+  expect(v4.log[0].cardKey).toBe("m1");
+  expect(v4.log[1].cardKey).toBe("quiz:d5");
+});

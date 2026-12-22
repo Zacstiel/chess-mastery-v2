@@ -64,16 +64,27 @@ export default function TrainingView({
   sound: boolean;
 }) {
   const [state, setState] = useState<Training>();
+  const latestRef = useRef<Training | undefined>(undefined);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    loadTraining(initial, migrate).then(setState, () => {
-      setState(migrate(initial, Date.now()));
-      setError(true);
-    });
+    loadTraining(initial, migrate).then(
+      (loaded) => {
+        latestRef.current = loaded;
+        setState(loaded);
+      },
+      () => {
+        const fallback = migrate(initial, Date.now());
+        latestRef.current = fallback;
+        setState(fallback);
+        setError(true);
+      },
+    );
   }, []);
   function save(next: Training) {
-    const snapshot = { ...next, revision: (next.revision ?? 0) + 1 };
+    const base = latestRef.current?.revision ?? next.revision ?? 0;
+    const snapshot = { ...next, revision: base + 1 };
+    latestRef.current = snapshot;
     setState(snapshot);
     void commitTraining(snapshot).then(
       () => setError(false),
@@ -295,10 +306,20 @@ function Home({
           onSelect={(stage) => save(openStage(t, stage, Date.now()))}
         />
         {paused ? (
-          <button className="primary" onClick={resume}>
-            Resume {t.daily?.stage}
-            <ArrowRight size={18} />
-          </button>
+          <>
+            <button className="primary" onClick={resume}>
+              Resume {t.daily?.stage}
+              <ArrowRight size={18} />
+            </button>
+            <button
+              className="secondary"
+              onClick={() => save({ ...t, daily: undefined })}
+            >
+              {t.daily?.origin === "review"
+                ? "Dismiss paused review"
+                : "Dismiss paused session"}
+            </button>
+          </>
         ) : (
           <>
             <label className="budget">

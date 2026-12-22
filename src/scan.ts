@@ -41,10 +41,18 @@ export function scan(d: Drill, t: Training): Check[] {
   const safer =
     Object.keys(d.choices).find(
       (m) => m !== d.line[0] && d.choices[m].loss <= 65,
-    ) ?? d.line[0];
-  const line = new Chess(g.fen());
-  line.move(d.line[0]);
-  const alt = line.moves().find((m) => m !== d.line[1])!;
+    ) ??
+    Object.keys(d.choices)
+      .filter((m) => m !== d.line[0] && m !== bad)
+      .sort((a, b) => d.choices[a].loss - d.choices[b].loss)[0] ??
+    d.line[0];
+  const afterBad = new Chess(g.fen());
+  afterBad.move(bad);
+  const alt =
+    afterBad
+      .moves()
+      .find((m) => m !== reply && !m.includes("x") && !m.includes("+")) ??
+    afterBad.moves().find((m) => m !== reply)!;
   const questions: Check[] = [
     {
       prompt: checklist[0] + " Where did the piece land?",
@@ -92,13 +100,13 @@ export function scan(d: Drill, t: Training): Check[] {
     },
     {
       prompt:
-        checklist[6] + " Predict the coach line after " + d.line[0] + ".",
-      right: d.line[1],
+        checklist[6] +
+        " If you play " +
+        bad +
+        ", what is the opponent’s strongest reply?",
+      right: reply,
       wrong: alt,
-      why:
-        "The engine line begins " +
-        d.line.join(" ") +
-        ". Other replies may also work.",
+      why: "After " + bad + ", the opponent can reply with " + reply + ".",
     },
     bool(
       7,

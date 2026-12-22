@@ -48,12 +48,27 @@ export function loadTraining(
   });
 }
 
+export function createWriteQueue<T>(writer: (value: T) => Promise<void>) {
+  let chain: Promise<void> = Promise.resolve();
+  return (value: T) => {
+    const run = chain.then(() => writer(value));
+    chain = run.catch(() => {});
+    return run;
+  };
+}
+
 // The session, skill evidence and card updates share one atomic unit record.
-export function commitTraining(next: Training) {
+function commitTrainingRaw(next: Training) {
   return db.transaction("rw", progress, async () => {
     const current = await progress.get(next.lessonId);
     if ((current?.revision ?? 0) + 1 !== next.revision)
       throw Error("Another tab saved this session.");
     await progress.put(next);
   });
+}
+
+const enqueueTraining = createWriteQueue(commitTrainingRaw);
+
+export function commitTraining(next: Training) {
+  return enqueueTraining(next);
 }

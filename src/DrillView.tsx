@@ -3,7 +3,7 @@ import { strategy } from "./strategy";
 import { risk } from "./blunder";
 import ScanPanel from "./ScanPanel";
 import { scan } from "./scan";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Lightbulb } from "lucide-react";
 import { Chess } from "chess.js";
 import Board from "./Board";
@@ -71,11 +71,15 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
   const d = drills[path(t)[t.index]];
   const draft = t.draft ?? {};
   const info = item(d);
-  const started = useRef(performance.now());
   const update: Panel["update"] = (patch, state) =>
     save({ ...t, ...state, draft: { ...draft, ...patch } });
   const timed = d.module === "scenario" && d.n === 6;
-  const remaining = draft.remaining ?? 60;
+  const [remaining, setRemaining] = useState(draft.remaining ?? 60);
+  useEffect(() => {
+    setRemaining(draft.remaining ?? 60);
+  }, [d.id, draft.remaining]);
+  const activeSince = useRef(performance.now());
+  const elapsed = useRef(0);
   const answer = d.line[0];
   const solved = !!t.played && d.choices[t.played]?.loss <= 65;
   const finished = solved || draft.timedOut;
@@ -119,19 +123,53 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
         ? risk(d)
         : scan(d, t);
   const ready = (draft.checks ?? 0) >= questions.length;
+  const remainingRef = useRef(remaining);
+  remainingRef.current = remaining;
+  const updateRef = useRef(update);
+  updateRef.current = update;
+  useEffect(() => {
+    activeSince.current = performance.now();
+    elapsed.current = 0;
+    function visibility() {
+      if (document.hidden) {
+        elapsed.current += performance.now() - activeSince.current;
+        if (timed && !finished) {
+          updateRef.current({ remaining: remainingRef.current });
+        }
+      } else {
+        activeSince.current = performance.now();
+      }
+    }
+    document.addEventListener("visibilitychange", visibility);
+    return () => document.removeEventListener("visibilitychange", visibility);
+  }, [d.id, timed, finished]);
+  function responseTime() {
+    return (
+      t.seconds ??
+      Math.round(
+        (elapsed.current + performance.now() - activeSince.current) / 100,
+      ) / 10
+    );
+  }
   const clock = useRef<() => void>(() => {});
   clock.current = () => {
     if (document.hidden || finished) return;
-    update(
-      { remaining: remaining - 1, timedOut: remaining <= 1 },
-      remaining <= 1 ? { missed: true, played: "", seconds: 60 } : {},
-    );
+    const nextRemaining = remainingRef.current - 1;
+    if (nextRemaining <= 0) {
+      setRemaining(0);
+      updateRef.current(
+        { remaining: 0, timedOut: true },
+        { missed: true, played: "", seconds: 60 },
+      );
+      return;
+    }
+    setRemaining(nextRemaining);
   };
   useEffect(() => {
-    if (!timed) return;
+    if (!timed || finished) return;
     const id = setInterval(() => clock.current(), 1000);
     return () => clearInterval(id);
-  }, [timed]);
+  }, [timed, finished]);
   function move(from: string, to: string, promotion?: string) {
     if (!ready || showing) return false;
     const m = game
@@ -139,11 +177,11 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
       .find((v) => v.from === from && v.to === to && v.promotion === promotion);
     if (!m) return false;
     update(
-      {},
+      timed ? { remaining: remainingRef.current } : {},
       {
         played: m.san,
         missed: t.missed || d.choices[m.san].loss > 65,
-        seconds: t.seconds ?? (performance.now() - started.current) / 1000,
+        seconds: responseTime(),
       },
     );
     if (sound) playSound(m.san);
@@ -156,8 +194,16 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     return g;
   }, [game, t.played]);
   const last = t.index === t.tasks!.length - 1;
-  function leave() {
-    save(park(t));
+  function leave(extraDraft?: Partial<Draft>) {
+    const mergedDraft =
+      extraDraft || timed
+        ? {
+            ...draft,
+            ...(timed ? { remaining: remainingRef.current } : {}),
+            ...extraDraft,
+          }
+        : t.draft;
+    save(park({ ...t, draft: mergedDraft }));
     if (t.manual) location.hash = "train";
   }
   function next() {
@@ -181,7 +227,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     <main className="lesson drill">
       <section className="playarea">
         <div className="lessonhead">
-          <button onClick={leave}>
+          <button onClick={() => leave()}>
             <ArrowLeft size={16} />
             {t.manual ? "Train" : "Home"}
           </button>
@@ -189,7 +235,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
         </div>
         <div className="boardrow">
           <Board
-            key={d.id}
+            key={d.id + "-" + String(before)}
             theme={theme}
             game={shown}
             flipped={game.turn() === "b"}
@@ -210,7 +256,11 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           </div>
         </div>
         <div className="lessonfoot">
-          <span>{game.turn() === "b" ? "Black" : "White"} to move</span>
+          <span>
+            {t.played
+              ? "Played · " + t.played
+              : (game.turn() === "b" ? "Black" : "White") + " to move"}
+          </span>
           <span>
             {timed
               ? remaining + "s remaining"
@@ -218,7 +268,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           </span>
         </div>
       </section>
-      <section className="lessonpanel">
+      <section className={"lessonpanel" + (showing ? " responded" : "")}>
         <div className="row">
           <span className="kicker">
             {t.manual

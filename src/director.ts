@@ -105,7 +105,10 @@ const avg = (values: number[]) =>
   values.length ? values.reduce((sum, n) => sum + n, 0) / values.length : null;
 export function breakdown(t: Training, now: number) {
   return graph.map((item) => {
-    const log = t.log.filter((a) => belongs(item, a.id) && a.stage !== "Learn");
+    const log = t.log.filter(
+      (a) =>
+        belongs(item, a.id) && a.stage !== "Learn" && a.stage !== "Guided",
+    );
     const recall = log.filter((a) => !a.firstTransfer);
     const assisted = recall.filter(
       (a) => a.assisted ?? a.outcome === "assisted",
@@ -145,6 +148,20 @@ export function breakdown(t: Training, now: number) {
     };
   });
 }
+function entryCardKey(entry: RecordOfPlay) {
+  return (
+    entry.cardKey ??
+    (entry.stage === "Quiz"
+      ? "quiz:" + entry.id
+      : (sharedCards.get(entry.id) ?? entry.id))
+  );
+}
+function resolveLessonId(t: Training, key: string) {
+  const current = activeUnit(t);
+  const matching = t.log.filter((a) => entryCardKey(a) === key);
+  const inActive = matching.findLast((a) => !drills[a.id] && unitFor(a.id) === current);
+  return inActive?.id ?? matching.at(-1)?.id ?? key.replace("quiz:", "");
+}
 export function reviews(t: Training, now = Date.now()) {
   return Object.entries(t.due)
     .sort(([, a], [, b]) => {
@@ -153,13 +170,14 @@ export function reviews(t: Training, now = Date.now()) {
       return Number(relearning(b)) - Number(relearning(a)) || a.dueAt - b.dueAt;
     })
     .map(([key, card]) => {
-      const id = key.replace("quiz:", "");
-      if (drills[id])
+      const rawId = key.replace("quiz:", "");
+      if (drills[rawId])
         return {
-          task: { stage: "Trainer", id } as Task,
-          label: item(drills[id]).title + " · " + (drills[id].i + 1),
+          task: { stage: "Trainer", id: rawId } as Task,
+          label: item(drills[rawId]).title + " · " + (drills[rawId].i + 1),
           dueAt: card.dueAt,
         };
+      const id = resolveLessonId(t, key);
       const stage = key.startsWith("quiz:") ? "Quiz" : "Review";
       const step = id.split("-").at(-1)!;
       const unit = step.startsWith("m")
@@ -239,7 +257,7 @@ export function daily(t: Training, now: number) {
       if (t.due[key]?.dueAt <= now)
         add({
           stage: key.startsWith("quiz:") ? "Quiz" : "Review",
-          id: key.replace("quiz:", ""),
+          id: missed.id,
         });
     }
   }

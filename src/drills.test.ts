@@ -57,6 +57,14 @@ it("fades thinking prompts after independent successes", () => {
       expect(q.every((a) => a.right && a.wrong && a.right !== a.wrong)).toBe(
         true,
       );
+      if (size === 8) {
+        for (const check of [q[5], q[6]]) {
+          const text = [check.prompt, check.right, check.wrong, check.why].join(
+            " ",
+          );
+          expect(text.split(/[^A-Za-z0-9+#=-]+/)).not.toContain(row.line[0]);
+        }
+      }
     }
   }
 });

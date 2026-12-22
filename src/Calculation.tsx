@@ -3,11 +3,21 @@ import { Chess } from "chess.js";
 import { ArrowLeft } from "lucide-react";
 import Board from "./Board";
 import Coach from "./Coach";
-import { assess, promotion, splitSAN, variation } from "./variation";
+import {
+  VariationError,
+  assess,
+  formatLine,
+  promotion,
+  sanToTokens,
+  splitSAN,
+  tokensToSAN,
+  variation,
+} from "./variation";
+import type { Draft } from "./drills";
 import type { Panel } from "./DrillView";
 
 type Props = Panel & {
-  leave: () => void;
+  leave: (extraDraft?: Partial<Draft>) => void;
   next: () => void;
   theme: number;
   hints: string[];
@@ -27,16 +37,46 @@ export default function Calculation({
   last,
 }: Props) {
   const typed = draft.input === "san",
-    tokens = draft.tokens ?? [],
-    entered = typed ? splitSAN(draft.san ?? "") : tokens;
+    tokens = draft.tokens ?? [];
+  const [sanText, setSanText] = useState(draft.san ?? "");
+  const debounce = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (debounce.current === undefined) setSanText(draft.san ?? "");
+  }, [d.id, draft.san]);
+  useEffect(
+    () => () => {
+      if (debounce.current !== undefined) clearTimeout(debounce.current);
+    },
+    [],
+  );
+  const entered = typed ? splitSAN(sanText) : tokens;
   const size = d.line.length,
     done = !!draft.result,
     black = d.side === "b";
+  const startPly = d.moves.length;
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [model, setModel] = useState(false);
   const [step, seek] = useState(size);
-  const started = useRef(performance.now());
+  const activeSince = useRef(performance.now());
+  const elapsed = useRef(0);
+  useEffect(() => {
+    activeSince.current = performance.now();
+    elapsed.current = 0;
+    function visibility() {
+      if (document.hidden)
+        elapsed.current += performance.now() - activeSince.current;
+      else activeSince.current = performance.now();
+    }
+    document.addEventListener("visibilitychange", visibility);
+    return () => document.removeEventListener("visibilitychange", visibility);
+  }, [d.id]);
+  function clearDebounce() {
+    if (debounce.current !== undefined) {
+      clearTimeout(debounce.current);
+      debounce.current = undefined;
+    }
+  }
   const abort = useRef(new AbortController());
   useEffect(() => {
     const c = new AbortController();
@@ -55,7 +95,14 @@ export default function Calculation({
   const replay = done ? variation(d.fen, model ? d.line : entered) : null;
   const game = replay ? new Chess(replay.boards[step]) : staticGame;
   function append(token: string) {
-    update({ tokens: [...tokens, token], promo: undefined, source: undefined });
+    clearDebounce();
+    const nextTokens = [...tokens, token];
+    update({
+      tokens: nextTokens,
+      san: tokensToSAN(d.fen, nextTokens, startPly),
+      promo: undefined,
+      source: undefined,
+    });
     setMessage("");
   }
   function pick(square: string) {
@@ -72,34 +119,94 @@ export default function Calculation({
     append(from + square);
   }
   function edit(clear: boolean) {
-    const list = clear
-      ? []
-      : draft.source || draft.promo
-        ? entered
-        : entered.slice(0, -1);
+    clearDebounce();
     setMessage("");
-    update({
-      tokens: typed ? [] : list,
-      san: typed ? list.join(" ") : "",
-      source: undefined,
-      promo: undefined,
-    });
+    if (clear) {
+      setSanText("");
+      update({ tokens: [], san: "", source: undefined, promo: undefined });
+      return;
+    }
+    if (!typed && (draft.source || draft.promo)) {
+      update({ source: undefined, promo: undefined });
+      return;
+    }
+    const list = entered.slice(0, -1);
+    if (typed) {
+      const converted = sanToTokens(d.fen, list);
+      const nextSan = formatLine(list, startPly);
+      setSanText(nextSan);
+      update({
+        tokens: converted.tokens,
+        san: nextSan,
+        source: undefined,
+        promo: undefined,
+      });
+    } else {
+      const nextSan = tokensToSAN(d.fen, list, startPly);
+      setSanText(nextSan);
+      update({
+        tokens: list,
+        san: nextSan,
+        source: undefined,
+        promo: undefined,
+      });
+    }
+  }
+  function toggleInput() {
+    clearDebounce();
+    setMessage("");
+    if (typed) {
+      const converted = sanToTokens(d.fen, splitSAN(sanText));
+      update({
+        input: "tap",
+        tokens: converted.tokens,
+        san: sanText,
+        source: undefined,
+        promo: undefined,
+      });
+      if (converted.failedToken) {
+        setMessage(
+          `Could not convert "${converted.failedToken}" to board taps.`,
+        );
+      }
+    } else {
+      const converted = tokensToSAN(d.fen, tokens, startPly);
+      setSanText(converted);
+      update({
+        input: "san",
+        san: converted,
+        source: undefined,
+        promo: undefined,
+      });
+    }
   }
   async function submit() {
     if (entered.length !== size || busy) return;
+    clearDebounce();
     let result: ReturnType<typeof variation>;
     try {
       result = variation(d.fen, entered);
-    } catch {
+    } catch (err) {
+      if (err instanceof VariationError && err.kind === "syntax") {
+        setMessage(
+          err.message.startsWith("Ambiguous")
+            ? err.message
+            : `Invalid notation "${err.token}". Check the SAN format (for example O-O, Bxf7+, or e8=Q) and try again.`,
+        );
+        return;
+      }
       setMessage(
         "That line contains an illegal move. Check the move order and try again.",
       );
-      update({}, { missed: true });
+      update(typed ? { san: sanText } : {}, { missed: true });
       return;
     }
     const san = result.sans.join(" ");
     const exact = san === d.line.join(" ");
-    const seconds = (performance.now() - started.current) / 1000;
+    const seconds =
+      Math.round(
+        (elapsed.current + performance.now() - activeSince.current) / 100,
+      ) / 10;
     let mistake = -1;
     if (!exact) {
       setBusy(true);
@@ -119,6 +226,7 @@ export default function Calculation({
     }
     update(
       {
+        san: typed ? sanText : tokensToSAN(d.fen, tokens, startPly),
         result: exact
           ? "Correct"
           : mistake < 0
@@ -129,11 +237,26 @@ export default function Calculation({
       { played: san, seconds, missed: t.missed || mistake >= 0 },
     );
   }
+  const formattedCoach = formatLine(d.line, startPly);
+  const formattedPrediction = draft.prediction
+    ? formatLine(draft.prediction.split(" "), startPly)
+    : "";
+  const formattedCoords = tokens.length
+    ? formatLine(
+        tokens.map((s) => s.slice(0, 2) + "–" + s.slice(2)),
+        startPly,
+      )
+    : "";
   return (
     <main className="lesson drill calc">
       <section className="playarea">
         <div className="lessonhead">
-          <button onClick={leave}>
+          <button
+            onClick={() => {
+              clearDebounce();
+              leave(typed ? { san: sanText } : undefined);
+            }}
+          >
             <ArrowLeft size={16} />
             {t.manual ? "Train" : "Home"}
           </button>
@@ -206,7 +329,7 @@ export default function Calculation({
             <>
               <h1>{draft.result}</h1>
               <div className="compare">
-                {[draft.prediction, d.line.join(" ")].map((value, i) => (
+                {[formattedPrediction, formattedCoach].map((value, i) => (
                   <button
                     key={i}
                     aria-pressed={model === !!i}
@@ -224,7 +347,7 @@ export default function Calculation({
                   Next ply
                 </button>
               </div>
-              <Coach san={d.line.join(" ")} note={note} />
+              <Coach san={formattedCoach} note={note} />
             </>
           ) : (
             <>
@@ -239,18 +362,22 @@ export default function Calculation({
                   autoFocus
                   aria-label="SAN variation"
                   placeholder="Enter SAN"
-                  value={draft.san ?? ""}
+                  value={sanText}
                   disabled={busy}
                   onChange={(e) => {
+                    const value = e.target.value;
                     setMessage("");
-                    update({ san: e.target.value });
+                    setSanText(value);
+                    clearDebounce();
+                    debounce.current = window.setTimeout(() => {
+                      debounce.current = undefined;
+                      update({ san: value });
+                    }, 350);
                   }}
                 />
               ) : (
                 <output aria-live="polite">
-                  {tokens
-                    .map((s) => s.slice(0, 2) + "–" + s.slice(2))
-                    .join("  ") || (!draft.source ? "Your line" : "")}{" "}
+                  {formattedCoords || (!draft.source ? "Your line" : "")}{" "}
                   {draft.source && draft.source + "–…"}
                 </output>
               )}
@@ -270,17 +397,7 @@ export default function Calculation({
                 <button disabled={busy} onClick={() => edit(true)}>
                   Clear
                 </button>
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    setMessage("");
-                    update({
-                      input: typed ? "tap" : "san",
-                      source: undefined,
-                      promo: undefined,
-                    });
-                  }}
-                >
+                <button disabled={busy} onClick={toggleInput}>
                   {typed ? "Tap board" : "Type SAN"}
                 </button>
               </div>
@@ -288,7 +405,7 @@ export default function Calculation({
               {t.hint > 0 && (
                 <p role="status">
                   Hint {t.hint} of 5 ·{" "}
-                  {t.hint === 5 ? d.line.join(" ") : hints[t.hint - 1]}
+                  {t.hint === 5 ? formattedCoach : hints[t.hint - 1]}
                 </p>
               )}
             </>

@@ -7,13 +7,25 @@ export type Score = {
   mate: boolean;
   line: string;
 };
-export function parseInfo(fen: string, message: string): Score | null {
+export function parseInfo(
+  fen: string,
+  message: string,
+  allowBound = false,
+): Score | null {
   const score = message.match(/score (cp|mate) (-?\d+)/);
   const depth = message.match(/depth (\d+)/);
   const variation = message.split(" pv ")[1];
-  if (!score || !depth || !variation || /bound/.test(message)) return null;
+  if (!score || !depth) return null;
+  if (!allowBound && /\b(upper|lower)bound\b/.test(message)) return null;
   const game = new Chess(fen);
-  const value = Number(score[2]) * (game.turn() === "w" ? 1 : -1);
+  const raw = Number(score[2]);
+  const value = raw * (game.turn() === "w" ? 1 : -1);
+  if (!variation) {
+    if (score[1] === "mate" && raw === 0) {
+      return { depth: Number(depth[1]), value: 0, mate: true, line: "" };
+    }
+    return null;
+  }
   const line = [];
   try {
     for (const move of variation.trim().split(/\s+/).slice(0, 4)) {

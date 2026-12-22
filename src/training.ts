@@ -455,7 +455,11 @@ export function advance(t: Training, now: number): Training {
       const recent = t.log
         .filter(
           (a) =>
-            a.cardKey === cardKey && !["Learn", "Guided"].includes(a.stage),
+            (a.cardKey ??
+              (a.stage === "Quiz"
+                ? "quiz:" + a.id
+                : (sharedCards.get(a.id) ?? a.id))) === cardKey &&
+            !["Learn", "Guided"].includes(a.stage),
         )
         .slice(-2);
       const easy =
@@ -500,15 +504,31 @@ export function advance(t: Training, now: number): Training {
   return resetStep(next, stages[index + 1]);
 }
 
+function backfillLog(log: RecordOfPlay[]): RecordOfPlay[] {
+  return log.map((entry) =>
+    entry.cardKey
+      ? entry
+      : {
+          ...entry,
+          cardKey:
+            entry.stage === "Quiz"
+              ? "quiz:" + entry.id
+              : (sharedCards.get(entry.id) ?? entry.id),
+        },
+  );
+}
+
 // Preserve the original deadline even when Phase 3 did not record enough attempts to estimate memory.
 export function migrate(saved: Training, now: number): Training {
   if (saved.version === 6) return saved;
-  if (saved.version === 5) return { ...saved, version: 6 };
-  if (saved.version === 4) return { ...saved, version: 6, unitId: firstUnit };
+  const log = backfillLog(saved.log);
+  if (saved.version === 5) return { ...saved, log, version: 6 };
+  if (saved.version === 4)
+    return { ...saved, log, version: 6, unitId: firstUnit };
   const due: Training["due"] = {};
   for (const [id, legacy] of Object.entries(saved.due)) {
     let card: ReviewCard | undefined;
-    for (const event of saved.log.filter(
+    for (const event of log.filter(
       (x) => x.id === id && !["Learn", "Guided", "Quiz"].includes(x.stage),
     )) {
       if (!card || event.at >= card.dueAt || event.outcome === "failed")
@@ -523,6 +543,7 @@ export function migrate(saved: Training, now: number): Training {
   }
   return {
     ...saved,
+    log,
     due,
     version: 6,
     unitId: firstUnit,

@@ -17,13 +17,6 @@
 .drill .lessonbody .coach__move {
   display: block;
 }
-.train-link {
-  margin-left: auto;
-  text-decoration: none;
-  color: var(--accent);
-  padding: 10px 6px;
-  margin-block: -10px;
-}
 .scan .answers {
   grid-template-columns: 1fr 1fr;
   gap: 8px;

@@ -371,7 +371,8 @@ progress::-webkit-progress-value {
     padding: 14px;
   }
 }
-.academy-link {
+.academy-link,
+.train-link {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -382,7 +383,8 @@ progress::-webkit-progress-value {
   color: var(--accent);
   text-decoration: none;
 }
-.academy-link:hover {
+.academy-link:hover,
+.train-link:hover {
   text-decoration: underline;
 }
 .lessonhead span:last-child {
