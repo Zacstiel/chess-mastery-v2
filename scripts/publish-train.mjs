@@ -1,0 +1,88 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { replay, taught, key, fork } from "./drill-source.mjs";
+const modules = [
+  "scenario",
+  "thinking",
+  "blunder",
+  "positional",
+  "calculation",
+];
+const seen = new Set(taught);
+const approved = {};
+for (const name of modules) {
+  if (process.argv[2] && process.argv[2] !== name) continue;
+  const out = [];
+  for (let n = 0; n < 8; n++) {
+    const group = JSON.parse(
+      readFileSync("node_modules/.cache/drills/" + name + n + ".checked.json"),
+    );
+    if (group.length !== (name === "scenario" ? 5 : 1)) throw Error(name + n);
+    for (const [i, row] of group.entries()) {
+      const { moves, line, side, id, choices, targets } = row;
+      const g = replay(moves);
+      if (
+        id !== name + "-" + n + "-" + i ||
+        g.turn() !== side ||
+        key(g) !== row.fen ||
+        seen.has(row.fen)
+      )
+        throw Error("Invalid or duplicate " + id);
+      seen.add(row.fen);
+      if (
+        i &&
+        moves.join(" ") !==
+          [...group[i - 1].moves, ...group[i - 1].line].join(" ")
+      )
+        throw Error("Broken transition " + id);
+      if (
+        !choices[line[0]] ||
+        choices[line[0]].loss > 65 ||
+        choices[line[0]].reply !== line[1]
+      )
+        throw Error("Line mismatch " + id);
+      for (const san of g.moves()) {
+        const choice = choices[san];
+        if (!Number.isFinite(choice.loss) || choice.loss < 0)
+          throw Error(id + " " + san);
+        g.move(san, { strict: true });
+        const response = g.move(choice.reply, { strict: true });
+        if ((response.captured ?? null) !== choice.capture) throw Error(id);
+        g.undo();
+        g.undo();
+      }
+      const m = g.move(line[0], { strict: true });
+      if (fork(g, m).join() !== targets.join()) throw Error(id);
+      if (name === "blunder") {
+        if (n < 2 && (!m.captured || g.isAttacked(m.to, g.turn())))
+          throw Error("Not loose " + id);
+        if ((n === 2 || n === 3) && (m.piece !== "n" || targets.length < 2))
+          throw Error("Not fork " + id);
+        if ((n === 4 || n === 5) && !g.isCheck()) throw Error("Missing check");
+        if (n >= 6 && !m.captured) throw Error("Missing recapture");
+      }
+      if (
+        name === "scenario" &&
+        n === 7 &&
+        i === 0 &&
+        (m.captured ||
+          g.isCheck() ||
+          Object.values(choices).filter((c) => c.loss <= 65).length < 2)
+      )
+        throw Error("Not a quiet choice");
+      for (const san of line.slice(1)) g.move(san, { strict: true });
+      out.push(row);
+    }
+  }
+  approved[name] = out;
+}
+for (const [name, out] of Object.entries(approved)) {
+  console.log(
+    name,
+    out.length,
+    out.reduce((n, r) => n + Object.keys(r.choices).length, 0),
+  );
+  writeFileSync(
+    "src/drills-" + name + ".json",
+    JSON.stringify(out, null, 2) + "\n",
+  );
+}

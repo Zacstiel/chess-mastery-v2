@@ -1,3 +1,4 @@
+import { drills, type Draft } from "./drills";
 import { install } from "./content";
 import { Chess } from "chess.js";
 import { notes } from "./notes";
@@ -29,6 +30,7 @@ export type Stage =
   | "Home"
   | "Review"
   | "Transfer"
+  | "Trainer"
   | "Summary";
 export const prompts: Record<
   string,
@@ -156,12 +158,15 @@ type Cursor = Pick<
   | "queue"
   | "start"
   | "startedAt"
+  | "draft"
   | "origin"
   | "tasks"
   | "seconds"
 >;
 export type Task = { stage: Stage; id: string };
 export type Training = {
+  draft?: Draft;
+  drillBookmarks?: Record<string, Cursor>;
   unitId?: string;
   parked?: Record<
     string,
@@ -346,6 +351,7 @@ export function resetStep(t: Training, stage: Stage, index = 0): Training {
     stage,
     index,
     seconds: undefined,
+    draft: undefined,
     played: "",
     hint: 0,
     missed: false,
@@ -365,6 +371,7 @@ function cursor(t: Training): Cursor {
     startedAt,
     tasks,
     origin,
+    draft,
     seconds,
   } = t;
   return {
@@ -379,10 +386,20 @@ function cursor(t: Training): Cursor {
     startedAt,
     tasks,
     origin,
+    draft,
     seconds,
   };
 }
 export function park(t: Training): Training {
+  if (t.stage === "Trainer" && t.manual) {
+    const module = drills[path(t)[t.index]].module;
+    return {
+      ...resetStep(t, "Home"),
+      tasks: undefined,
+      manual: false,
+      drillBookmarks: { ...t.drillBookmarks, [module]: cursor(t) },
+    };
+  }
   const saved = t.manual
     ? { bookmarks: { ...t.bookmarks, [t.stage]: cursor(t) } }
     : { daily: t.daily ?? cursor(t) };
@@ -458,6 +475,16 @@ export function advance(t: Training, now: number): Training {
   if (t.tasks?.length) {
     const following = t.tasks[t.index + 1];
     if (following) return resetStep(next, following.stage, t.index + 1);
+    if (t.manual && t.stage === "Trainer") {
+      const drillBookmarks = { ...t.drillBookmarks };
+      delete drillBookmarks[drills[id].module];
+      return {
+        ...resetStep(next, "Home"),
+        manual: false,
+        tasks: undefined,
+        drillBookmarks,
+      };
+    }
     return { ...resetStep(next, "Summary"), tasks: undefined };
   }
   if (t.index + 1 < ids.length) return resetStep(next, t.stage, t.index + 1);
@@ -475,8 +502,9 @@ export function advance(t: Training, now: number): Training {
 
 // Preserve the original deadline even when Phase 3 did not record enough attempts to estimate memory.
 export function migrate(saved: Training, now: number): Training {
-  if (saved.version === 5) return saved;
-  if (saved.version === 4) return { ...saved, version: 5, unitId: firstUnit };
+  if (saved.version === 6) return saved;
+  if (saved.version === 5) return { ...saved, version: 6 };
+  if (saved.version === 4) return { ...saved, version: 6, unitId: firstUnit };
   const due: Training["due"] = {};
   for (const [id, legacy] of Object.entries(saved.due)) {
     let card: ReviewCard | undefined;
@@ -496,7 +524,7 @@ export function migrate(saved: Training, now: number): Training {
   return {
     ...saved,
     due,
-    version: 5,
+    version: 6,
     unitId: firstUnit,
     plan: { goal: "Opening recall", days: 30, started: now },
   };
