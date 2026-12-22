@@ -1,3 +1,5 @@
+import ScanPanel from "./ScanPanel";
+import { scan } from "./scan";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Lightbulb } from "lucide-react";
 import { Chess } from "chess.js";
@@ -100,7 +102,8 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     "Play " + answer + ". " + info.goal,
   ];
   const panel = { d, t, draft, update };
-  const ready = true;
+  const questions = scan(d, t);
+  const ready = (draft.checks ?? 0) >= questions.length;
   const clock = useRef<() => void>(() => {});
   clock.current = () => {
     if (document.hidden || finished) return;
@@ -231,6 +234,9 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           ) : (
             <>
               {d.module === "scenario" && <p>{plans[d.n]}</p>}
+              {d.module === "thinking" && (
+                <ScanPanel {...panel} questions={questions} />
+              )}
               {t.hint > 0 && (
                 <p className="cue" role="status">
                   Hint {t.hint} of 5 · {hints[t.hint - 1]}

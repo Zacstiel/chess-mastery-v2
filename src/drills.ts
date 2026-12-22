@@ -1,3 +1,4 @@
+import thinking from "./drills-thinking.json" with { type: "json" };
 import scenario from "./drills-scenario.json" with { type: "json" };
 import { drillCopy } from "./drillCopy";
 import type { Training, Task } from "./training";
@@ -30,7 +31,7 @@ export type Draft = {
   promo?: string;
   prediction?: string;
 };
-const bank: Drill[] = [...scenario].map((d) => ({
+const bank: Drill[] = [...scenario, ...thinking].map((d) => ({
   ...d,
   choices: Object.fromEntries(
     Object.entries(d.choices).filter(([, value]) => value),

@@ -37,3 +37,26 @@ it("completes each drill with separate review cards", () => {
     }
   }
 });
+import { scan } from "./scan";
+it("fades thinking prompts after independent successes", () => {
+  const d = drills["thinking-0-0"];
+  const good = advance(
+    { ...beginDrill(home, "thinking"), played: d.line[0] },
+    now,
+  ).log[0];
+  for (const [count, size] of [
+    [0, 8],
+    [2, 3],
+    [4, 0],
+  ]) {
+    for (const row of Object.values(drills).filter(
+      (a) => a.module === "thinking",
+    )) {
+      const q = scan(row, { ...home, log: Array(count).fill(good) });
+      expect(q).toHaveLength(size);
+      expect(q.every((a) => a.right && a.wrong && a.right !== a.wrong)).toBe(
+        true,
+      );
+    }
+  }
+});

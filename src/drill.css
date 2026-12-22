@@ -24,3 +24,5 @@
   padding: 10px 6px;
   margin-block: -10px;
 }
+.scan .answers {grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.scan .answers button{padding:10px;text-align:center;line-height:1.25}

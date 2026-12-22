@@ -1,0 +1,1669 @@
+[
+  {
+    "id": "thinking-0-0",
+    "module": "thinking",
+    "n": 0,
+    "i": 0,
+    "moves": [
+      "d4",
+      "d5",
+      "Bf4",
+      "Nf6",
+      "e3",
+      "e6",
+      "Nf3",
+      "c5",
+      "c3",
+      "Nc6",
+      "Nbd2",
+      "Be7",
+      "Bd3",
+      "O-O",
+      "O-O",
+      "b6",
+      "Ne5",
+      "Nxe5",
+      "dxe5",
+      "Nd7",
+      "a4"
+    ],
+    "side": "b",
+    "line": [
+      "c4",
+      "Bc2"
+    ],
+    "targets": [
+      "d3"
+    ],
+    "fen": "r1bq1rk1/p2nbppp/1p2p3/2ppP3/P4B2/2PBP3/1P1N1PPP/R2Q1RK1 b - -",
+    "choices": {
+      "Rb8": {
+        "loss": 52,
+        "reply": "Qh5",
+        "capture": null
+      },
+      "Bb7": {
+        "loss": 37,
+        "reply": "Qg4",
+        "capture": null
+      },
+      "Ba6": {
+        "loss": 339,
+        "reply": "Bxa6",
+        "capture": "b"
+      },
+      "Qe8": {
+        "loss": 48,
+        "reply": "e4",
+        "capture": null
+      },
+      "Qc7": {
+        "loss": 14,
+        "reply": "Nf3",
+        "capture": null
+      },
+      "Re8": {
+        "loss": 27,
+        "reply": "Qh5",
+        "capture": null
+      },
+      "Kh8": {
+        "loss": 19,
+        "reply": "Qg4",
+        "capture": null
+      },
+      "a6": {
+        "loss": 24,
+        "reply": "e4",
+        "capture": null
+      },
+      "a5": {
+        "loss": 18,
+        "reply": "c4",
+        "capture": null
+      },
+      "Nb8": {
+        "loss": 53,
+        "reply": "Qg4",
+        "capture": null
+      },
+      "Nf6": {
+        "loss": 350,
+        "reply": "exf6",
+        "capture": "n"
+      },
+      "Nxe5": {
+        "loss": 326,
+        "reply": "Bxe5",
+        "capture": "n"
+      },
+      "Bf6": {
+        "loss": 397,
+        "reply": "exf6",
+        "capture": "b"
+      },
+      "Bg5": {
+        "loss": 71,
+        "reply": "Qh5",
+        "capture": null
+      },
+      "Bh4": {
+        "loss": 80,
+        "reply": "Qh5",
+        "capture": null
+      },
+      "Bd6": {
+        "loss": 430,
+        "reply": "exd6",
+        "capture": "b"
+      },
+      "f6": {
+        "loss": 6,
+        "reply": "exf6",
+        "capture": "p"
+      },
+      "f5": {
+        "loss": 21,
+        "reply": "exf6",
+        "capture": "p"
+      },
+      "g6": {
+        "loss": 37,
+        "reply": "e4",
+        "capture": null
+      },
+      "g5": {
+        "loss": 237,
+        "reply": "Qh5",
+        "capture": null
+      },
+      "h6": {
+        "loss": 31,
+        "reply": "Qg4",
+        "capture": null
+      },
+      "h5": {
+        "loss": 176,
+        "reply": "Qxh5",
+        "capture": "p"
+      },
+      "b5": {
+        "loss": 89,
+        "reply": "axb5",
+        "capture": "p"
+      },
+      "c4": {
+        "loss": 1,
+        "reply": "Bc2",
+        "capture": null
+      },
+      "d4": {
+        "loss": 132,
+        "reply": "cxd4",
+        "capture": "p"
+      }
+    }
+  },
+  {
+    "id": "thinking-1-0",
+    "module": "thinking",
+    "n": 1,
+    "i": 0,
+    "moves": [
+      "d4",
+      "d5",
+      "c4",
+      "e6",
+      "Nc3",
+      "Nf6",
+      "Bg5",
+      "Be7",
+      "e3",
+      "O-O",
+      "Nf3",
+      "Nbd7",
+      "Rc1",
+      "Re8"
+    ],
+    "side": "w",
+    "line": [
+      "Bd3",
+      "dxc4"
+    ],
+    "targets": [],
+    "fen": "r1bqr1k1/pppnbppp/4pn2/3p2B1/2PP4/2N1PN2/PP3PPP/2RQKB1R w K -",
+    "choices": {
+      "Bxf6": {
+        "loss": 14,
+        "reply": "Nxf6",
+        "capture": "b"
+      },
+      "Bh6": {
+        "loss": 345,
+        "reply": "gxh6",
+        "capture": "b"
+      },
+      "Bh4": {
+        "loss": 0,
+        "reply": "a6",
+        "capture": null
+      },
+      "Bf4": {
+        "loss": 12,
+        "reply": "c5",
+        "capture": null
+      },
+      "c5": {
+        "loss": 16,
+        "reply": "c6",
+        "capture": null
+      },
+      "cxd5": {
+        "loss": 6,
+        "reply": "exd5",
+        "capture": "p"
+      },
+      "Na4": {
+        "loss": 37,
+        "reply": "c5",
+        "capture": null
+      },
+      "Nb5": {
+        "loss": 60,
+        "reply": "a6",
+        "capture": null
+      },
+      "Nxd5": {
+        "loss": 375,
+        "reply": "exd5",
+        "capture": "n"
+      },
+      "Ne4": {
+        "loss": 485,
+        "reply": "dxe4",
+        "capture": "n"
+      },
+      "Ne2": {
+        "loss": 55,
+        "reply": "c5",
+        "capture": null
+      },
+      "Nb1": {
+        "loss": 45,
+        "reply": "e5",
+        "capture": null
+      },
+      "e4": {
+        "loss": 179,
+        "reply": "dxe4",
+        "capture": "p"
+      },
+      "Ne5": {
+        "loss": 10,
+        "reply": "c5",
+        "capture": null
+      },
+      "Nh4": {
+        "loss": 53,
+        "reply": "h6",
+        "capture": null
+      },
+      "Ng1": {
+        "loss": 55,
+        "reply": "c5",
+        "capture": null
+      },
+      "Nd2": {
+        "loss": 23,
+        "reply": "c6",
+        "capture": null
+      },
+      "a3": {
+        "loss": 0,
+        "reply": "c6",
+        "capture": null
+      },
+      "a4": {
+        "loss": 14,
+        "reply": "h6",
+        "capture": null
+      },
+      "b3": {
+        "loss": 28,
+        "reply": "c6",
+        "capture": null
+      },
+      "b4": {
+        "loss": 123,
+        "reply": "Bxb4",
+        "capture": "p"
+      },
+      "g3": {
+        "loss": 34,
+        "reply": "c6",
+        "capture": null
+      },
+      "g4": {
+        "loss": 80,
+        "reply": "Nxg4",
+        "capture": "p"
+      },
+      "h3": {
+        "loss": 0,
+        "reply": "h6",
+        "capture": null
+      },
+      "h4": {
+        "loss": 8,
+        "reply": "h6",
+        "capture": null
+      },
+      "Rc2": {
+        "loss": 0,
+        "reply": "c6",
+        "capture": null
+      },
+      "Rb1": {
+        "loss": 37,
+        "reply": "h6",
+        "capture": null
+      },
+      "Ra1": {
+        "loss": 40,
+        "reply": "h6",
+        "capture": null
+      },
+      "Qc2": {
+        "loss": 0,
+        "reply": "c6",
+        "capture": null
+      },
+      "Qb3": {
+        "loss": 27,
+        "reply": "h6",
+        "capture": null
+      },
+      "Qa4": {
+        "loss": 24,
+        "reply": "h6",
+        "capture": null
+      },
+      "Qd2": {
+        "loss": 15,
+        "reply": "h6",
+        "capture": null
+      },
+      "Qd3": {
+        "loss": 19,
+        "reply": "c5",
+        "capture": null
+      },
+      "Qe2": {
+        "loss": 39,
+        "reply": "h6",
+        "capture": null
+      },
+      "Kd2": {
+        "loss": 186,
+        "reply": "Ne4+",
+        "capture": null
+      },
+      "Ke2": {
+        "loss": 76,
+        "reply": "c5",
+        "capture": null
+      },
+      "Be2": {
+        "loss": 0,
+        "reply": "dxc4",
+        "capture": "p"
+      },
+      "Bd3": {
+        "loss": 0,
+        "reply": "dxc4",
+        "capture": "p"
+      },
+      "Rg1": {
+        "loss": 60,
+        "reply": "c5",
+        "capture": null
+      }
+    }
+  },
+  {
+    "id": "thinking-2-0",
+    "module": "thinking",
+    "n": 2,
+    "i": 0,
+    "moves": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "d3",
+      "Nf6",
+      "O-O",
+      "d6",
+      "c3",
+      "O-O",
+      "Nh4"
+    ],
+    "side": "b",
+    "line": [
+      "Nxe4",
+      "dxe4"
+    ],
+    "targets": [],
+    "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P2N/2PP4/PP3PPP/RNBQ1RK1 b - -",
+    "choices": {
+      "Rb8": {
+        "loss": 149,
+        "reply": "b4",
+        "capture": null
+      },
+      "Bd7": {
+        "loss": 169,
+        "reply": "b4",
+        "capture": null
+      },
+      "Be6": {
+        "loss": 178,
+        "reply": "Bxe6",
+        "capture": "b"
+      },
+      "Bf5": {
+        "loss": 640,
+        "reply": "Nxf5",
+        "capture": "b"
+      },
+      "Bg4": {
+        "loss": 124,
+        "reply": "Nf3",
+        "capture": null
+      },
+      "Bh3": {
+        "loss": 459,
+        "reply": "gxh3",
+        "capture": "b"
+      },
+      "Qe8": {
+        "loss": 177,
+        "reply": "b4",
+        "capture": null
+      },
+      "Qe7": {
+        "loss": 168,
+        "reply": "b4",
+        "capture": null
+      },
+      "Qd7": {
+        "loss": 186,
+        "reply": "Bg5",
+        "capture": null
+      },
+      "Re8": {
+        "loss": 133,
+        "reply": "b4",
+        "capture": null
+      },
+      "Kh8": {
+        "loss": 136,
+        "reply": "Nd2",
+        "capture": null
+      },
+      "a6": {
+        "loss": 126,
+        "reply": "Qf3",
+        "capture": null
+      },
+      "a5": {
+        "loss": 126,
+        "reply": "Qf3",
+        "capture": null
+      },
+      "b6": {
+        "loss": 262,
+        "reply": "b4",
+        "capture": null
+      },
+      "b5": {
+        "loss": 247,
+        "reply": "Bxb5",
+        "capture": "p"
+      },
+      "g6": {
+        "loss": 206,
+        "reply": "b4",
+        "capture": null
+      },
+      "g5": {
+        "loss": 326,
+        "reply": "Bxg5",
+        "capture": "p"
+      },
+      "h6": {
+        "loss": 123,
+        "reply": "Qf3",
+        "capture": null
+      },
+      "h5": {
+        "loss": 284,
+        "reply": "Bg5",
+        "capture": null
+      },
+      "Nb8": {
+        "loss": 185,
+        "reply": "Nd2",
+        "capture": null
+      },
+      "Ne7": {
+        "loss": 161,
+        "reply": "Bg5",
+        "capture": null
+      },
+      "Nd4": {
+        "loss": 452,
+        "reply": "cxd4",
+        "capture": "n"
+      },
+      "Nb4": {
+        "loss": 471,
+        "reply": "cxb4",
+        "capture": "n"
+      },
+      "Na5": {
+        "loss": 113,
+        "reply": "Bb5",
+        "capture": null
+      },
+      "d5": {
+        "loss": 124,
+        "reply": "exd5",
+        "capture": "p"
+      },
+      "Nd7": {
+        "loss": 171,
+        "reply": "Nf5",
+        "capture": null
+      },
+      "Ne8": {
+        "loss": 167,
+        "reply": "Nf3",
+        "capture": null
+      },
+      "Nh5": {
+        "loss": 518,
+        "reply": "Qxh5",
+        "capture": "n"
+      },
+      "Ng4": {
+        "loss": 132,
+        "reply": "Nf3",
+        "capture": null
+      },
+      "Nxe4": {
+        "loss": 0,
+        "reply": "dxe4",
+        "capture": "n"
+      },
+      "Nd5": {
+        "loss": 424,
+        "reply": "exd5",
+        "capture": "n"
+      },
+      "Bb6": {
+        "loss": 111,
+        "reply": "Nf3",
+        "capture": null
+      },
+      "Bd4": {
+        "loss": 458,
+        "reply": "cxd4",
+        "capture": "b"
+      },
+      "Be3": {
+        "loss": 510,
+        "reply": "Bxe3",
+        "capture": "b"
+      },
+      "Bxf2+": {
+        "loss": 333,
+        "reply": "Kxf2",
+        "capture": "b"
+      },
+      "Bb4": {
+        "loss": 485,
+        "reply": "cxb4",
+        "capture": "b"
+      },
+      "Ba3": {
+        "loss": 557,
+        "reply": "Nxa3",
+        "capture": "b"
+      }
+    }
+  },
+  {
+    "id": "thinking-3-0",
+    "module": "thinking",
+    "n": 3,
+    "i": 0,
+    "moves": [
+      "c4",
+      "e5",
+      "Nc3",
+      "Nf6",
+      "g3",
+      "d5",
+      "cxd5",
+      "Nxd5",
+      "Bg2",
+      "Nb6",
+      "Nf3",
+      "a5"
+    ],
+    "side": "w",
+    "line": [
+      "Nxe5",
+      "Bd6"
+    ],
+    "targets": [],
+    "fen": "rnbqkb1r/1pp2ppp/1n6/p3p3/8/2N2NP1/PP1PPPBP/R1BQK2R w KQkq -",
+    "choices": {
+      "Na4": {
+        "loss": 184,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Nb5": {
+        "loss": 169,
+        "reply": "Bd7",
+        "capture": null
+      },
+      "Nd5": {
+        "loss": 576,
+        "reply": "Qxd5",
+        "capture": "n"
+      },
+      "Ne4": {
+        "loss": 205,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Nb1": {
+        "loss": 212,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Nd4": {
+        "loss": 686,
+        "reply": "exd4",
+        "capture": "n"
+      },
+      "Nxe5": {
+        "loss": 2,
+        "reply": "Bd6",
+        "capture": null
+      },
+      "Ng5": {
+        "loss": 497,
+        "reply": "Qxg5",
+        "capture": "n"
+      },
+      "Nh4": {
+        "loss": 208,
+        "reply": "Be7",
+        "capture": null
+      },
+      "Ng1": {
+        "loss": 214,
+        "reply": "a4",
+        "capture": null
+      },
+      "g4": {
+        "loss": 265,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "a3": {
+        "loss": 164,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "a4": {
+        "loss": 167,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "b3": {
+        "loss": 145,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "b4": {
+        "loss": 411,
+        "reply": "axb4",
+        "capture": "p"
+      },
+      "d3": {
+        "loss": 136,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "d4": {
+        "loss": 134,
+        "reply": "exd4",
+        "capture": "p"
+      },
+      "e3": {
+        "loss": 139,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "e4": {
+        "loss": 214,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Bh3": {
+        "loss": 643,
+        "reply": "Bxh3",
+        "capture": "b"
+      },
+      "Bf1": {
+        "loss": 214,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "h3": {
+        "loss": 184,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "h4": {
+        "loss": 182,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Rb1": {
+        "loss": 195,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Qc2": {
+        "loss": 137,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Qb3": {
+        "loss": 204,
+        "reply": "Be6",
+        "capture": null
+      },
+      "Qa4+": {
+        "loss": 779,
+        "reply": "Nxa4",
+        "capture": "q"
+      },
+      "Kf1": {
+        "loss": 237,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Rg1": {
+        "loss": 232,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "Rf1": {
+        "loss": 236,
+        "reply": "Nc6",
+        "capture": null
+      },
+      "O-O": {
+        "loss": 105,
+        "reply": "Nc6",
+        "capture": null
+      }
+    }
+  },
+  {
+    "id": "thinking-4-0",
+    "module": "thinking",
+    "n": 4,
+    "i": 0,
+    "moves": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "Bf5",
+      "Nf3",
+      "e6",
+      "Be2",
+      "c5",
+      "O-O",
+      "Nc6",
+      "c3",
+      "Bg6",
+      "Qa4",
+      "cxd4"
+    ],
+    "side": "w",
+    "line": [
+      "Nxd4",
+      "Ne7"
+    ],
+    "targets": [
+      "c6"
+    ],
+    "fen": "r2qkbnr/pp3ppp/2n1p1b1/3pP3/Q2p4/2P2N2/PP2BPPP/RNB2RK1 w kq -",
+    "choices": {
+      "Qa5": {
+        "loss": 643,
+        "reply": "Qxa5",
+        "capture": "q"
+      },
+      "Qa6": {
+        "loss": 647,
+        "reply": "bxa6",
+        "capture": "q"
+      },
+      "Qxa7": {
+        "loss": 605,
+        "reply": "Rxa7",
+        "capture": "q"
+      },
+      "Qb5": {
+        "loss": 56,
+        "reply": "Qb6",
+        "capture": null
+      },
+      "Qxc6+": {
+        "loss": 526,
+        "reply": "bxc6",
+        "capture": "q"
+      },
+      "Qb4": {
+        "loss": 566,
+        "reply": "Bxb4",
+        "capture": "q"
+      },
+      "Qc4": {
+        "loss": 637,
+        "reply": "dxc4",
+        "capture": "q"
+      },
+      "Qxd4": {
+        "loss": 518,
+        "reply": "Nxd4",
+        "capture": "q"
+      },
+      "Qb3": {
+        "loss": 82,
+        "reply": "d3",
+        "capture": null
+      },
+      "Qc2": {
+        "loss": 645,
+        "reply": "Bxc2",
+        "capture": "q"
+      },
+      "Qd1": {
+        "loss": 168,
+        "reply": "dxc3",
+        "capture": "p"
+      },
+      "Qa3": {
+        "loss": 545,
+        "reply": "Bxa3",
+        "capture": "q"
+      },
+      "c4": {
+        "loss": 161,
+        "reply": "d3",
+        "capture": null
+      },
+      "cxd4": {
+        "loss": 33,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "Nxd4": {
+        "loss": 0,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "Ng5": {
+        "loss": 207,
+        "reply": "d3",
+        "capture": null
+      },
+      "Nh4": {
+        "loss": 325,
+        "reply": "Qxh4",
+        "capture": "n"
+      },
+      "Ne1": {
+        "loss": 171,
+        "reply": "dxc3",
+        "capture": "p"
+      },
+      "Nfd2": {
+        "loss": 204,
+        "reply": "d3",
+        "capture": null
+      },
+      "a3": {
+        "loss": 171,
+        "reply": "d3",
+        "capture": null
+      },
+      "b3": {
+        "loss": 214,
+        "reply": "d3",
+        "capture": null
+      },
+      "b4": {
+        "loss": 153,
+        "reply": "d3",
+        "capture": null
+      },
+      "Bd3": {
+        "loss": 448,
+        "reply": "Bxd3",
+        "capture": "b"
+      },
+      "Bc4": {
+        "loss": 407,
+        "reply": "dxc4",
+        "capture": "b"
+      },
+      "Bb5": {
+        "loss": 75,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "Ba6": {
+        "loss": 149,
+        "reply": "Qd7",
+        "capture": null
+      },
+      "Bd1": {
+        "loss": 149,
+        "reply": "dxc3",
+        "capture": "p"
+      },
+      "g3": {
+        "loss": 190,
+        "reply": "d3",
+        "capture": null
+      },
+      "g4": {
+        "loss": 247,
+        "reply": "d3",
+        "capture": null
+      },
+      "h3": {
+        "loss": 173,
+        "reply": "d3",
+        "capture": null
+      },
+      "h4": {
+        "loss": 159,
+        "reply": "d3",
+        "capture": null
+      },
+      "Na3": {
+        "loss": 164,
+        "reply": "d3",
+        "capture": null
+      },
+      "Nbd2": {
+        "loss": 128,
+        "reply": "d3",
+        "capture": null
+      },
+      "Bd2": {
+        "loss": 203,
+        "reply": "d3",
+        "capture": null
+      },
+      "Be3": {
+        "loss": 481,
+        "reply": "dxe3",
+        "capture": "b"
+      },
+      "Bf4": {
+        "loss": 185,
+        "reply": "d3",
+        "capture": null
+      },
+      "Bg5": {
+        "loss": 80,
+        "reply": "Be7",
+        "capture": null
+      },
+      "Bh6": {
+        "loss": 449,
+        "reply": "Nxh6",
+        "capture": "b"
+      },
+      "Re1": {
+        "loss": 72,
+        "reply": "d3",
+        "capture": null
+      },
+      "Rd1": {
+        "loss": 106,
+        "reply": "dxc3",
+        "capture": "p"
+      },
+      "Kh1": {
+        "loss": 156,
+        "reply": "d3",
+        "capture": null
+      }
+    }
+  },
+  {
+    "id": "thinking-5-0",
+    "module": "thinking",
+    "n": 5,
+    "i": 0,
+    "moves": [
+      "c4",
+      "e5",
+      "Nc3",
+      "Nf6",
+      "g3",
+      "d5",
+      "cxd5",
+      "Nxd5",
+      "Bg2",
+      "Be6",
+      "Nf3",
+      "Nc6",
+      "O-O",
+      "Bb4",
+      "g4"
+    ],
+    "side": "b",
+    "line": [
+      "h5",
+      "gxh5"
+    ],
+    "targets": [],
+    "fen": "r2qk2r/ppp2ppp/2n1b3/3np3/1b4P1/2N2N2/PP1PPPBP/R1BQ1RK1 b kq -",
+    "choices": {
+      "Rb8": {
+        "loss": 74,
+        "reply": "Nxd5",
+        "capture": "n"
+      },
+      "Rc8": {
+        "loss": 82,
+        "reply": "a3",
+        "capture": null
+      },
+      "Qe7": {
+        "loss": 156,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Qf6": {
+        "loss": 102,
+        "reply": "g5",
+        "capture": null
+      },
+      "Qg5": {
+        "loss": 686,
+        "reply": "Nxg5",
+        "capture": "q"
+      },
+      "Qh4": {
+        "loss": 639,
+        "reply": "Nxh4",
+        "capture": "q"
+      },
+      "Qd7": {
+        "loss": 47,
+        "reply": "a3",
+        "capture": null
+      },
+      "Qd6": {
+        "loss": 96,
+        "reply": "Ne4",
+        "capture": null
+      },
+      "Qc8": {
+        "loss": 142,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Qb8": {
+        "loss": 227,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Kf8": {
+        "loss": 151,
+        "reply": "a3",
+        "capture": null
+      },
+      "Ke7": {
+        "loss": 205,
+        "reply": "Ng5",
+        "capture": null
+      },
+      "Kd7": {
+        "loss": 275,
+        "reply": "Nxd5",
+        "capture": "n"
+      },
+      "Rg8": {
+        "loss": 150,
+        "reply": "d3",
+        "capture": null
+      },
+      "Rf8": {
+        "loss": 164,
+        "reply": "d4",
+        "capture": null
+      },
+      "a6": {
+        "loss": 89,
+        "reply": "a3",
+        "capture": null
+      },
+      "a5": {
+        "loss": 95,
+        "reply": "a3",
+        "capture": null
+      },
+      "b6": {
+        "loss": 301,
+        "reply": "Qa4",
+        "capture": null
+      },
+      "b5": {
+        "loss": 163,
+        "reply": "Qc2",
+        "capture": null
+      },
+      "f6": {
+        "loss": 59,
+        "reply": "a3",
+        "capture": null
+      },
+      "f5": {
+        "loss": 277,
+        "reply": "gxf5",
+        "capture": "p"
+      },
+      "g6": {
+        "loss": 122,
+        "reply": "a3",
+        "capture": null
+      },
+      "g5": {
+        "loss": 157,
+        "reply": "d4",
+        "capture": null
+      },
+      "h6": {
+        "loss": 71,
+        "reply": "a3",
+        "capture": null
+      },
+      "h5": {
+        "loss": 0,
+        "reply": "gxh5",
+        "capture": "p"
+      },
+      "Nb8": {
+        "loss": 310,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Nce7": {
+        "loss": 236,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Nd4": {
+        "loss": 373,
+        "reply": "Nxd4",
+        "capture": "n"
+      },
+      "Na5": {
+        "loss": 220,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Bd7": {
+        "loss": 443,
+        "reply": "Nxd5",
+        "capture": "n"
+      },
+      "Bc8": {
+        "loss": 162,
+        "reply": "Nxd5",
+        "capture": "n"
+      },
+      "Bf5": {
+        "loss": 531,
+        "reply": "gxf5",
+        "capture": "b"
+      },
+      "Bxg4": {
+        "loss": 108,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Nb6": {
+        "loss": 94,
+        "reply": "d4",
+        "capture": null
+      },
+      "Nde7": {
+        "loss": 148,
+        "reply": "Qa4",
+        "capture": null
+      },
+      "Nf6": {
+        "loss": 196,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Nf4": {
+        "loss": 105,
+        "reply": "d4",
+        "capture": null
+      },
+      "Ne3": {
+        "loss": 462,
+        "reply": "dxe3",
+        "capture": "n"
+      },
+      "Nxc3": {
+        "loss": 106,
+        "reply": "bxc3",
+        "capture": "n"
+      },
+      "e4": {
+        "loss": 103,
+        "reply": "Nxe4",
+        "capture": "p"
+      },
+      "Ba5": {
+        "loss": 75,
+        "reply": "Qa4",
+        "capture": null
+      },
+      "Bc5": {
+        "loss": 163,
+        "reply": "Nxe5",
+        "capture": "p"
+      },
+      "Bd6": {
+        "loss": 109,
+        "reply": "d4",
+        "capture": null
+      },
+      "Be7": {
+        "loss": 150,
+        "reply": "d4",
+        "capture": null
+      },
+      "Bf8": {
+        "loss": 211,
+        "reply": "d4",
+        "capture": null
+      },
+      "Bxc3": {
+        "loss": 116,
+        "reply": "dxc3",
+        "capture": "b"
+      },
+      "Ba3": {
+        "loss": 403,
+        "reply": "bxa3",
+        "capture": "b"
+      },
+      "O-O": {
+        "loss": 75,
+        "reply": "Nxd5",
+        "capture": "n"
+      }
+    }
+  },
+  {
+    "id": "thinking-6-0",
+    "module": "thinking",
+    "n": 6,
+    "i": 0,
+    "moves": [
+      "d4",
+      "Nf6",
+      "Bf4",
+      "g6",
+      "e3",
+      "Bg7",
+      "Nf3",
+      "O-O",
+      "Be2",
+      "c5",
+      "O-O"
+    ],
+    "side": "b",
+    "line": [
+      "Qb6",
+      "Nc3"
+    ],
+    "targets": [],
+    "fen": "rnbq1rk1/pp1pppbp/5np1/2p5/3P1B2/4PN2/PPP1BPPP/RN1Q1RK1 b - -",
+    "choices": {
+      "Nc6": {
+        "loss": 45,
+        "reply": "d5",
+        "capture": null
+      },
+      "Na6": {
+        "loss": 27,
+        "reply": "h3",
+        "capture": null
+      },
+      "Qe8": {
+        "loss": 46,
+        "reply": "Nc3",
+        "capture": null
+      },
+      "Qc7": {
+        "loss": 651,
+        "reply": "Bxc7",
+        "capture": "q"
+      },
+      "Qb6": {
+        "loss": 27,
+        "reply": "Nc3",
+        "capture": null
+      },
+      "Qa5": {
+        "loss": 25,
+        "reply": "Nbd2",
+        "capture": null
+      },
+      "Re8": {
+        "loss": 33,
+        "reply": "dxc5",
+        "capture": "p"
+      },
+      "Kh8": {
+        "loss": 72,
+        "reply": "dxc5",
+        "capture": "p"
+      },
+      "a6": {
+        "loss": 26,
+        "reply": "dxc5",
+        "capture": "p"
+      },
+      "a5": {
+        "loss": 42,
+        "reply": "Nc3",
+        "capture": null
+      },
+      "b6": {
+        "loss": 18,
+        "reply": "c4",
+        "capture": null
+      },
+      "b5": {
+        "loss": 76,
+        "reply": "Bxb5",
+        "capture": "p"
+      },
+      "d6": {
+        "loss": 0,
+        "reply": "c3",
+        "capture": null
+      },
+      "d5": {
+        "loss": 10,
+        "reply": "h3",
+        "capture": null
+      },
+      "e6": {
+        "loss": 120,
+        "reply": "Bd6",
+        "capture": null
+      },
+      "e5": {
+        "loss": 241,
+        "reply": "dxe5",
+        "capture": "p"
+      },
+      "Bh8": {
+        "loss": 61,
+        "reply": "c4",
+        "capture": null
+      },
+      "Bh6": {
+        "loss": 571,
+        "reply": "Bxh6",
+        "capture": "b"
+      },
+      "h6": {
+        "loss": 42,
+        "reply": "dxc5",
+        "capture": "p"
+      },
+      "h5": {
+        "loss": 49,
+        "reply": "d5",
+        "capture": null
+      },
+      "Ne8": {
+        "loss": 46,
+        "reply": "c4",
+        "capture": null
+      },
+      "Nh5": {
+        "loss": 37,
+        "reply": "Be5",
+        "capture": null
+      },
+      "Ng4": {
+        "loss": 72,
+        "reply": "c4",
+        "capture": null
+      },
+      "Ne4": {
+        "loss": 34,
+        "reply": "Nbd2",
+        "capture": null
+      },
+      "Nd5": {
+        "loss": 35,
+        "reply": "Be5",
+        "capture": null
+      },
+      "g5": {
+        "loss": 168,
+        "reply": "Bxg5",
+        "capture": "p"
+      },
+      "c4": {
+        "loss": 145,
+        "reply": "Bxc4",
+        "capture": "p"
+      },
+      "cxd4": {
+        "loss": 17,
+        "reply": "exd4",
+        "capture": "p"
+      }
+    }
+  },
+  {
+    "id": "thinking-7-0",
+    "module": "thinking",
+    "n": 7,
+    "i": 0,
+    "moves": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "Bf5",
+      "Nf3",
+      "e6",
+      "c3",
+      "h5"
+    ],
+    "side": "w",
+    "line": [
+      "Be2",
+      "c5"
+    ],
+    "targets": [],
+    "fen": "rn1qkbnr/pp3pp1/2p1p3/3pPb1p/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq -",
+    "choices": {
+      "c4": {
+        "loss": 29,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "Ng5": {
+        "loss": 70,
+        "reply": "c5",
+        "capture": null
+      },
+      "Nh4": {
+        "loss": 461,
+        "reply": "Qxh4",
+        "capture": "n"
+      },
+      "Ng1": {
+        "loss": 74,
+        "reply": "c5",
+        "capture": null
+      },
+      "Nfd2": {
+        "loss": 70,
+        "reply": "c5",
+        "capture": null
+      },
+      "a3": {
+        "loss": 17,
+        "reply": "Nh6",
+        "capture": null
+      },
+      "a4": {
+        "loss": 2,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "b3": {
+        "loss": 47,
+        "reply": "c5",
+        "capture": null
+      },
+      "b4": {
+        "loss": 40,
+        "reply": "Nd7",
+        "capture": null
+      },
+      "g3": {
+        "loss": 53,
+        "reply": "c5",
+        "capture": null
+      },
+      "g4": {
+        "loss": 345,
+        "reply": "hxg4",
+        "capture": "p"
+      },
+      "h3": {
+        "loss": 23,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "h4": {
+        "loss": 48,
+        "reply": "c5",
+        "capture": null
+      },
+      "Na3": {
+        "loss": 70,
+        "reply": "Bxa3",
+        "capture": "n"
+      },
+      "Nbd2": {
+        "loss": 8,
+        "reply": "Nd7",
+        "capture": null
+      },
+      "Bd2": {
+        "loss": 61,
+        "reply": "Qb6",
+        "capture": null
+      },
+      "Be3": {
+        "loss": 31,
+        "reply": "Nh6",
+        "capture": null
+      },
+      "Bf4": {
+        "loss": 45,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "Bg5": {
+        "loss": 39,
+        "reply": "Be7",
+        "capture": null
+      },
+      "Bh6": {
+        "loss": 580,
+        "reply": "Nxh6",
+        "capture": "b"
+      },
+      "Qc2": {
+        "loss": 792,
+        "reply": "Bxc2",
+        "capture": "q"
+      },
+      "Qb3": {
+        "loss": 27,
+        "reply": "Qc7",
+        "capture": null
+      },
+      "Qa4": {
+        "loss": 49,
+        "reply": "Nd7",
+        "capture": null
+      },
+      "Qd2": {
+        "loss": 58,
+        "reply": "c5",
+        "capture": null
+      },
+      "Qd3": {
+        "loss": 613,
+        "reply": "Bxd3",
+        "capture": "q"
+      },
+      "Qe2": {
+        "loss": 63,
+        "reply": "Ne7",
+        "capture": null
+      },
+      "Kd2": {
+        "loss": 107,
+        "reply": "c5",
+        "capture": null
+      },
+      "Ke2": {
+        "loss": 106,
+        "reply": "c5",
+        "capture": null
+      },
+      "Be2": {
+        "loss": 9,
+        "reply": "c5",
+        "capture": null
+      },
+      "Bd3": {
+        "loss": 10,
+        "reply": "Bxd3",
+        "capture": "b"
+      },
+      "Bc4": {
+        "loss": 438,
+        "reply": "dxc4",
+        "capture": "b"
+      },
+      "Bb5": {
+        "loss": 511,
+        "reply": "cxb5",
+        "capture": "b"
+      },
+      "Ba6": {
+        "loss": 566,
+        "reply": "Nxa6",
+        "capture": "b"
+      },
+      "Rg1": {
+        "loss": 104,
+        "reply": "c5",
+        "capture": null
+      }
+    }
+  }
+]
