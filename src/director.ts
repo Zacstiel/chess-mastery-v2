@@ -88,8 +88,7 @@ const avg = (values: number[]) =>
 export function breakdown(t: Training, now: number) {
   return graph.map((item) => {
     const log = t.log.filter(
-      (a) =>
-        belongs(item, a.id) && a.stage !== "Learn" && a.stage !== "Guided",
+      (a) => belongs(item, a.id) && a.stage !== "Learn" && a.stage !== "Guided",
     );
     const recall = log.filter((a) => !a.firstTransfer);
     const assisted = recall.filter(
@@ -141,7 +140,9 @@ function entryCardKey(entry: RecordOfPlay) {
 function resolveLessonId(t: Training, key: string) {
   const current = activeUnit(t);
   const matching = t.log.filter((a) => entryCardKey(a) === key);
-  const inActive = matching.findLast((a) => !drillIndex[a.id] && unitFor(a.id) === current);
+  const inActive = matching.findLast(
+    (a) => !drillIndex[a.id] && unitFor(a.id) === current,
+  );
   return inActive?.id ?? matching.at(-1)?.id ?? key.replace("quiz:", "");
 }
 export function reviews(t: Training, now = Date.now()) {
@@ -156,7 +157,8 @@ export function reviews(t: Training, now = Date.now()) {
       if (drillIndex[rawId])
         return {
           task: { stage: "Trainer", id: rawId } as Task,
-          label: item(drillIndex[rawId]).title + " · " + (drillIndex[rawId].i + 1),
+          label:
+            item(drillIndex[rawId]).title + " · " + (drillIndex[rawId].i + 1),
           dueAt: card.dueAt,
         };
       const id = resolveLessonId(t, key);
@@ -186,7 +188,11 @@ export function reviews(t: Training, now = Date.now()) {
       };
     });
 }
-export function daily(t: Training, now: number) {
+export function daily(
+  t: Training,
+  now: number,
+  patterns: Record<string, number> = {},
+) {
   const active = t.plan && now - t.plan.started < t.plan.days * day;
   const goal = active ? t.plan?.goal : undefined;
   const skills = breakdown(t, now);
@@ -299,7 +305,7 @@ export function daily(t: Training, now: number) {
         Math.max(0, limit - tasks.length - Number(fresh.length > 0)),
       );
   let room = reserve;
-  const profile = riskProfile(t, drillIndex);
+  const profile = riskProfile(t, drillIndex, patterns);
   const weight = (d: DrillMeta) =>
     (d.module === "blunder" ? (profile[motif(d)] ?? 0) * 5 : 0) +
     (skill(d.id).name === weak?.name ? 3 : 0) +
@@ -372,7 +378,8 @@ export function puzzleFocus(
   t: Training,
   profile?: PuzzleProfile | null,
   availableThemes?: Iterable<string>,
+  reviewPatterns: Record<string, number> = {},
 ): WeakThemeFocus | null {
-  const patterns = riskProfile(t, drillIndex);
+  const patterns = riskProfile(t, drillIndex, reviewPatterns);
   return resolveWeakThemes(patterns, profile, availableThemes)[0] ?? null;
 }

@@ -6,7 +6,13 @@ import { beginDrill, drillIndex, drills, hub, loadDrillModule } from "./drills";
 import { riskProfile } from "./blunder";
 import { loadLesson, loadUnit } from "./content";
 import Details from "./Details";
-import { daily, breakdown, puzzleFocus, reviews, startSession } from "./director";
+import {
+  daily,
+  breakdown,
+  puzzleFocus,
+  reviews,
+  startSession,
+} from "./director";
 import type { PuzzleMode } from "./puzzleTypes";
 import Unit, { completed } from "./Unit";
 import Openings from "./Openings";
@@ -23,7 +29,7 @@ import {
 } from "lucide-react";
 import Board from "./Board";
 import Coach from "./Coach";
-import { loadTraining, commitTraining } from "./store";
+import { db, loadTraining, commitTraining } from "./store";
 import { replay } from "./game";
 import { playSound } from "./audio";
 import { notes } from "./notes";
@@ -135,9 +141,9 @@ export default function TrainingView({
   );
   const needLesson = Boolean(
     state &&
-      !["Home", "Summary", "Trainer"].includes(state.stage) &&
-      activeId &&
-      !lessons[activeId],
+    !["Home", "Summary", "Trainer"].includes(state.stage) &&
+    activeId &&
+    !lessons[activeId],
   );
   const missingSummaryUnits = state
     ? state.stage === "Summary"
@@ -183,7 +189,14 @@ export default function TrainingView({
     return () => {
       cancelled = true;
     };
-  }, [state, activeId, needDrill, needLesson, missingSummaryUnits, loadAttempt]);
+  }, [
+    state,
+    activeId,
+    needDrill,
+    needLesson,
+    missingSummaryUnits,
+    loadAttempt,
+  ]);
 
   if (!state) return <p role="status">Loading training…</p>;
   const waitingForData =
@@ -318,7 +331,38 @@ function Home({
   const score = t.answers.filter(Boolean).length;
   const cards = reviews(t, now);
   const ready = cards.filter((c) => c.dueAt <= now);
-  const today = daily(t, now);
+  const [personal, personalize] = useState({
+    due: 0,
+    patterns: {} as Record<string, number>,
+  });
+  useEffect(() => {
+    let active = true;
+    db.mistakeCards
+      .toArray()
+      .then((cards) => {
+        const patterns: Record<string, number> = {};
+        for (const c of cards)
+          if (!c.memory || c.dueAt <= now)
+            patterns[c.motif] = (patterns[c.motif] ?? 0) + 1;
+        if (active)
+          personalize({
+            due: cards.filter((c) => c.dueAt <= now).length,
+            patterns,
+          });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [now]);
+  const today = daily(t, now, personal.patterns);
+  const labFirst = !!personal.due && !ready.length && !paused;
+  useEffect(() => {
+    if (location.hash === "#continue-training") {
+      history.replaceState(null, "", location.pathname + location.search);
+      save(startSession(t, today.tasks, Date.now()));
+    }
+  }, []);
   const last = t.log
     .slice(t.start)
     .filter((a) => !a.solo && (a.sessionStart ?? t.start) === t.start);
@@ -346,6 +390,10 @@ function Home({
       );
   const summary = t.stage === "Summary";
   function begin() {
+    if (labFirst) {
+      location.hash = "#review?mode=mistakes&daily=1";
+      return;
+    }
     save(startSession(t, today.tasks, Date.now()));
   }
   return (
@@ -368,7 +416,13 @@ function Home({
               : "Session recap"
             : unit.course}
         </h1>
-        <p>{paused ? "Pick up where you left off." : today.reason}</p>
+        <p>
+          {paused
+            ? "Pick up where you left off."
+            : labFirst
+              ? "Retry a mistake from your games first."
+              : today.reason}
+        </p>
         {summary && recall.length > 0 && (
           <small>
             {clean} independent · {assisted} assisted ·{" "}
@@ -391,8 +445,10 @@ function Home({
         <Details
           reviews={cards}
           skills={breakdown(t, now)}
-          patterns={riskProfile(t, drillIndex)}
-          weakPuzzleFocus={puzzleFocus(t) ?? undefined}
+          patterns={riskProfile(t, drillIndex, personal.patterns)}
+          weakPuzzleFocus={
+            puzzleFocus(t, undefined, undefined, personal.patterns) ?? undefined
+          }
           onOpenWeakPuzzles={(theme) => {
             location.hash =
               "#puzzles?mode=weak&theme=" + encodeURIComponent(theme);

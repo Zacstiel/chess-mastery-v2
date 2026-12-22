@@ -1,3 +1,6 @@
+import { complete } from "./mistakes";
+import { Lab } from "./Lab";
+import { cardKey } from "./data";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Chess } from "chess.js";
 import Board from "../Board";
@@ -88,6 +91,7 @@ function GameView({
   const turning = results
     .filter((r) => critical(r.label))
     .sort((a, b) => b.drop - a.drop);
+  const [selection, choose] = useState<string[]>();
   const mistakes = turning.filter((r) => r.side === game.side);
   const points = turning.map((r) => r.i + 1).sort((a, b) => a - b);
   const seek = (i: number) => {
@@ -113,7 +117,7 @@ function GameView({
         (n, total, d) => show([n, total, d]),
       );
       c.signal.throwIfAborted();
-      await db.reviewGames.update(game.id, { complete: true });
+      await complete(game, all, fens);
       set(all);
       const best = grades(game, all)
         .filter((r) => r.side === game.side)
@@ -136,11 +140,24 @@ function GameView({
     result = results[i];
   const note = done && result ? explain(fens[ply], after.pv) : null;
   const h = game.headers;
+  if (selection)
+    return (
+      <Lab
+        theme={theme}
+        selection={selection}
+        returnTo={() => choose(undefined)}
+      />
+    );
   const coach = result ? (
     <div className="rv-stack">
       <strong>
         {game.moves[i]} · {result.label}
       </strong>
+      {critical(result.label) && result.side === game.side && (
+        <button onClick={() => choose([cardKey(fens[i])])}>
+          Retry this position
+        </button>
+      )}
       <p>
         {critical(result.label) ? "Look for the reply you allowed. " : ""}
         {note?.text}
@@ -348,6 +365,16 @@ function GameView({
                   </button>
                 )}
               </div>
+              {!!mistakes.length && (
+                <button
+                  className="primary"
+                  onClick={() =>
+                    choose(mistakes.map((r) => cardKey(fens[r.i])))
+                  }
+                >
+                  Retry your mistakes
+                </button>
+              )}
               <ReviewPanel
                 moves={game.moves}
                 marks={marks}

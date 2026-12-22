@@ -28,8 +28,9 @@ export function risk(d: Drill): Check[] {
 export function riskProfile(
   t: Training,
   bank: Record<string, Pick<DrillMeta, "module" | "n">>,
+  patterns: Record<string, number> = {},
 ) {
-  const counts: Record<string, number> = {};
+  const counts: Record<string, number> = { ...patterns };
   for (const a of t.log
     .filter((a) => bank[a.id]?.module === "blunder")
     .slice(-16)) {

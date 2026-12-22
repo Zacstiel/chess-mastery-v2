@@ -55,3 +55,4 @@
 - P8.2 · Add isolated Dexie v3 review tables and atomic versioned backups.
 - P8.3 · Analyze capped Stockfish passes with forced-chain reuse and mover-relative grading.
 - P8.4 · Connect self-review, resumable game analysis, Coach previews and evaluation graph.
+- P8.5 · Schedule game mistakes with FSRS and accept immediate mates in retry drills.

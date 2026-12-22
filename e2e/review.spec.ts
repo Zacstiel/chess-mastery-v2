@@ -43,13 +43,11 @@ for (const width of [390, 1366])
         await page.locator("textarea").fill(pgn);
         await button("Read PGN").click();
       } else
-        await page
-          .locator('input[type=file][accept=".pgn"]')
-          .setInputFiles({
-            name: "match.pgn",
-            mimeType: "text/plain",
-            buffer: Buffer.from(pgn),
-          });
+        await page.locator('input[type=file][accept=".pgn"]').setInputFiles({
+          name: "match.pgn",
+          mimeType: "text/plain",
+          buffer: Buffer.from(pgn),
+        });
       await expect(button("Review game")).toBeVisible();
       await shot("import");
       await button("Review game").click();
@@ -63,7 +61,6 @@ for (const width of [390, 1366])
       await page.reload();
       await button("Coach").click();
       await button("Next mistake").click();
-      await page.locator(".review-move").count();
       await button("Moves").click();
       await page.locator(".review-move").nth(2).click();
       await button("Coach").click();
@@ -71,5 +68,14 @@ for (const width of [390, 1366])
       await expect(page.getByText("Qh4#", { exact: true })).toBeVisible();
       await shot("coach");
       await button("Exit line").click();
+      await button("Retry this position").click();
+      await expect(page.getByText("Find a better move")).toBeVisible();
+      await shot("lab");
+      await button("Get a hint").click();
+      for (const sq of ["g2", "g4"])
+        await page.locator('[data-square="' + sq + '"]').click();
+      await expect(page.getByText(/Next review/)).toBeVisible();
+      await button("Continue").click();
+      await expect(page.getByText("Session complete")).toBeVisible();
     });
   });

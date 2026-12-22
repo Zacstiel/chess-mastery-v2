@@ -1,3 +1,4 @@
+import { Lab } from "./Lab";
 import { db } from "../store";
 import type { RecordGame } from "./data";
 import { Library } from "./GameView";
@@ -23,6 +24,8 @@ export default function Review({ theme }: { theme: number }) {
         .then(list)
         .catch(() => setError("Could not open local history."));
   }, [id]);
+  if (query.get("mode") === "mistakes")
+    return <Lab theme={theme} daily={query.has("daily")} />;
   if (id) return <Library id={id} theme={theme} />;
   async function open() {
     const key =
@@ -53,7 +56,10 @@ export default function Review({ theme }: { theme: number }) {
   }
   return (
     <div className="rv">
-      <a href="#train">← Train</a>
+      <div className="rv-row">
+        <a href="#train">← Train</a>
+        <a href="#review?mode=mistakes">Mistake Lab →</a>
+      </div>
       <div className="rv-import">
         <div>
           <p className="kicker">Game review</p>

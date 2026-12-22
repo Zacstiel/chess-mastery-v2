@@ -34,9 +34,20 @@ export const THEME_LABELS: Record<string, string> = {
 
 export const BLUNDER_TO_THEMES: Record<string, string[]> = {
   "Loose piece": ["hangingPiece"],
+  Checkmate: ["mateIn1", "mateIn2"],
+  "Missed mate": ["mateIn1", "mateIn2"],
+  Pin: ["pin"],
+  Skewer: ["skewer"],
+  Material: ["hangingPiece"],
+  Position: ["defensiveMove"],
   "Knight fork": ["fork"],
   "Missed threat": ["pin", "skewer", "discoveredAttack", "backRankMate"],
-  "Premature attack": ["defensiveMove", "trappedPiece", "deflection", "mateIn1"],
+  "Premature attack": [
+    "defensiveMove",
+    "trappedPiece",
+    "deflection",
+    "mateIn1",
+  ],
 };
 
 export function themeLabel(theme: string): string {
@@ -69,7 +80,8 @@ export function createPuzzleProfile(
   const score = placementAnswers
     ? placementAnswers.filter(Boolean).length
     : null;
-  const rating = score === null ? 1000 : Math.min(1250, Math.max(750, 750 + score * 100));
+  const rating =
+    score === null ? 1000 : Math.min(1250, Math.max(750, 750 + score * 100));
   return {
     id: "main",
     rating,
@@ -151,7 +163,12 @@ export function updatePuzzleRating(
 
   const themeStats = { ...profile.themeStats };
   for (const theme of puzzle.themes) {
-    const prev = themeStats[theme] ?? { seen: 0, solved: 0, failed: 0, lastAt: 0 };
+    const prev = themeStats[theme] ?? {
+      seen: 0,
+      solved: 0,
+      failed: 0,
+      lastAt: 0,
+    };
     themeStats[theme] = {
       seen: prev.seen + 1,
       solved: prev.solved + (outcome === "failed" ? 0 : 1),
@@ -285,7 +302,9 @@ export function selectNextPuzzle(
       : (opts.weakThemes ?? []);
     if (targets.length) {
       const targetSet = new Set(targets);
-      const filtered = pool.filter((p) => p.themes.some((t) => targetSet.has(t)));
+      const filtered = pool.filter((p) =>
+        p.themes.some((t) => targetSet.has(t)),
+      );
       if (filtered.length) pool = filtered;
     }
   }
@@ -322,7 +341,8 @@ export function selectNextPuzzle(
     const db = Math.abs(b.rating - targetRating);
     const inBandA = da <= 120 ? 0 : 1;
     const inBandB = db <= 120 ? 0 : 1;
-    if (opts.mode !== "survival" && inBandA !== inBandB) return inBandA - inBandB;
+    if (opts.mode !== "survival" && inBandA !== inBandB)
+      return inBandA - inBandB;
     return da - db || a.id.localeCompare(b.id);
   });
 
