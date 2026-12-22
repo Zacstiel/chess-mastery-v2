@@ -1,3 +1,4 @@
+import { groups, offlineInventory } from "./scripts/offline";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -14,6 +15,7 @@ copyFileSync("node_modules/stockfish/Copying.txt", "public/engine/GPL.txt");
 export default defineConfig({
   plugins: [
     react(),
+    offlineInventory(),
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
@@ -29,6 +31,7 @@ export default defineConfig({
         })),
       },
       workbox: {
+        importScripts: ["sw-library.js"],
         clientsClaim: true,
         manifestTransforms: [
           async (manifest) => {
@@ -42,6 +45,8 @@ export default defineConfig({
         globIgnores: [
           "engine/stockfish.*",
           "packs/**",
+          "sw-library.js",
+          "assets/OfflinePanel-*",
           "assets/Review*-*.js",
           "assets/Review*-*.css",
           "assets/Play-*.js",
@@ -56,54 +61,16 @@ export default defineConfig({
           "endgames/**",
           "assets/dm-sans-latin-ext-*.woff2",
         ],
-        runtimeCaching: [
-          {
-            urlPattern:
-              /\/(assets\/(Play|Endgame|kpk|positions)-[^/]+\.(js|css)|endgames\/[^/]+)$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "play-endgame",
-              expiration: { maxEntries: 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+        runtimeCaching: groups.map(({ pattern, limit, name }) => ({
+          urlPattern: pattern,
+          handler: "CacheFirst" as const,
+          options: {
+            cacheName: name,
+            matchOptions: { ignoreVary: true },
+            expiration: { maxEntries: limit },
+            cacheableResponse: { statuses: [200] },
           },
-          {
-            urlPattern: /\/assets\/(Curriculum[^/]*|module-[^/]+)\.(js|css)$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "curriculum",
-              expiration: { maxEntries: 32 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            urlPattern: /\/assets\/dm-sans-latin-ext-.*\.woff2$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "extended-font",
-              expiration: { maxEntries: 3 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            urlPattern: /\/assets\/Review[^/]*\.(js|css)$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "game-review",
-              expiration: { maxEntries: 20 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith("/engine/"),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "stockfish-engine",
-              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 90 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        })),
       },
     }),
   ],

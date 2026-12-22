@@ -83,13 +83,15 @@ export async function verifyPackPayload(
   return raw as unknown as PuzzlePackData;
 }
 
-export async function fetchManifest(): Promise<PackManifest> {
+export async function fetchManifest(
+  signal?: AbortSignal,
+): Promise<PackManifest> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     throw Error("You are offline. Connect to browse downloadable packs.");
   }
   let res: Response;
   try {
-    res = await fetch("/packs/manifest.json", { cache: "no-cache" });
+    res = await fetch("/packs/manifest.json", { cache: "no-cache", signal });
   } catch {
     throw Error(
       "Could not reach the puzzle catalog. Check your connection and try again.",
@@ -116,13 +118,14 @@ export async function fetchManifest(): Promise<PackManifest> {
  */
 export async function installPuzzlePack(
   meta: PuzzlePackMeta,
+  signal?: AbortSignal,
 ): Promise<InstalledPuzzlePack> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     throw Error("You are offline. Connect to download this puzzle pack.");
   }
   let res: Response;
   try {
-    res = await fetch(meta.url, { cache: "no-cache" });
+    res = await fetch(meta.url, { cache: "no-cache", signal });
   } catch {
     throw Error(
       "Download failed while connecting. Your existing offline packs were kept safe.",
@@ -138,6 +141,7 @@ export async function installPuzzlePack(
     throw Error("Downloaded puzzle pack is corrupted.");
   }
   const pack = await verifyPackPayload(raw, meta);
+  signal?.throwIfAborted();
   const installed: InstalledPuzzlePack = {
     id: pack.id,
     version: pack.version,
@@ -228,7 +232,10 @@ export async function recordPuzzleAttempt(
           async () => {
             await db.puzzleProfile.put({ ...profile, id: "main" });
             const id = await db.puzzleLogs.add(logEntry);
-            saved = { ...logEntry, id: typeof id === "number" ? id : undefined };
+            saved = {
+              ...logEntry,
+              id: typeof id === "number" ? id : undefined,
+            };
             const total = await db.puzzleLogs.count();
             if (total > MAX_PUZZLE_LOGS) {
               const oldest = await db.puzzleLogs

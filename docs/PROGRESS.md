@@ -91,3 +91,4 @@
 - P11.2 · Add direct Play and four primary routes with grouped training tools.
 - P11.3 · Make placement optional and let learners choose their opening.
 - P11.4 · Improve touch feedback and fit analysis and placement on short screens.
+- P11.5 · Prepare and verify offline runtime assets and optional puzzle packs.

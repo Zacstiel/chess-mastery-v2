@@ -40,6 +40,15 @@ import {
 import { useAnalysis } from "./engine";
 import { playSound } from "./audio";
 
+const OfflinePanel = lazy(() =>
+  import("./OfflinePanel").catch(() => ({
+    default: () => (
+      <p role="alert">
+        Offline setup is unavailable. Reconnect and reload to retry.
+      </p>
+    ),
+  })),
+);
 const Curriculum = lazy(() => import("./modules/Curriculum"));
 const Endgame = lazy(() => import("./endgame/Endgame"));
 const Play = lazy(() => import("./play/Play"));
@@ -493,6 +502,9 @@ function App({
             Right-click and drag to draw arrows. Use the arrow keys and Enter to
             move pieces.
           </p>
+          <Suspense fallback={<p role="status">Checking offline access…</p>}>
+            <OfflinePanel />
+          </Suspense>
           <div className="backup">
             <h3>Local backup</h3>
             <div className="actions">

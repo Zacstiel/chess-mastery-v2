@@ -1,0 +1,23 @@
+.offline {
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+}
+.offline h3,
+.offline p,
+.offline label {
+  margin: 0 0 9px;
+}
+.offline p,
+.offline label {
+  font-size: 14px;
+}
+.offline button,
+.offline progress {
+  width: 100%;
+}
+.offline progress {
+  margin-bottom: 8px;
+}
+.offline button {
+  min-height: 44px;
+}
