@@ -1,6 +1,6 @@
 # Lanjutkan sesi
 
-Phase 8 berjalan · P8.3 selesai. Lanjutkan P8.4 sesuai rencana. Setiap checkpoint wajib diuji dan di-push ke origin/master.
+Phase 8 berjalan · P8.4 selesai. Lanjutkan P8.5 sesuai rencana. Setiap checkpoint wajib diuji dan di-push ke origin/master.
 
 1. Baca `AGENTS.md`, cek `git status` dan `git log -6`, lalu baca `.agents/skills/usage-efficient/SKILL.md` dan `docs/ROADMAP.md`. Baca `docs/MASTER_SPEC.md` secara selektif dengan `rg` (§09–§10 untuk Phase 8 Game Review & Mistake Lab).
 2. Di checkout baru jalankan `npm ci`. Route tersedia: `/`, `/#train`, `/#openings`, `/#puzzles` (mendukung `?mode=weak&theme=...`), dan `/#analysis`.

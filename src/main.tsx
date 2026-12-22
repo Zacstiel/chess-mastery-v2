@@ -325,6 +325,9 @@ function App({
           </section>
           <aside>
             <section className="engine">
+              <a className="pageLink" href="#review">
+                Game review
+              </a>
               <div className="row">
                 <h1>
                   <ChartNoAxesColumn />

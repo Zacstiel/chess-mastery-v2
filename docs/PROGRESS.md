@@ -54,3 +54,4 @@
 - P8.1 · Import local PGN collections and validate mainlines.
 - P8.2 · Add isolated Dexie v3 review tables and atomic versioned backups.
 - P8.3 · Analyze capped Stockfish passes with forced-chain reuse and mover-relative grading.
+- P8.4 · Connect self-review, resumable game analysis, Coach previews and evaluation graph.

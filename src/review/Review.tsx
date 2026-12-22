@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { db } from "../store";
+import type { RecordGame } from "./data";
+import { Library } from "./GameView";
+import { useState, useEffect } from "react";
 import { parseGames, type Game } from "./pgn";
 import "./review.css";
 export default function Review({ theme }: { theme: number }) {
@@ -8,6 +11,36 @@ export default function Review({ theme }: { theme: number }) {
     [side, setSide] = useState("w"),
     [error, setError] = useState("");
   const game = games[index];
+  const query = new URLSearchParams(location.hash.split("?")[1]);
+  const id = query.get("game");
+  const [history, list] = useState<RecordGame[]>([]);
+  useEffect(() => {
+    if (!id)
+      db.reviewGames
+        .orderBy("at")
+        .reverse()
+        .toArray()
+        .then(list)
+        .catch(() => setError("Could not open local history."));
+  }, [id]);
+  if (id) return <Library id={id} theme={theme} />;
+  async function open() {
+    const key =
+      Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    try {
+      await db.reviewGames.add({
+        ...game,
+        side: side === "w" ? "w" : "b",
+        at: Date.now(),
+        complete: false,
+        marks: [],
+        id: key,
+      });
+      location.hash = "#review?game=" + key;
+    } catch {
+      setError("Could not save this game. Check device storage.");
+    }
+  }
   function load(value: string) {
     setError("");
     setGames([]);
@@ -104,11 +137,50 @@ export default function Review({ theme }: { theme: number }) {
                   <option value="b">Black</option>
                 </select>
               </label>
-              <p>{game.moves.join(" ")}</p>
+              <button className="primary" onClick={open}>
+                Review game
+              </button>
             </>
           )}
         </section>
       </div>
+      {history.length > 0 && (
+        <section className="rv-card">
+          <h2>Game history</h2>
+          {history.map((g) => (
+            <div key={g.id} className="rv-row">
+              <a href={"#review?game=" + g.id}>
+                {g.headers.White || "White"} vs {g.headers.Black || "Black"} ·{" "}
+                {g.complete ? "Reviewed" : "Resume"} ·{" "}
+                {new Date(g.at).toLocaleDateString()}
+              </a>
+              <button
+                onClick={async () => {
+                  if (
+                    !confirm("Delete this game? Saved mistake cards will stay.")
+                  )
+                    return;
+                  await db.transaction(
+                    "rw",
+                    db.reviewGames,
+                    db.reviewPositions,
+                    async () => {
+                      await db.reviewPositions
+                        .where("gameId")
+                        .equals(g.id)
+                        .delete();
+                      await db.reviewGames.delete(g.id);
+                    },
+                  );
+                  list(history.filter((h) => h.id !== g.id));
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
