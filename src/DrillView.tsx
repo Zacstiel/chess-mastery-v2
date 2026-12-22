@@ -1,3 +1,4 @@
+import { risk } from "./blunder";
 import ScanPanel from "./ScanPanel";
 import { scan } from "./scan";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -81,12 +82,15 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
   const solved = !!t.played && d.choices[t.played]?.loss <= 65;
   const finished = solved || draft.timedOut;
   const showing = !!t.played || draft.timedOut;
+  const before = d.module === "blunder" && !draft.checks;
   const game = useMemo(() => {
     const g = new Chess();
-    for (const san of d.moves) g.move(san);
+    for (const san of before ? d.moves.slice(0, -1) : d.moves) g.move(san);
     return g;
-  }, [d]);
-  const solution = game.moves({ verbose: true }).find((m) => m.san === answer)!;
+  }, [d, before]);
+  const solution = new Chess(d.fen + " 0 1")
+    .moves({ verbose: true })
+    .find((m) => m.san === answer)!;
   const candidates = [
     answer,
     ...Object.keys(d.choices)
@@ -102,7 +106,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     "Play " + answer + ". " + info.goal,
   ];
   const panel = { d, t, draft, update };
-  const questions = scan(d, t);
+  const questions = d.module === "blunder" ? risk(d) : scan(d, t);
   const ready = (draft.checks ?? 0) >= questions.length;
   const clock = useRef<() => void>(() => {});
   clock.current = () => {
@@ -165,7 +169,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
             key={d.id}
             theme={theme}
             game={shown}
-            flipped={d.side === "b"}
+            flipped={game.turn() === "b"}
             onMove={move}
             locked={!ready || !!showing}
             cue={!showing && t.hint >= 2 ? solution.from : undefined}
@@ -177,11 +181,11 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           </div>
         </div>
         <div className="lessonfoot">
-          <span>{d.side === "b" ? "Black" : "White"} to move</span>
+          <span>{game.turn() === "b" ? "Black" : "White"} to move</span>
           <span>
             {timed
               ? remaining + "s remaining"
-              : "Last move · " + d.moves.at(-1)}
+              : "Last move · " + game.history().at(-1)}
           </span>
         </div>
       </section>
@@ -234,6 +238,15 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           ) : (
             <>
               {d.module === "scenario" && <p>{plans[d.n]}</p>}
+              {d.module === "blunder" &&
+                (before ? (
+                  <ScanPanel {...panel} questions={questions} />
+                ) : (
+                  <p>
+                    You chose the safer move. Switch sides and punish{" "}
+                    {d.moves.at(-1)} on the board.
+                  </p>
+                ))}
               {d.module === "thinking" && (
                 <ScanPanel {...panel} questions={questions} />
               )}
@@ -261,7 +274,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
           ) : (
             <button
               className="secondary"
-              disabled={t.hint === 5}
+              disabled={t.hint === 5 || before}
               onClick={() => update({}, { hint: t.hint + 1 })}
             >
               <Lightbulb size={16} />

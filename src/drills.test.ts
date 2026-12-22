@@ -60,3 +60,19 @@ it("fades thinking prompts after independent successes", () => {
     }
   }
 });
+import { risk, riskProfile } from "./blunder";
+import { lessons } from "./training";
+it("grounds blunder checks in validated alternatives and records recurring errors", () => {
+  for (const row of Object.values(drills).filter(
+    (d) => d.module === "blunder",
+  )) {
+    const [q] = risk(row);
+    const original = Object.values(lessons).find(
+      (l) => l.moves.join() === row.moves.slice(0, -1).join(),
+    )!;
+    expect(original.choices[q.right].loss).toBeLessThanOrEqual(65);
+    expect(original.choices[q.wrong].loss).toBeGreaterThan(150);
+  }
+  const t = advance({ ...beginDrill(home, "blunder"), missed: true }, now);
+  expect(riskProfile(t, drills)["Loose piece"]).toBe(2);
+});
