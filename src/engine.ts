@@ -2,6 +2,8 @@ import { Chess } from "chess.js";
 import { useEffect, useState } from "react";
 
 export type Score = {
+  bestmove?: string;
+  candidates?: Score[];
   depth: number;
   value: number;
   mate: boolean;
@@ -51,6 +53,8 @@ export type SearchOptions = {
   fen: string;
   depth: number;
   movetime?: number;
+  skill?: number;
+  multiPV?: number;
   signal?: AbortSignal;
   onInfo?: (score: Score) => void;
 };
@@ -106,7 +110,10 @@ function ensureWorker(): Promise<Worker> {
       resetWorker(engine);
       reject(new Error(message));
     };
-    const timer = window.setTimeout(() => fail("Stockfish startup timeout"), 20000);
+    const timer = window.setTimeout(
+      () => fail("Stockfish startup timeout"),
+      20000,
+    );
     engine.onerror = () => fail("Stockfish worker error");
     engine.onmessage = ({ data }) => {
       if (settled || typeof data !== "string") return;
@@ -133,99 +140,150 @@ async function runSearch(options: SearchOptions): Promise<Score> {
   const engine = await ensureWorker();
   if (signal?.aborted) throw abortError();
 
-  return new Promise<Score>((resolve, reject) => {
-    let settled = false;
-    let aborted = false;
-    let latest: Score | undefined;
-    let fallback: Score | undefined;
-    let stopTimer: number | undefined;
-    let searchTimer = window.setTimeout(() => {
-      resetWorker(engine);
-      finishReject(new Error("Stockfish search timeout"));
-    }, 30000);
-
-    const cleanup = () => {
-      clearTimeout(searchTimer);
-      if (stopTimer !== undefined) clearTimeout(stopTimer);
-      signal?.removeEventListener("abort", onAbort);
-      if (worker === engine) {
-        engine.onmessage = null;
-        engine.onerror = null;
-      }
-    };
-
-    const finishResolve = (score: Score) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve(score);
-    };
-
-    const finishReject = (err: unknown) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      reject(err);
-    };
-
-    const onAbort = () => {
-      if (settled || aborted) return;
-      aborted = true;
-      clearTimeout(searchTimer);
-      try {
-        engine.postMessage("stop");
-      } catch {
+  const custom = options.skill !== undefined || options.multiPV !== undefined;
+  const candidates = new Map<number, Score>();
+  try {
+    return await new Promise<Score>((resolve, reject) => {
+      let settled = false;
+      let aborted = false;
+      let latest: Score | undefined;
+      let fallback: Score | undefined;
+      let stopTimer: number | undefined;
+      let searchTimer = window.setTimeout(() => {
         resetWorker(engine);
-        finishReject(abortError());
-        return;
-      }
-      stopTimer = window.setTimeout(() => {
-        resetWorker(engine);
-        finishReject(abortError());
-      }, 2000);
-    };
+        finishReject(new Error("Stockfish search timeout"));
+      }, 30000);
 
-    signal?.addEventListener("abort", onAbort, { once: true });
-    engine.onerror = () => {
-      resetWorker(engine);
-      finishReject(aborted ? abortError() : new Error("Stockfish worker error"));
-    };
-    engine.onmessage = ({ data }) => {
-      if (settled || typeof data !== "string") return;
-      if (data.startsWith("info depth")) {
-        if (aborted) return;
-        const exact = parseInfo(fen, data);
-        if (exact) {
-          latest = exact;
-          onInfo?.(exact);
-        } else {
-          const bound = parseInfo(fen, data, true);
-          if (bound) fallback = bound;
+      const cleanup = () => {
+        clearTimeout(searchTimer);
+        if (stopTimer !== undefined) clearTimeout(stopTimer);
+        signal?.removeEventListener("abort", onAbort);
+        if (worker === engine) {
+          engine.onmessage = null;
+          engine.onerror = null;
         }
-      } else if (data.startsWith("bestmove")) {
-        if (aborted) {
+      };
+
+      const finishResolve = (score: Score) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(score);
+      };
+
+      const finishReject = (err: unknown) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(err);
+      };
+
+      const onAbort = () => {
+        if (settled || aborted) return;
+        aborted = true;
+        clearTimeout(searchTimer);
+        try {
+          engine.postMessage("stop");
+        } catch {
+          resetWorker(engine);
           finishReject(abortError());
           return;
         }
-        const resolved = latest ?? fallback;
-        if (!resolved) {
-          finishReject(new Error("Stockfish returned no score"));
-          return;
-        }
-        finishResolve(resolved);
-      }
-    };
+        stopTimer = window.setTimeout(() => {
+          resetWorker(engine);
+          finishReject(abortError());
+        }, 2000);
+      };
 
-    try {
-      engine.postMessage("position fen " + fen);
-      engine.postMessage(
-        "go depth " + depth + (movetime ? " movetime " + movetime : ""),
-      );
-    } catch (err) {
-      resetWorker(engine);
-      finishReject(err);
-    }
-  });
+      signal?.addEventListener("abort", onAbort, { once: true });
+      engine.onerror = () => {
+        resetWorker(engine);
+        finishReject(
+          aborted ? abortError() : new Error("Stockfish worker error"),
+        );
+      };
+      engine.onmessage = ({ data }) => {
+        if (settled || typeof data !== "string") return;
+        if (data.startsWith("info depth")) {
+          if (aborted) return;
+          const exact = parseInfo(fen, data);
+          if (exact) {
+            const rank = Number(data.match(/multipv (\d+)/)?.[1] ?? 1);
+            if (custom) candidates.set(rank, exact);
+            if (rank !== 1) return;
+            latest = exact;
+            onInfo?.(exact);
+          } else {
+            const bound = parseInfo(fen, data, true);
+            if (bound) fallback = bound;
+          }
+        } else if (data.startsWith("bestmove")) {
+          if (aborted) {
+            finishReject(abortError());
+            return;
+          }
+          const resolved = latest ?? fallback;
+          if (!resolved) {
+            finishReject(new Error("Stockfish returned no score"));
+            return;
+          }
+          finishResolve(
+            custom
+              ? {
+                  ...resolved,
+                  bestmove: data.split(" ")[1],
+                  candidates: [...candidates.values()].filter(
+                    (c) => c.depth === resolved.depth,
+                  ),
+                }
+              : resolved,
+          );
+        }
+      };
+
+      try {
+        if (custom) {
+          engine.postMessage(
+            "setoption name Skill Level value " + (options.skill ?? 20),
+          );
+          engine.postMessage(
+            "setoption name MultiPV value " + (options.multiPV ?? 1),
+          );
+        }
+        engine.postMessage("position fen " + fen);
+        engine.postMessage(
+          "go depth " + depth + (movetime ? " movetime " + movetime : ""),
+        );
+      } catch (err) {
+        resetWorker(engine);
+        finishReject(err);
+      }
+    });
+  } finally {
+    // Keep the queue locked through the UCI barrier, including after stop.
+    if (custom && worker === engine)
+      await new Promise<void>((resolve) => {
+        const finish = (ok = false) => {
+          clearTimeout(timer);
+          engine.onmessage = null;
+          engine.onerror = null;
+          if (!ok) resetWorker(engine);
+          resolve();
+        };
+        const timer = window.setTimeout(() => finish(), 2000);
+        engine.onerror = () => finish();
+        engine.onmessage = ({ data }) => {
+          if (data === "readyok") finish(true);
+        };
+        try {
+          engine.postMessage("setoption name Skill Level value 20");
+          engine.postMessage("setoption name MultiPV value 1");
+          engine.postMessage("isready");
+        } catch {
+          finish();
+        }
+      });
+  }
 }
 
 export function searchPosition(options: SearchOptions): Promise<Score> {

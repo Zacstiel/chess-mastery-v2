@@ -55,3 +55,7 @@
 - P8.6 mencakup regresi migrasi v2, backup v1/v2/v3, muat ulang offline, latihan harian dan pemeriksaan anggaran build. Chunk Review 25,08 kB JS dimuat saat dibutuhkan. Entry 229,08 kB (+0,48 kB), store 103,36 kB dan precache 1.186,62 KiB, turun dari 1.199,71 KiB.
 - TypeScript, build PWA, 108 tes unit, validasi opening/trainer, 280 puzzle dan validate:review lulus. Stockfish dan chess.js memeriksa orientasi kedua sisi, satu-satunya langkah legal serta empat skakmat langsung. Uji tambahan pada emulasi HP menggunakan partai 40 langkah dari sisi Hitam untuk memeriksa penandaan, cancel, reload dan resume.
 - Seluruh 15 tes Playwright lulus. QA Chromium pada 390×844 (emulasi sentuh) dan 1366×768 mencakup Home, impor, self-review, Coach dengan refutasi dan Mistake Lab. Tidak ada overflow horizontal dan CTA Home terlihat utuh. Berhenti di Phase 8.
+
+## Phase 9
+
+- P9.1 · Isolate bot UCI settings and fix review chips and evaluation rail.

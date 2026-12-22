@@ -350,7 +350,7 @@ function GameView({
                     {game.moves.map((m, n) => (
                       <button
                         key={n}
-                        className={ply === n + 1 ? "primary" : ""}
+                        aria-pressed={ply === n + 1}
                         onClick={() => seek(n + 1)}
                       >
                         {marks.includes(n + 1) ? "• " : ""}

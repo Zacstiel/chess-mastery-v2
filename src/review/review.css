@@ -229,3 +229,6 @@
     padding: 8px 10px;
   }
 }
+.rv-list button {flex:0 0 auto;min-width:46px;height:44px;font-size:15px}
+.rv .rv-list button[aria-pressed=true]{background:var(--button);color:#1e2b13}
+.rv-board .review-evalbar{flex:0 0 12px;align-self:stretch;width:12px;border-color:var(--muted)}

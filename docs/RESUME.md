@@ -1,6 +1,6 @@
 # Lanjutkan sesi
 
-Phase 8 selesai di master. Berhenti sampai ada arahan berikutnya. Phase 9 belum dimulai.
+Phase 9 berjalan. P9.1 selesai. Lanjutkan P9.2 sesuai rencana. Uji, commit dan push setiap checkpoint.
 
 1. Baca AGENTS.md dan cek git status, git fetch origin, git log -6 serta kesesuaian HEAD dengan origin/master. Baca .agents/skills/usage-efficient/SKILL.md dan docs/ROADMAP.md. Ambil hanya bagian MASTER_SPEC yang relevan dengan rg.
 2. Di checkout baru jalankan npm ci. Gunakan npm run dev atau npm run build lalu npm run preview. Rute /#train, /#openings, /#puzzles dan /#analysis tetap tersedia.
