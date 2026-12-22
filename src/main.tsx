@@ -214,6 +214,7 @@ function App({
             data.training,
             data.puzzles,
             data.reviews,
+            data.play,
           ),
         ],
         {
@@ -248,6 +249,7 @@ function App({
         parsed.training,
         parsed.puzzles,
         parsed.reviews,
+        parsed.play,
       );
       setSession(parsed.session);
       setRestoreKey((n) => n + 1);

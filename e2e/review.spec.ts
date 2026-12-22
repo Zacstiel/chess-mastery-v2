@@ -89,7 +89,7 @@ for (const width of [390, 1366])
       const data = JSON.parse(
         (await import("node:fs")).readFileSync(path, "utf8"),
       );
-      expect(data.schemaVersion).toBe(3);
+      expect(data.schemaVersion).toBe(4);
       expect(data.reviews.attempts[0].outcome).toBe("failed");
       expect(data.reviews.games[0].complete).toBe(true);
       await page.getByLabel("Import backup JSON file").setInputFiles(path);
@@ -174,5 +174,5 @@ test("upgrade a v2 database without losing board or puzzle records", async ({
         req.onerror = () => reject(req.error);
       }),
   );
-  expect(state).toEqual([30, 1, 1337]);
+  expect(state).toEqual([40, 1, 1337]);
 });

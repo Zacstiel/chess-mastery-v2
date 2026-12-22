@@ -59,3 +59,4 @@
 ## Phase 9
 
 - P9.1 · Isolate bot UCI settings and fix review chips and evaluation rail.
+- P9.2 · Persist matches and endgame cards with Dexie v4 and backward-compatible backups.

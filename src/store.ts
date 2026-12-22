@@ -1,4 +1,12 @@
 import type {
+  Match,
+  Profile,
+  Progress,
+  Trial,
+  Practice,
+  GamesBackup,
+} from "./playing";
+import type {
   RecordGame,
   Position,
   Card,
@@ -28,6 +36,11 @@ export const defaults = {
 };
 export type Session = typeof defaults;
 export const db = new Dexie("chess-mastery-v2") as Dexie & {
+  sparringGames: EntityTable<Match, "id">;
+  sparringProfile: EntityTable<Profile, "id">;
+  endgameProgress: EntityTable<Progress, "id">;
+  endgameAttempts: EntityTable<Trial, "id">;
+  endgameSessions: EntityTable<Practice, "id">;
   reviewGames: EntityTable<RecordGame, "id">;
   reviewPositions: EntityTable<Position, "id">;
   mistakeCards: EntityTable<Card, "id">;
@@ -63,6 +76,20 @@ db.version(3).stores({
   mistakeCards: "id,dueAt,motif",
   mistakeAttempts: "id,cardId,at",
 });
+db.version(4).stores({
+  sparringGames: "id,at",
+  sparringProfile: "id",
+  endgameProgress: "id,dueAt",
+  endgameAttempts: "id,exercise,at",
+  endgameSessions: "id",
+});
+const playTables = [
+  db.sparringGames,
+  db.sparringProfile,
+  db.endgameProgress,
+  db.endgameAttempts,
+  db.endgameSessions,
+];
 const reviewTables = [
   db.reviewGames,
   db.reviewPositions,
@@ -129,6 +156,11 @@ export async function exportBackupData(fallbackTraining: Training) {
     positions,
     cards,
     attempts,
+    matches,
+    profiles,
+    endProgress,
+    trials,
+    practice,
   ] = await db.transaction(
     "r",
     [
@@ -138,6 +170,7 @@ export async function exportBackupData(fallbackTraining: Training) {
       db.puzzleLogs,
       db.puzzlePacks,
       ...reviewTables,
+      ...playTables,
     ],
     () =>
       Promise.all([
@@ -150,6 +183,11 @@ export async function exportBackupData(fallbackTraining: Training) {
         db.reviewPositions.toArray(),
         db.mistakeCards.toArray(),
         db.mistakeAttempts.toArray(),
+        db.sparringGames.toArray(),
+        db.sparringProfile.toArray(),
+        db.endgameProgress.toArray(),
+        db.endgameAttempts.toArray(),
+        db.endgameSessions.toArray(),
       ]),
   );
   const puzzles: PuzzleBackupData | undefined =
@@ -175,6 +213,7 @@ export async function exportBackupData(fallbackTraining: Training) {
     session: session ? { ...defaults, ...session } : defaults,
     training: training ?? fallbackTraining,
     puzzles,
+    play: { matches, profiles, progress: endProgress, trials, practice },
     reviews: { games, positions, cards, attempts },
   };
 }
@@ -184,6 +223,7 @@ export function restoreBackupData(
   training: Training,
   puzzles?: PuzzleBackupData,
   reviews?: Archive,
+  play?: GamesBackup,
 ): Promise<Training> {
   return new Promise<Training>((resolve, reject) => {
     void enqueueDbWrite(async () => {
@@ -196,6 +236,7 @@ export function restoreBackupData(
             db.puzzleProfile,
             db.puzzleLogs,
             ...reviewTables,
+            ...playTables,
           ],
           async () => {
             const current = await progress.get(training.lessonId);
@@ -205,6 +246,14 @@ export function restoreBackupData(
             };
             await db.sessions.put(session);
             await progress.put(next);
+            if (play) {
+              for (const t of playTables) await t.clear();
+              await db.sparringGames.bulkAdd(play.matches);
+              await db.sparringProfile.bulkAdd(play.profiles);
+              await db.endgameProgress.bulkAdd(play.progress);
+              await db.endgameAttempts.bulkAdd(play.trials);
+              await db.endgameSessions.bulkAdd(play.practice);
+            }
             if (reviews) {
               for (const table of reviewTables) await table.clear();
               await db.reviewGames.bulkAdd(reviews.games);

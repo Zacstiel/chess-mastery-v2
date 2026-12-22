@@ -1,3 +1,4 @@
+import { validateGames, type GamesBackup } from "./playing";
 import { archive, type Archive } from "./review/data";
 import { replay } from "./game";
 import type { Session } from "./store";
@@ -13,7 +14,7 @@ import type {
 } from "./puzzleTypes";
 
 export const BACKUP_APP = "chess-mastery-v2";
-export const BACKUP_SCHEMA_VERSION = 3;
+export const BACKUP_SCHEMA_VERSION = 4;
 
 const validStages = new Set<Stage>([
   "Learn",
@@ -40,6 +41,7 @@ export type BackupPayload = {
   training: Training;
   puzzles?: PuzzleBackupData;
   reviews?: Archive;
+  play?: GamesBackup;
 };
 
 export type ParseBackupResult =
@@ -49,6 +51,7 @@ export type ParseBackupResult =
       training: Training;
       puzzles?: PuzzleBackupData;
       reviews?: Archive;
+      play?: GamesBackup;
     }
   | { ok: false; error: string };
 
@@ -57,11 +60,19 @@ export function serializeBackup(
   training: Training,
   puzzles?: PuzzleBackupData,
   reviews: Archive = { games: [], positions: [], cards: [], attempts: [] },
+  play: GamesBackup = {
+    matches: [],
+    profiles: [],
+    practice: [],
+    trials: [],
+    progress: [],
+  },
 ): string {
   const payload: BackupPayload = {
     app: BACKUP_APP,
     schemaVersion: BACKUP_SCHEMA_VERSION,
     reviews,
+    play,
     exportedAt: new Date().toISOString(),
     session,
     training,
@@ -313,6 +324,7 @@ export function parseBackup(raw: string): ParseBackupResult {
     parsed.app !== BACKUP_APP ||
     (parsed.schemaVersion !== 1 &&
       parsed.schemaVersion !== 2 &&
+      parsed.schemaVersion !== 3 &&
       parsed.schemaVersion !== BACKUP_SCHEMA_VERSION)
   ) {
     return { ok: false, error: "Unsupported backup app or schema version." };
@@ -338,11 +350,21 @@ export function parseBackup(raw: string): ParseBackupResult {
   }
   try {
     const reviews =
-      parsed.schemaVersion === 3
+      parsed.schemaVersion === 3 || parsed.schemaVersion === 4
         ? archive(parsed.reviews, reviveCard)
         : undefined;
-    return { ok: true, session, training, puzzles, reviews };
+    return {
+      ok: true,
+      session,
+      training,
+      puzzles,
+      reviews,
+      play:
+        parsed.schemaVersion === 4
+          ? validateGames(parsed.play, reviveCard)
+          : undefined,
+    };
   } catch {
-    return { ok: false, error: "Saved game review data is invalid." };
+    return { ok: false, error: "Saved game or review data is invalid." };
   }
 }
