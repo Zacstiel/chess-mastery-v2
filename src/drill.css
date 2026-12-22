@@ -24,5 +24,59 @@
   padding: 10px 6px;
   margin-block: -10px;
 }
-.scan .answers {grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.scan .answers button{padding:10px;text-align:center;line-height:1.25}
+.scan .answers {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.scan .answers button {
+  padding: 10px;
+  text-align: center;
+  line-height: 1.25;
+}
+.calc-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.calc-actions button {
+  flex: 1;
+  font-size: 14px;
+  min-height: 42px;
+  padding: 0 6px;
+}
+.calc-actions button:not(.primary),
+.compare button {
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.calc output,
+.calc input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.compare {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.compare button {
+  text-align: left;
+  padding: 8px 10px;
+}
+.compare button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.calc button:disabled {
+  opacity: 0.5;
+}

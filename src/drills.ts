@@ -1,3 +1,4 @@
+import calculation from "./drills-calculation.json" with { type: "json" };
 import positional from "./drills-positional.json" with { type: "json" };
 import blunder from "./drills-blunder.json" with { type: "json" };
 import thinking from "./drills-thinking.json" with { type: "json" };
@@ -33,14 +34,18 @@ export type Draft = {
   promo?: string;
   prediction?: string;
 };
-const bank: Drill[] = [...scenario, ...thinking, ...blunder, ...positional].map(
-  (d) => ({
-    ...d,
-    choices: Object.fromEntries(
-      Object.entries(d.choices).filter(([, value]) => value),
-    ) as Drill["choices"],
-  }),
-);
+const bank: Drill[] = [
+  ...scenario,
+  ...thinking,
+  ...blunder,
+  ...positional,
+  ...calculation,
+].map((d) => ({
+  ...d,
+  choices: Object.fromEntries(
+    Object.entries(d.choices).filter(([, value]) => value),
+  ) as Drill["choices"],
+}));
 export const drills: Record<string, Drill> = Object.fromEntries(
   bank.map((d) => [d.id, d]),
 );

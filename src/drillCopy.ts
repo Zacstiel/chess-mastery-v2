@@ -152,7 +152,7 @@ export const drillCopy: Record<
       },
       {
         title: "Missed Threat: Answer",
-        goal: "Choose a move that neutralises the threat safely.",
+        goal: "Choose a move that neutralizes the threat safely.",
         cue: "Remove the target, defend it, or create a stronger threat.",
         mistake: "Making a threat that can simply be ignored.",
       },
@@ -171,7 +171,7 @@ export const drillCopy: Record<
     ],
   },
   positional: {
-    title: "Positional Decisions",
+    title: "Positional Trainer",
     description:
       "Practice strategic choices where plans and piece quality matter.",
     items: [
@@ -231,10 +231,10 @@ export const drillCopy: Record<
       "Calculate forcing lines and hold the resulting positions in mind.",
     items: [
       {
-        title: "Two-Ply: Checks",
+        title: "Two-Ply: Punish the capture",
         goal: "Calculate a move and the opponent’s reply.",
-        cue: "Start with forcing checks and name the reply.",
-        mistake: "Stopping at the check without evaluating the reply.",
+        cue: "Look for a recapture and anticipate the reply.",
+        mistake: "Stopping at the first capture.",
       },
       {
         title: "Two-Ply: Captures",
@@ -269,7 +269,7 @@ export const drillCopy: Record<
       {
         title: "Five-Ply: Tactic",
         goal: "Calculate a longer forcing combination accurately.",
-        cue: "Visualise each position before extending the line.",
+        cue: "Visualize each position before extending the line.",
         mistake: "Continuing a variation after its premise changes.",
       },
       {

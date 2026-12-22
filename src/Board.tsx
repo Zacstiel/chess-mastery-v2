@@ -12,6 +12,7 @@ type Props = {
   flipped: boolean;
   theme: number;
   locked?: boolean;
+  pick?: (square: Square) => void;
   cue?: string;
   guide?: { from: string; to: string };
   onMove: (from: string, to: string, promotion?: string) => boolean;
@@ -22,6 +23,7 @@ export default function Board({
   theme,
   onMove,
   locked = false,
+  pick,
   cue,
   guide,
 }: Props) {
@@ -76,6 +78,10 @@ export default function Board({
     return onMove(from, to);
   }
   function click(square: Square) {
+    if (pick) {
+      pick(square);
+      return;
+    }
     if (locked || game.isGameOver()) return;
     if (game.get(square)?.color === game.turn())
       select(square === selection ? undefined : square);
@@ -94,7 +100,7 @@ export default function Board({
             focus +
             ". Use the arrow keys to navigate and Enter to select."
       }
-      tabIndex={locked ? -1 : 0}
+      tabIndex={locked && !pick ? -1 : 0}
       onPointerDown={() => setKeyboard(false)}
       onBlur={() => setKeyboard(false)}
       onKeyDown={(e) => {
@@ -144,7 +150,7 @@ export default function Board({
             lineHeight: 1,
           },
           squareStyles: styles,
-          allowDrawingArrows: !guide,
+          allowDrawingArrows: !guide && !locked,
           arrows: guide
             ? [
                 {
@@ -162,9 +168,11 @@ export default function Board({
             !!square &&
             !game.isGameOver() &&
             game.get(square as Square)?.color === game.turn(),
-          onPieceDrag: ({ square }) => select(square as Square),
+          onPieceDrag: ({ square }) => {
+            if (!locked) select(square as Square);
+          },
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
-            targetSquare ? drop(sourceSquare, targetSquare) : false,
+            !locked && targetSquare ? drop(sourceSquare, targetSquare) : false,
           onSquareClick: ({ square }) => click(square as Square),
         }}
       />

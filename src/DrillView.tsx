@@ -1,3 +1,4 @@
+import Calculation from "./Calculation";
 import { strategy } from "./strategy";
 import { risk } from "./blunder";
 import ScanPanel from "./ScanPanel";
@@ -145,7 +146,7 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     return true;
   }
   const shown = useMemo(() => {
-    if (!t.played) return game;
+    if (!t.played || d.module === "calculation") return game;
     const g = new Chess(game.fen());
     g.move(t.played);
     return g;
@@ -160,6 +161,18 @@ export default function DrillView({ t, save, theme, sound }: DrillProps) {
     if (last && t.manual) location.hash = "train";
     window.scrollTo(0, 0);
   }
+  if (d.module === "calculation")
+    return (
+      <Calculation
+        {...panel}
+        note={explain(d)}
+        last={last}
+        leave={leave}
+        next={next}
+        hints={hints}
+        theme={theme}
+      />
+    );
   return (
     <main className="lesson drill">
       <section className="playarea">
