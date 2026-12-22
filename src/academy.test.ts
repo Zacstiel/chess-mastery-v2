@@ -112,3 +112,26 @@ it("upgrades London once, preserves bookmarks, and keeps old reviews across swit
   expect(openStage(switchUnit(away, firstUnit), "Learn", now).index).toBe(1);
   expect(sharedCards.get("london2-m1")).toBe("m1");
 });
+it("evaluates alternatives from Black's perspective", () => {
+  expect(grade("caro-m1", "e5")).toBe("Valid Alternative");
+  expect(grade("caro-m1", "f5")).toBe("Mistake");
+  expect(grade("qgd-m1", "g5")).toBe("Mistake");
+  expect(Object.values(units).filter((u) => u.side === "b")).toHaveLength(5);
+});
+it("does not repeat a transfer board or reuse a taught position", () => {
+  const seen = new Set<string>();
+  function position(id: string) {
+    const g = new Chess();
+    for (const san of lessons[id].moves) g.move(san);
+    return g.fen().split(" ").slice(0, 4).join(" ");
+  }
+  for (const u of Object.values(units))
+    for (const id of [...u.main, ...u.deviation, ...u.scenario])
+      seen.add(position(id));
+  for (const u of Object.values(units))
+    for (const id of u.transfer) {
+      const key = position(id);
+      expect(seen.has(key), id).toBe(false);
+      seen.add(key);
+    }
+});

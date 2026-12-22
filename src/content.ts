@@ -1,3 +1,4 @@
+import black from "./black.json" with { type: "json" };
 import white from "./white.json" with { type: "json" };
 import { Chess } from "chess.js";
 import { curriculum } from "./curriculum";
@@ -10,7 +11,7 @@ type Entry = Lesson & {
   claim?: string;
   continuation: string | null;
 };
-const routes: Record<string, Record<string, Entry>> = { white };
+const routes: Record<string, Record<string, Entry>> = { white, black };
 const pieces: Record<string, string> = {
   p: "pawn",
   n: "knight",
