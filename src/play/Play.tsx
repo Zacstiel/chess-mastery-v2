@@ -133,6 +133,18 @@ export default function Play({
   return (
     <>
       {error && <p role="alert">{error}</p>}
+      {!match && last?.result && last.result !== "*" && !!last.moves.length && (
+        <div className="play-last">
+          Last game · {last.result}
+          <button
+            onClick={() =>
+              review(last).catch(() => fail("Could not open Game Review."))
+            }
+          >
+            Review last game
+          </button>
+        </div>
+      )}
       {profile &&
         (match ? (
           <Game
@@ -314,6 +326,8 @@ function Game({ initial, theme, sound, profile, finish, again, leave }: Props) {
   const time = (s: Color) => (timed ? clock(remaining(now)[s]) : "Untimed");
   return (
     <Panel
+      fen={m.fen}
+      white={m.side === "w"}
       player={"You · " + (m.side === "w" ? "White" : "Black")}
       bot={names[m.level]}
       playerTime={time(m.side)}

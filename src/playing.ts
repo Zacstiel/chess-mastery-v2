@@ -130,7 +130,9 @@ export function validateGames(
       p.id === "main" &&
         natural(p.played) &&
         natural(p.wins) &&
+        p.wins <= p.played &&
         Array.isArray(p.scores) &&
+        p.scores.length <= 5 &&
         p.scores.every((n) => [0, 0.5, 1].includes(n)),
     );
   for (const m of [...a.matches, ...a.practice]) {
@@ -158,6 +160,7 @@ export function validateGames(
   for (const p of a.practice)
     valid(
       p.id === "active" &&
+        natural(p.hint) &&
         natural(p.index) &&
         p.index < 16 &&
         ["Learn", "Practice", "Test", "Review"].includes(p.mode),
@@ -166,6 +169,7 @@ export function validateGames(
     const card = revive(p);
     valid(
       card &&
+        /^ending-([0-9]|1[0-5])$/.test(p.id) &&
         natural(p.attempts) &&
         Array.isArray(p.days) &&
         p.days.every((d) => typeof d === "string"),

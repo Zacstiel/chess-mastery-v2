@@ -45,3 +45,48 @@ it("serializes abort, resets options and waits for ready before analysis", async
     vi.unstubAllGlobals();
   }
 });
+it("recovers from a blocked worker and discards a worker that ignores the reset barrier", async () => {
+  vi.resetModules();
+  vi.useFakeTimers();
+  const { searchPosition: search } = await import("./engine");
+  const options = { fen: new Chess().fen(), depth: 5 };
+  let attempts = 0;
+  const terminate = vi.fn();
+  class Fake {
+    id = ++attempts;
+    constructor() {
+      if (this.id === 1) throw Error("blocked");
+    }
+    terminate = terminate;
+    ready = false;
+    onmessage?: (e: { data: string }) => void;
+    postMessage(s: string) {
+      const reply = (data: string) =>
+        Promise.resolve().then(() => this.onmessage?.({ data }));
+      if (s === "uci") void reply("uciok");
+      if (s === "isready" && !this.ready) {
+        this.ready = true;
+        void reply("readyok");
+      }
+      if (s.startsWith("go")) {
+        void reply("info depth 5 score cp 20 pv e2e4");
+        void reply("bestmove e2e4");
+      }
+    }
+  }
+  vi.stubGlobal("window", globalThis);
+  vi.stubGlobal("Worker", Fake);
+  try {
+    await expect(search(options)).rejects.toThrow("blocked");
+    const custom = search({ ...options, multiPV: 4, skill: 2 });
+    const normal = search(options);
+    await vi.advanceTimersByTimeAsync(2100);
+    expect((await custom).line).toBe("e4");
+    expect((await normal).line).toBe("e4");
+    expect(terminate).toHaveBeenCalledTimes(1);
+    expect(attempts).toBe(3);
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});

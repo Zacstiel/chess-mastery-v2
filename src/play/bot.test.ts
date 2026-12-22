@@ -49,3 +49,15 @@ it("round trips a black start with headers and side", () => {
   expect(record.headers.Result).toBe("0-1");
   expect(record.headers.TimeControl).toBe("300+3");
 });
+import { timeout } from "./bot";
+it("draws on timeout when no mate can be constructed", () => {
+  const game = new Chess();
+  game.clear();
+  game.put({ type: "k", color: "w" }, "a1");
+  game.put({ type: "k", color: "b" }, "f8");
+  game.put({ type: "b", color: "b" }, "c8");
+  game.put({ type: "q", color: "w" }, "h1");
+  expect(timeout(game)).toBe("1/2-1/2");
+  game.put({ type: "p", color: "w" }, "a2");
+  expect(timeout(game)).toBe("0-1");
+});

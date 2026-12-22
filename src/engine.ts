@@ -92,16 +92,10 @@ function resetWorker(target?: Worker) {
 
 function ensureWorker(): Promise<Worker> {
   if (ready) return ready;
+  // Construct before caching the promise so a synchronous failure is retryable.
+  const engine = new Worker("/engine/stockfish.js");
+  worker = engine;
   ready = new Promise<Worker>((resolve, reject) => {
-    let engine: Worker;
-    try {
-      engine = new Worker("/engine/stockfish.js");
-    } catch (err) {
-      ready = null;
-      reject(err);
-      return;
-    }
-    worker = engine;
     let settled = false;
     const fail = (message: string) => {
       if (settled) return;

@@ -64,3 +64,7 @@
 - P9.4 · Connect progressive sparring hints and replayable PGN handoff to Game Review.
 - P9.5 · Generate exact offline KPK bitbase and verify sixteen endgame exercises.
 - P9.6 · Connect playable Endgame Lab to local WDL, FSRS and daily practice.
+- P9.7 · Jam dan papan sparring terlihat utuh, warna serta nomor langkah mengikuti posisi awal. Perkuat pemulihan worker, validasi backup dan uji migrasi v2/v3 ke v4.
+- Lulus TypeScript, build produksi, 121 tes unit, 20 tes Playwright, validasi opening/trainer, 280 puzzle, Review dan 16 endgame dengan chess.js serta Stockfish. Resume offline diuji sesudah cache aktif.
+- QA Chromium 390×844 (emulasi sentuh) dan 1366×768 mencakup Self-Review, mainline dengan eval bar, setup, sparring dan Endgame Lab dengan hint. Chip aktif konsisten, papan terlihat utuh, tanpa overflow horizontal.
+- Precache 1.194,78 KiB, entry 230,46 kB, store 104,31 kB. KPK tidak masuk precache. Rata-rata 0,017 ms per lookup pada 6.000 pencarian dengan emulasi CPU Chromium 4× lebih lambat. Belum diuji di HP fisik. Berhenti di Phase 9.

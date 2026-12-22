@@ -33,6 +33,11 @@ for (const width of [390, 1366])
       await shot(page, "setup");
       await click("Start game");
       await page.getByText("Your move", { exact: true }).waitFor();
+      await expect(page.locator(".play-panel .board")).toBeInViewport({
+        ratio: 1,
+      });
+      for (const clock of await page.locator(".play-panel time").all())
+        await expect(clock).toBeInViewport({ ratio: 1 });
       await shot(page, "sparring");
       await move();
       await click("Takeback");

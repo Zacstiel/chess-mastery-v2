@@ -228,6 +228,13 @@ export function restoreBackupData(
   return new Promise<Training>((resolve, reject) => {
     void enqueueDbWrite(async () => {
       try {
+        const active = play?.practice[0];
+        if (active) {
+          const { default: exercises } =
+            await import("./endgame/positions.json");
+          if (exercises[active.index]?.fen !== active.fen)
+            throw Error("Unknown endgame session");
+        }
         const restored = await db.transaction(
           "rw",
           [

@@ -42,13 +42,14 @@ export default defineConfig({
           "assets/Endgame-*.js",
           "assets/Endgame-*.css",
           "assets/kpk-*",
+          "assets/positions-*",
           "endgames/**",
           "assets/dm-sans-latin-ext-*.woff2",
         ],
         runtimeCaching: [
           {
             urlPattern:
-              /\/(assets\/(Play|Endgame|kpk)-[^/]+\.(js|css)|endgames\/[^/]+)$/,
+              /\/(assets\/(Play|Endgame|kpk|positions)-[^/]+\.(js|css)|endgames\/[^/]+)$/,
             handler: "CacheFirst",
             options: {
               cacheName: "play-endgame",

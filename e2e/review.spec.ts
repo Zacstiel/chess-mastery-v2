@@ -20,6 +20,11 @@ for (const width of [390, 1366])
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
         ).toBeLessThanOrEqual(width);
+        if (process.env.PLAY_QA && ["self", "mainline"].includes(name))
+          await page.screenshot({
+            path: process.env.PLAY_QA + "/p9-" + name + width + ".png",
+            animations: "disabled",
+          });
         if (process.env.REVIEW_QA)
           await page.screenshot({
             path: process.env.REVIEW_QA + "/p8-" + name + width + ".png",
@@ -52,6 +57,13 @@ for (const width of [390, 1366])
       await shot("import");
       await button("Review game").click();
       await expect(button("Skip to analysis")).toBeInViewport();
+      const chips = page.locator(".rv-list button");
+      await chips.first().click();
+      await expect(chips.first()).toHaveAttribute("aria-pressed", "true");
+      const sizes = await chips.evaluateAll((items) =>
+        items.map((b) => [b.clientWidth, b.clientHeight]),
+      );
+      expect(sizes[0]).toEqual(sizes[1]);
       await shot("self");
       await button("Skip to analysis").click();
       await button("Cancel").click();
@@ -63,6 +75,16 @@ for (const width of [390, 1366])
       await button("Next mistake").click();
       await button("Moves").click();
       await page.locator(".review-move").nth(2).click();
+      const bar = page.locator(".rv-board .review-evalbar");
+      await expect(bar).toBeInViewport({ ratio: 1 });
+      expect((await bar.boundingBox())!.width).toBe(12);
+      expect(
+        Math.abs(
+          (await bar.boundingBox())!.height -
+            (await page.locator(".rv-board .board").boundingBox())!.height,
+        ),
+      ).toBeLessThan(3);
+      await shot("mainline");
       await button("Coach").click();
       await button("Show refutation").click();
       await expect(page.getByText("Qh4#", { exact: true })).toBeVisible();
@@ -111,68 +133,96 @@ for (const width of [390, 1366])
     });
   });
 
-test("upgrade a v2 database without losing board or puzzle records", async ({
-  page,
-}) => {
-  await page.goto("/icon192.png");
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open("chess-mastery-v2", 20);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          for (const name of [
-            "sessions",
-            "profiles",
-            "attempts",
-            "reviews",
-            "progress",
-            "puzzlePacks",
-            "puzzles",
-            "puzzleProfile",
-            "puzzleLogs",
-          ]) {
-            const store = db.createObjectStore(name, {
-              keyPath:
-                name === "progress" || name === "reviews" ? "lessonId" : "id",
-              autoIncrement: name === "attempts" || name === "puzzleLogs",
-            });
-            if (name === "sessions")
-              store.put({ id: "board", moves: ["e4"], cursor: 1 });
-            if (name === "puzzleProfile")
-              store.put({ id: "main", rating: 1337 });
-          }
-        };
-        req.onsuccess = () => {
-          req.result.close();
-          resolve();
-        };
-        req.onerror = () => reject(req.error);
-      }),
+for (const version of [2, 3])
+  test(
+    "preserve records when upgrading database v" + version,
+    async ({ page }) => {
+      await page.goto("/icon192.png");
+      await page.evaluate(
+        (version) =>
+          new Promise<void>((resolve, reject) => {
+            const req = indexedDB.open("chess-mastery-v2", version * 10);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              for (const name of [
+                "sessions",
+                "profiles",
+                "attempts",
+                "reviews",
+                "progress",
+                "puzzlePacks",
+                "puzzles",
+                "puzzleProfile",
+                "puzzleLogs",
+                ...(version === 3
+                  ? [
+                      "reviewGames",
+                      "reviewPositions",
+                      "mistakeCards",
+                      "mistakeAttempts",
+                    ]
+                  : []),
+              ]) {
+                const store = db.createObjectStore(name, {
+                  keyPath:
+                    name === "progress" || name === "reviews"
+                      ? "lessonId"
+                      : "id",
+                  autoIncrement: name === "attempts" || name === "puzzleLogs",
+                });
+                if (name === "reviewPositions")
+                  store.put({ id: "sentinel", gameId: "existing" });
+                if (name === "sessions")
+                  store.put({ id: "board", moves: ["e4"], cursor: 1 });
+                if (name === "puzzleProfile")
+                  store.put({ id: "main", rating: 1337 });
+              }
+            };
+            req.onsuccess = () => {
+              req.result.close();
+              resolve();
+            };
+            req.onerror = () => reject(req.error);
+          }),
+        version,
+      );
+      await page.goto("/#review");
+      await expect(page.getByText("Learn from your games")).toBeVisible();
+      const state = await page.evaluate(
+        () =>
+          new Promise((resolve, reject) => {
+            const req = indexedDB.open("chess-mastery-v2");
+            req.onsuccess = () => {
+              const db = req.result;
+              const tx = db.transaction([
+                "sessions",
+                "puzzleProfile",
+                "reviewPositions",
+                "mistakeCards",
+                "sparringGames",
+                "endgameProgress",
+              ]);
+              const pos = tx.objectStore("reviewPositions").get("sentinel");
+              const board = tx.objectStore("sessions").get("board"),
+                puzzles = tx.objectStore("puzzleProfile").get("main");
+              tx.oncomplete = () => {
+                resolve([
+                  db.version,
+                  board.result.cursor,
+                  puzzles.result.rating,
+                  pos.result?.gameId,
+                ]);
+                db.close();
+              };
+            };
+            req.onerror = () => reject(req.error);
+          }),
+      );
+      expect(state).toEqual([
+        40,
+        1,
+        1337,
+        version === 3 ? "existing" : undefined,
+      ]);
+    },
   );
-  await page.goto("/#review");
-  await expect(page.getByText("Learn from your games")).toBeVisible();
-  const state = await page.evaluate(
-    () =>
-      new Promise((resolve, reject) => {
-        const req = indexedDB.open("chess-mastery-v2");
-        req.onsuccess = () => {
-          const db = req.result;
-          const tx = db.transaction([
-            "sessions",
-            "puzzleProfile",
-            "reviewPositions",
-            "mistakeCards",
-          ]);
-          const board = tx.objectStore("sessions").get("board"),
-            puzzles = tx.objectStore("puzzleProfile").get("main");
-          tx.oncomplete = () => {
-            resolve([db.version, board.result.cursor, puzzles.result.rating]);
-            db.close();
-          };
-        };
-        req.onerror = () => reject(req.error);
-      }),
-  );
-  expect(state).toEqual([40, 1, 1337]);
-});

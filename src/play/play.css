@@ -243,7 +243,7 @@
 }
 .play-panel {
   display: grid;
-  grid-template-columns: minmax(300px, min(62vw, 660px)) minmax(250px, 340px);
+  grid-template-columns: minmax(300px, min(60vw, 660px, 100dvh - 245px)) minmax(250px, 340px);
   align-items: start;
   justify-content: center;
   gap: 28px;

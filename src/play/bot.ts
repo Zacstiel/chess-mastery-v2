@@ -108,15 +108,19 @@ export function timeout(g: Chess) {
     .flat()
     .filter((p) => p && p.type !== "k");
   const enemy = pieces.filter((p) => p!.color !== g.turn());
+  // The flagging side's own pieces can help block escape squares.
   const mating =
-    enemy.length > 0 &&
-    (enemy.length > 1 ||
-      !"bn".includes(enemy[0]!.type) ||
-      pieces.some(
-        (p) =>
-          p!.color === g.turn() &&
-          (enemy[0]!.type === "b" || !"q".includes(p!.type)),
-      ));
+    enemy.some((p) => "prq".includes(p!.type)) ||
+    (enemy.some((p) => p!.type === "n")
+      ? enemy.length > 1 ||
+        pieces.some((p) => p!.color === g.turn() && p!.type !== "q")
+      : enemy.length > 0 &&
+        (pieces.some((p) => "pn".includes(p!.type)) ||
+          new Set(
+            pieces
+              .filter((p) => p!.type === "b")
+              .map((p) => g.squareColor(p!.square)),
+          ).size > 1));
   return mating ? loses(g.turn()) : "1/2-1/2";
 }
 export function terminal(g: Chess) {
