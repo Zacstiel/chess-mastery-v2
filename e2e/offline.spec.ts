@@ -32,6 +32,12 @@ test("prepare, cancel, resume and cold start without a network", async ({
     await cold.goto("/#" + hash);
     await cold.reload();
   };
+  await visit("italian");
+  for (const sq of ["e2", "e4"])
+    await cold.locator("[data-square=" + sq + "]").click();
+  await expect(cold.locator(".it-meta")).toContainText("2 of 6");
+  await cold.reload();
+  await expect(cold.locator(".it-meta")).toContainText("2 of 6");
   await visit("analysis");
   await expect(cold.locator(".stats")).toContainText("Depth");
   await visit("play");

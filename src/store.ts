@@ -146,11 +146,11 @@ export const enqueueDbWrite = createWriteQueue<() => Promise<unknown>>((task) =>
 );
 
 // The session, skill evidence and card updates share one atomic unit record.
-export function commitTraining(next: Training) {
+export function commitTraining(next: Training, canWrite = () => true) {
   return enqueueDbWrite(() =>
     db.transaction("rw", progress, async () => {
       const current = await progress.get(next.lessonId);
-      if ((current?.revision ?? 0) + 1 !== next.revision)
+      if (!canWrite() || (current?.revision ?? 0) + 1 !== next.revision)
         throw Error("Another tab saved this session.");
       await progress.put(next);
     }),

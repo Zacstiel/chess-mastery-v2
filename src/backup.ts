@@ -1,3 +1,6 @@
+import type { Pilot } from "./italian/session";
+import keys from "./italian/keys.json";
+const italianKeys: Record<string, string[]> = keys;
 import {
   validateCurriculumBackup,
   type CurriculumBackup,
@@ -164,6 +167,70 @@ function validateSession(raw: unknown): Session | null {
   };
 }
 
+function validatePilot(value: unknown): Training["italian"] | null {
+  if (value === undefined) return undefined;
+  if (!isObject(value)) return null;
+  const p = value as unknown as Pilot;
+  const known = (id: string) =>
+    typeof id === "string" && Object.hasOwn(italianKeys, id);
+  const modes = [
+    "Learn",
+    "Guided",
+    "Practice",
+    "Quiz",
+    "Drill",
+    "Review",
+    "Puzzle",
+  ];
+  const int = (v: number) => Number.isSafeInteger(v) && v >= 0;
+  if (
+    !known(p.id) ||
+    !modes.includes(p.mode) ||
+    ![p.i, p.from, p.until, p.hint, p.run].every(int) ||
+    p.run < 1 ||
+    p.hint > 5 ||
+    p.from > p.i ||
+    p.i > p.until ||
+    p.until <= p.from ||
+    p.until > italianKeys[p.id].length ||
+    typeof p.guide !== "boolean" ||
+    typeof p.full !== "boolean" ||
+    !Array.isArray(p.wrong) ||
+    p.wrong.some((s) => typeof s !== "string") ||
+    !Array.isArray(p.done) ||
+    !p.done.every(known) ||
+    !isObject(p.cards) ||
+    !Array.isArray(p.events)
+  )
+    return null;
+  const ids = new Set<string>();
+  for (const a of p.events) {
+    if (
+      !a ||
+      !known(a.line) ||
+      !italianKeys[a.line].includes(a.key) ||
+      !modes.includes(a.mode) ||
+      typeof a.first !== "string" ||
+      typeof a.kind !== "string" ||
+      typeof a.independent !== "boolean" ||
+      ![a.at, a.elapsed, a.tries, a.hints].every(int) ||
+      a.hints > 5 ||
+      a.tries < 1 ||
+      typeof a.event !== "string" ||
+      ids.has(a.event)
+    )
+      return null;
+    ids.add(a.event);
+  }
+  const cards: Pilot["cards"] = {};
+  const keys = new Set(Object.values(italianKeys).flat());
+  for (const [key, raw] of Object.entries(p.cards)) {
+    const c = reviveCard(raw);
+    if (!c || !keys.has(key)) return null;
+    cards[key] = c;
+  }
+  return { ...p, cards };
+}
 function validateTraining(raw: unknown): Training | null {
   if (!isObject(raw)) return null;
   if (raw.lessonId !== initial.lessonId) return null;
@@ -220,9 +287,12 @@ function validateTraining(raw: unknown): Training | null {
   ) {
     return null;
   }
+  const italian = validatePilot(raw.italian);
+  if (italian === null) return null;
   const merged = {
     ...initial,
     ...(raw as unknown as Training),
+    italian,
     due,
   };
   return migrate(merged, Date.now());

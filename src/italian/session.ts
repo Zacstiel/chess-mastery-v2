@@ -159,7 +159,9 @@ export function queue(t: Training, p: Pilot, now: number) {
   const visited = [...latest.values()];
   const due = visited
     .filter((e) => (card(t, e.key)?.dueAt ?? Infinity) <= now)
-    .sort((a, b) => (card(t, a.key)?.dueAt ?? 0) - (card(t, b.key)?.dueAt ?? 0));
+    .sort(
+      (a, b) => (card(t, a.key)?.dueAt ?? 0) - (card(t, b.key)?.dueAt ?? 0),
+    );
   const weak = visited
     .filter((e) => e.tries > 1 || e.hints > 0)
     .sort((a, b) => b.tries - a.tries || b.at - a.at);

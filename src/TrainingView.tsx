@@ -82,6 +82,7 @@ export default function TrainingView({
 }) {
   const [state, setState] = useState<Training>();
   const latestRef = useRef<Training | undefined>(undefined);
+  const blocked = useRef(false);
   const [error, setError] = useState(false);
   const [loadErr, setLoadErr] = useState(false);
   const [loadAttempt, retryLoad] = useState(0);
@@ -122,13 +123,17 @@ export default function TrainingView({
     );
   }, []);
   function save(next: Training) {
+    if (blocked.current) return;
     const base = latestRef.current?.revision ?? next.revision ?? 0;
     const snapshot = { ...next, revision: base + 1 };
     latestRef.current = snapshot;
     setState(snapshot);
-    void commitTraining(snapshot).then(
+    void commitTraining(snapshot, () => !blocked.current).then(
       () => setError(false),
-      () => setError(true),
+      () => {
+        blocked.current = true;
+        setError(true);
+      },
     );
   }
   const parsePuzzleHash = () => {
@@ -146,7 +151,9 @@ export default function TrainingView({
         : "adaptive";
     return { mode, theme: params.get("theme") };
   };
-  const [italian,showItalian] = useState(location.hash.split("?")[0] === "#italian");
+  const [italian, showItalian] = useState(
+    location.hash.split("?")[0] === "#italian",
+  );
   const [train, setTrain] = useState(location.hash === "#train");
   const [catalog, setCatalog] = useState(location.hash === "#openings");
   const [puzzleRoute, setPuzzleRoute] = useState(parsePuzzleHash);
@@ -255,10 +262,15 @@ export default function TrainingView({
     <>
       {error && (
         <p role="alert">
-          Progress could not be saved. Reload to recover the last saved session.
+          Progress could not be saved.{" "}
+          <button onClick={() => location.reload()}>
+            Reload saved session
+          </button>
         </p>
       )}
-      {italian ? <Italian t={state} save={save} theme={theme} sound={sound}/> : puzzleRoute ? (
+      {italian && error ? null : italian ? (
+        <Italian t={state} save={save} theme={theme} sound={sound} />
+      ) : puzzleRoute ? (
         <Suspense fallback={<p role="status">Loading puzzles…</p>}>
           <PuzzlesView
             training={state}
@@ -370,10 +382,22 @@ function Home({
   const score = t.answers.filter(Boolean).length;
   const cards = reviews(t, now);
   const ready = cards.filter((c) => c.dueAt <= now);
-  const pilot=t.italian
-  const italianDue=pilot?Object.values(pilot.cards).filter(c=>c.dueAt<=now).length+ready.filter(c=>c.task.id.startsWith('italian-m')).length:0
-  const pilotFirst=!paused&&!!pilot&&(pilot.i<pilot.until||italianDue>0)&&!!t.unitPending
-  const pilotLabel=pilot&&pilot.i<pilot.until?"Resume Italian Game":italianDue?"Italian Game · "+italianDue+" due":"Italian Game"
+  const pilot = t.italian;
+  const italianDue = pilot
+    ? Object.values(pilot.cards).filter((c) => c.dueAt <= now).length +
+      ready.filter((c) => c.task.id.startsWith("italian-m")).length
+    : 0;
+  const pilotFirst =
+    !paused &&
+    !!pilot &&
+    (pilot.i < pilot.until || italianDue > 0) &&
+    !!t.unitPending;
+  const pilotLabel =
+    pilot && pilot.i < pilot.until
+      ? "Resume Italian Game"
+      : italianDue
+        ? "Italian Game · " + italianDue + " due"
+        : "Italian Game";
   const [personal, personalize] = useState({
     due: 0,
     patterns: {} as Record<string, number>,
@@ -497,7 +521,10 @@ function Home({
       );
   const summary = t.stage === "Summary";
   function begin() {
-    if(pilotFirst){location.hash="#italian?daily";return}
+    if (pilotFirst) {
+      location.hash = "#italian?daily";
+      return;
+    }
     if (endingFirst) {
       location.hash = "#endgame?daily";
       return;
@@ -556,17 +583,19 @@ function Home({
               : unit.course}
         </h1>
         <p>
-          {pilotFirst ? "Your Italian practice is ready." : paused
-            ? "Pick up where you left off."
-            : labFirst
-              ? "Retry a mistake from your games first."
-              : endingFirst
-                ? "Review an endgame from your practice."
-                : curriculumFirst && currCue?.reason
-                  ? currCue.reason
-                  : t.unitPending && !ready.length
-                    ? "Play White and learn when to open the center."
-                    : today.reason}
+          {pilotFirst
+            ? "Your Italian practice is ready."
+            : paused
+              ? "Pick up where you left off."
+              : labFirst
+                ? "Retry a mistake from your games first."
+                : endingFirst
+                  ? "Review an endgame from your practice."
+                  : curriculumFirst && currCue?.reason
+                    ? currCue.reason
+                    : t.unitPending && !ready.length
+                      ? "Play White and learn when to open the center."
+                      : today.reason}
         </p>
         {summary && recall.length > 0 && (
           <small>
@@ -622,11 +651,15 @@ function Home({
         <section className="unit first-unit">
           <span className="kicker">Today's practice</span>
           <h2>
-            {pilotFirst ? pilotLabel : labFirst
-              ? "Mistake Lab"
-              : endingFirst
-                ? "Endgame Lab"
-                : curriculumFirst ? currCue?.nextTitle : "Italian Game"}
+            {pilotFirst
+              ? pilotLabel
+              : labFirst
+                ? "Mistake Lab"
+                : endingFirst
+                  ? "Endgame Lab"
+                  : curriculumFirst
+                    ? currCue?.nextTitle
+                    : "Italian Game"}
           </h2>
           <button className="primary" onClick={begin}>
             Start Today's Training <ArrowRight size={18} />
@@ -645,7 +678,9 @@ function Home({
             </a>
           </div>
           <h2>{unit.title}</h2>
-          <a className="it-link" href="#italian?daily">{t.italian ? pilotLabel : "Try Italian Game"} →</a>
+          <a className="it-link" href="#italian?daily">
+            {t.italian ? pilotLabel : "Try Italian Game"} →
+          </a>
           <Unit
             unitId={unit.id}
             log={t.log}

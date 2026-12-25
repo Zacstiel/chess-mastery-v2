@@ -118,6 +118,7 @@ try {
   }
   const output = {
     "docs/research/italian-evidence.json": { settings, results, evidence },
+    "src/italian/keys.json": Object.fromEntries(deck.map(l=>[l.id,l.steps.map(s=>s.key)])),
     "src/italian/deck.json": { revision: 1, lines: deck, positions },
   };
   for (const [file, data] of Object.entries(output)) {

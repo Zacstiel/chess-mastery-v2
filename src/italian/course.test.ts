@@ -25,14 +25,18 @@ it("shares a transposed decision, but distinguishes repertoire recall and unveri
   expect(classify(a[3], "Ng5").kind).toBe("Blunder");
 });
 
-it('keeps one positional response and a separate calculation goal for the same position',()=>{
- const main=lines.find(l=>l.id==='knights')!.steps[3]
- const attack=lines.find(l=>l.id==='liver')!.steps[0]
- expect(main.key).not.toEqual(attack.key)
- expect(positions[main.key].fen).toEqual(positions[attack.key].fen)
- expect(classify(main,'Ng5').kind).toBe('Valid Alternative')
- expect(classify(attack,'Ng5').kind).toBe('Repertoire Move')
- expect(classify(attack,'d3').kind).toBe('Valid Alternative')
- expect(classify(lines.find(l=>l.id==='polerio')!.steps[2],'Nxf7').kind).toBe('Mistake')
- expect(classify(lines.find(l=>l.id==='liver')!.steps[2],'Nxf7').kind).toBe('Repertoire Move')
-})
+it("keeps one positional response and a separate calculation goal for the same position", () => {
+  const main = lines.find((l) => l.id === "knights")!.steps[3];
+  const attack = lines.find((l) => l.id === "liver")!.steps[0];
+  expect(main.key).not.toEqual(attack.key);
+  expect(positions[main.key].fen).toEqual(positions[attack.key].fen);
+  expect(classify(main, "Ng5").kind).toBe("Valid Alternative");
+  expect(classify(attack, "Ng5").kind).toBe("Repertoire Move");
+  expect(classify(attack, "d3").kind).toBe("Valid Alternative");
+  expect(
+    classify(lines.find((l) => l.id === "polerio")!.steps[2], "Nxf7").kind,
+  ).toBe("Mistake");
+  expect(
+    classify(lines.find((l) => l.id === "liver")!.steps[2], "Nxf7").kind,
+  ).toBe("Repertoire Move");
+});

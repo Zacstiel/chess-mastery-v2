@@ -1,5 +1,5 @@
 # Italian handoff
 
-P10.5.6 · Connect Italian lessons, practice, transfer, drills, puzzles and FSRS. Parent 811274c. Find checkpoint via git log -1.
+P10.5.7 · Restore Italian progress safely and reject conflicting tab edits. Parent 2912d9c. Find checkpoint via git log -1.
 
-Checks: six graph and state tests, build and two browser checks. Next: restore, sync and offline checks. Local only. See docs/phase-10-5-progress.md.
+Checks: 148 tests and production build, cold offline, restore and stale-tab cases passed. Rechecking scoped Review selector. Next: finish visual checks and regression. Local only. See docs/phase-10-5-progress.md.

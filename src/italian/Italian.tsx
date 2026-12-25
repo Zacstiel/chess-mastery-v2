@@ -82,15 +82,15 @@ export default function Italian({
     started.current = Date.now();
     write(pilot);
   }
-  const entered=useRef(false)
-  useEffect(()=>{
-    if(entered.current)return
-    entered.current=true
-    if(location.hash==="#italian?daily"){
-      history.replaceState(null,"","#italian")
-      if(p.i===p.until)launch(next)
+  const entered = useRef(false);
+  useEffect(() => {
+    if (entered.current) return;
+    entered.current = true;
+    if (location.hash === "#italian?daily") {
+      history.replaceState(null, "", "#italian");
+      if (p.i === p.until) launch(next);
     }
-  },[])
+  }, []);
   function open(lines: boolean) {
     showPicker(lines);
     dialog.current?.showModal();
@@ -155,7 +155,11 @@ export default function Italian({
         : p.mode === "Puzzle"
           ? "Calculate Black’s strongest reply before you commit."
           : "Find your repertoire move.";
-  const review = p.from > 0 || p.mode === "Review" || p.mode === "Drill";
+  const review =
+    p.mode === "Puzzle" ||
+    p.mode === "Quiz" ||
+    p.mode === "Review" ||
+    p.mode === "Drill";
   const answer = recent && positions[recent.key].san;
   const finish = review ? line.steps[p.i - 1].note : line.plan;
   return (
@@ -244,7 +248,9 @@ export default function Italian({
             ) : (
               <>
                 {message ? (
-                  <strong>{message}</strong>
+                  <strong data-correction={!message.includes("Alternative")}>
+                    {message}
+                  </strong>
                 ) : (
                   recent && (
                     <strong>
@@ -253,7 +259,11 @@ export default function Italian({
                     </strong>
                   )
                 )}
-                {(!message || learn) && <p>{prompt}</p>}
+                {!message ? (
+                  <p>{prompt}</p>
+                ) : (
+                  learn && <p>Try {target} on the board.</p>
+                )}
                 {!!p.hint && (
                   <p>
                     Hint {p.hint}/5 · {help[p.hint - 1]}

@@ -157,3 +157,30 @@ it("rejects incomplete v5 archives before restore and keeps v1–4 compatible", 
     expect(r.ok && r.curriculum === undefined).toBe(true);
   }
 });
+
+it("restores Italian FSRS dates, current decision and history without changing the previous course", async () => {
+  const { begin, seed, submit, find } = await import("./italian/session");
+  const t = submit(
+    { ...migrate(initial, now), unitId: "caro" },
+    begin(seed, find("liver"), "Practice"),
+    "Ng5",
+    now,
+    340,
+  );
+  const raw = JSON.parse(serializeBackup(defaults, t));
+  const parsed = parseBackup(JSON.stringify(raw));
+  expect(parsed.ok).toBe(true);
+  if (parsed.ok) {
+    expect(parsed.training.unitId).toBe("caro");
+    expect(parsed.training.italian).toEqual(t.italian);
+    expect(
+      Object.values(parsed.training.italian!.cards)[0].memory!.dueAt,
+    ).toBeInstanceOf(Date);
+  }
+  const pilot = raw.training.italian;
+  pilot.i = 100;
+  expect(parseBackup(JSON.stringify(raw)).ok).toBe(false);
+  pilot.i = 1;
+  pilot.events.push(pilot.events[0]);
+  expect(parseBackup(JSON.stringify(raw)).ok).toBe(false);
+});

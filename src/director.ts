@@ -96,6 +96,32 @@ export function breakdown(t: Training, now: number) {
     const log = t.log.filter(
       (a) => belongs(item, a.id) && a.stage !== "Learn" && a.stage !== "Guided",
     );
+    if (t.italian) {
+      const firstTests = new Set<string>();
+      for (const a of t.italian.events) {
+        if (a.mode === "Learn" || a.mode === "Guided") continue;
+        const tactical = a.key.startsWith("attack-");
+        const skill = tactical
+          ? "Calculation"
+          : a.mode === "Quiz"
+            ? "Middlegame planning"
+            : "Opening recall";
+        if (skill !== item.name) continue;
+        const transfer = a.mode === "Quiz" && !firstTests.has(a.key);
+        if (transfer) firstTests.add(a.key);
+        log.push({
+          id: a.key,
+          stage: "Review",
+          san: a.first,
+          at: a.at,
+          seconds: a.elapsed / 1000,
+          assisted: a.hints > 0,
+          firstTransfer: transfer,
+          outcome: a.tries > 1 ? "failed" : a.hints ? "assisted" : "clean",
+        });
+      }
+      log.sort((a, b) => a.at - b.at);
+    }
     const recall = log.filter((a) => !a.firstTransfer);
     const assisted = recall.filter(
       (a) => a.assisted ?? a.outcome === "assisted",
@@ -105,6 +131,14 @@ export function breakdown(t: Training, now: number) {
     const cards = Object.entries(t.due)
       .filter(([key]) => belongs(item, key.replace("quiz:", "")))
       .map(([, c]) => c);
+    for (const [key, card] of Object.entries(t.italian?.cards ?? {})) {
+      const skill = key.startsWith("attack-")
+        ? "Calculation"
+        : t.italian?.events.some((e) => e.key === key && e.mode === "Quiz")
+          ? "Middlegame planning"
+          : "Opening recall";
+      if (skill === item.name) cards.push(card);
+    }
     const memory = avg(
       cards.map((c) => retention(c, now)).filter((n) => n !== null),
     );

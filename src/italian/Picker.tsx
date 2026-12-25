@@ -105,7 +105,7 @@ export default function Picker({
           <p className="it-picker__eyebrow">Opening course</p>
           <h2 id="it-picker-title">Italian Game</h2>
           <p className="it-picker__intro">
-            Build a reliable opening, then test your decisions in new positions.
+            Play a curated line or explore the optional attack.
           </p>
         </div>
         <button
@@ -138,6 +138,17 @@ export default function Picker({
             Full Mastery
           </button>
         </div>
+        <button
+          className="it-picker__utility"
+          onClick={(e) =>
+            e.currentTarget
+              .closest(".it-picker")
+              ?.querySelector("section.it-picker__optional")
+              ?.scrollIntoView({ block: "start" })
+          }
+        >
+          Ng5 tactics ↓
+        </button>
         <div className="it-picker__reviews">
           {dueCount > 0 && (
             <button className="it-picker__utility" onClick={due}>
