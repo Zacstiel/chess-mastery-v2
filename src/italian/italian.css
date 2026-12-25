@@ -284,3 +284,35 @@
     gap: 12px;
   }
 }
+.it-run .it-lines {
+  padding: 0;
+  width: min(670px, calc(100vw - 24px));
+  max-height: 88dvh;
+}
+.it-picker__header {
+  position: static;
+  background: transparent;
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.it-actions button.primary {
+  color: var(--bg);
+}
+.it-copy strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+.it-panel {
+  align-self: start;
+  margin-top: 32px;
+}
+.it-stage {
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .it-panel {
+    margin-top: 0;
+    align-self: center;
+  }
+}

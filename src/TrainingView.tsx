@@ -146,7 +146,7 @@ export default function TrainingView({
         : "adaptive";
     return { mode, theme: params.get("theme") };
   };
-  const [italian,showItalian] = useState(location.hash === "#italian");
+  const [italian,showItalian] = useState(location.hash.split("?")[0] === "#italian");
   const [train, setTrain] = useState(location.hash === "#train");
   const [catalog, setCatalog] = useState(location.hash === "#openings");
   const [puzzleRoute, setPuzzleRoute] = useState(parsePuzzleHash);
@@ -156,7 +156,7 @@ export default function TrainingView({
       if (current && location.hash === "#home") returnHome(current);
       else if (current?.welcome && location.hash)
         save({ ...current, welcome: false });
-      showItalian(location.hash === "#italian");
+      showItalian(location.hash.split("?")[0] === "#italian");
       setTrain(location.hash === "#train");
       setCatalog(location.hash === "#openings");
       setPuzzleRoute(parsePuzzleHash());
@@ -370,6 +370,10 @@ function Home({
   const score = t.answers.filter(Boolean).length;
   const cards = reviews(t, now);
   const ready = cards.filter((c) => c.dueAt <= now);
+  const pilot=t.italian
+  const italianDue=pilot?Object.values(pilot.cards).filter(c=>c.dueAt<=now).length+ready.filter(c=>c.task.id.startsWith('italian-m')).length:0
+  const pilotFirst=!paused&&!!pilot&&(pilot.i<pilot.until||italianDue>0)&&!!t.unitPending
+  const pilotLabel=pilot&&pilot.i<pilot.until?"Resume Italian Game":italianDue?"Italian Game · "+italianDue+" due":"Italian Game"
   const [personal, personalize] = useState({
     due: 0,
     patterns: {} as Record<string, number>,
@@ -493,6 +497,7 @@ function Home({
       );
   const summary = t.stage === "Summary";
   function begin() {
+    if(pilotFirst){location.hash="#italian?daily";return}
     if (endingFirst) {
       location.hash = "#endgame?daily";
       return;
@@ -506,7 +511,7 @@ function Home({
       return;
     }
     if (t.unitPending && !ready.length) {
-      location.hash = "#italian";
+      location.hash = "#italian?daily";
       return;
     }
     save(startSession(t, today.tasks, Date.now()));
@@ -551,7 +556,7 @@ function Home({
               : unit.course}
         </h1>
         <p>
-          {paused
+          {pilotFirst ? "Your Italian practice is ready." : paused
             ? "Pick up where you left off."
             : labFirst
               ? "Retry a mistake from your games first."
@@ -560,7 +565,7 @@ function Home({
                 : curriculumFirst && currCue?.reason
                   ? currCue.reason
                   : t.unitPending && !ready.length
-                    ? "Explore the curriculum or choose an opening to train."
+                    ? "Play White and learn when to open the center."
                     : today.reason}
         </p>
         {summary && recall.length > 0 && (
@@ -617,7 +622,7 @@ function Home({
         <section className="unit first-unit">
           <span className="kicker">Today's practice</span>
           <h2>
-            {labFirst
+            {pilotFirst ? pilotLabel : labFirst
               ? "Mistake Lab"
               : endingFirst
                 ? "Endgame Lab"
@@ -640,7 +645,7 @@ function Home({
             </a>
           </div>
           <h2>{unit.title}</h2>
-          <a className="it-link" href="#italian">{t.italian ? "Continue Italian Game" : "Try Italian Game"} →</a>
+          <a className="it-link" href="#italian?daily">{t.italian ? pilotLabel : "Try Italian Game"} →</a>
           <Unit
             unitId={unit.id}
             log={t.log}
