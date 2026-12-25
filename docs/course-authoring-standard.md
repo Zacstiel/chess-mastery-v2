@@ -1,0 +1,2 @@
+# Course authoring
+Branch on Black responses. Write one decision per position and repertoire context. Explain the changed constraint, its practical consequence and the next objective in natural English. Keep targets hidden during recall. Stop at a useful plan or after resolving a tactic. Separate tested alternatives from unknown legal moves. Verify legal transitions, SAN and engine evidence before publishing. Hold transfer prompts out of Learn.
