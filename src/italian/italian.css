@@ -1,0 +1,190 @@
+.it-run {
+  --it-board-size: min(560px, calc(100dvh - 190px), calc(100vw - 500px));
+  display: block;
+  min-height: calc(100dvh - 72px);
+  padding: 0 32px 28px;
+  color: var(--text);
+}
+
+.it-run > .it-head {
+  display: flex;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  gap: 18px;
+}
+.it-head button {
+  min-width: 42px;
+  min-height: 40px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.it-head span {
+  margin-right: auto;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.it-stage {
+  display: grid;
+  grid-template-columns: minmax(0, var(--it-board-size)) minmax(280px, 370px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(34px, 5vw, 76px);
+  min-height: calc(100dvh - 130px);
+  padding: 20px 0 24px;
+}
+.it-play {
+  width: min(100%, var(--it-board-size));
+  min-width: 0;
+}
+.it-board {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.it-board > .board {
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+.it-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.it-turn button {
+  min-height: 34px;
+  padding: 0 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.it-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+}
+.it-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.it-meta progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: -9px 0 1px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.it-meta progress::-webkit-progress-bar { background: var(--line); }
+.it-meta progress::-webkit-progress-value { background: var(--accent); }
+.it-meta progress::-moz-progress-bar { background: var(--accent); }
+.it-panel h1 {
+  display: block;
+  font-size: clamp(25px, 2.4vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.it-copy {
+  display: grid;
+  gap: 9px;
+  min-height: 76px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.it-copy strong {
+  color: var(--accent);
+  font-size: 13px;
+}
+.it-copy p { margin: 0; }
+.it-copy p + p { font-size: 12px; }
+.it-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+.it-actions button {
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+}
+.it-actions button.primary {
+  border-color: transparent;
+  background: var(--button);
+  color: #1e2b13;
+}
+.it-actions button.primary:hover:not(:disabled) { background: #c6efa0; }
+
+.it-run .it-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(80dvh, 620px);
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  overflow: auto;
+}
+.it-dialog::backdrop { background: #080909b5; }
+.it-dialog h2 { margin: 0 0 16px; font-size: 22px; }
+.it-dialog p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+.it-dialog ul { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.65; }
+.it-dialog button { min-height: 40px; padding: 0 12px; }
+
+@media (max-width: 800px) {
+  .it-run {
+    --it-board-size: min(calc(100vw - 32px), calc(100dvh - 454px));
+    min-height: calc(100dvh - 56px);
+    padding: 0 16px 18px;
+  }
+  .it-run > .it-head { height: 50px; gap: 10px; }
+  .it-head button { min-height: 38px; padding: 0 7px; }
+  .it-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 0;
+    padding: 10px 0 0;
+  }
+  .it-play { width: var(--it-board-size); flex: none; }
+  .it-turn { height: 32px; }
+  .it-panel {
+    width: min(100%, 560px);
+    gap: 9px;
+  }
+  .it-panel h1 { font-size: 22px; }
+  .it-copy { min-height: 45px; gap: 4px; font-size: 12px; line-height: 1.38; }
+  .it-copy p + p { font-size: 11px; }
+  .it-actions { gap: 7px; }
+  .it-actions button { min-height: 39px; font-size: 11px; }
+}
+
+@media (max-width: 360px) {
+  .it-run { --it-board-size: min(calc(100vw - 24px), calc(100dvh - 442px)); padding-inline: 12px; }
+}

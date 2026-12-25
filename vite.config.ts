@@ -59,6 +59,7 @@ export default defineConfig({
           "assets/OfflinePanel-*",
           "assets/Review*-*.js",
           "assets/Review*-*.css",
+          "assets/Italian-*",
           "assets/Play-*.js",
           "assets/Play-*.css",
           "assets/Endgame-*.js",

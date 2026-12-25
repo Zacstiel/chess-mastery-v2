@@ -57,6 +57,7 @@ export default function Openings({ units, active, onSelect, home }: Props) {
           <BookOpen size={18} /> OPENING ACADEMY
         </div>
         <h1>Build your repertoire</h1>
+        <a className="it-link" href="#italian">Try Italian Game →</a>
         <p>
           Learn the ideas behind each move, then make them your own at the
           board.

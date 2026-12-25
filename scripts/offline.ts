@@ -9,7 +9,7 @@ export const groups = [
     name: "play-endgame",
     limit: 24,
     pattern:
-      /\/(assets\/(Play|Endgame|kpk|positions|OfflinePanel)-[^/]+\.(js|css)|endgames\/[^/]+)$/,
+      /\/(assets\/(Italian|Play|Endgame|kpk|positions|OfflinePanel)-[^/]+\.(js|css)|endgames\/[^/]+)$/,
   },
   {
     name: "curriculum",

@@ -157,6 +157,7 @@ type Cursor = Pick<
 >;
 export type Task = { stage: Stage; id: string };
 export type Training = {
+  italian?: {i:number};
   unitPending?: boolean;
   welcome?: boolean;
   draft?: Draft;

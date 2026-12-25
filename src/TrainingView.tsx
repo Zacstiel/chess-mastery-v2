@@ -2,6 +2,7 @@ import Welcome from "./Welcome";
 import { retention as endingRetention } from "./schedule";
 import TrainHub from "./TrainHub";
 import { lazy, Suspense } from "react";
+const Italian = lazy(() => import("./italian/Italian"));
 const DrillView = lazy(() => import("./DrillView"));
 const PuzzlesView = lazy(() => import("./PuzzlesView"));
 import { beginDrill, drillIndex, drills, hub, loadDrillModule } from "./drills";
@@ -145,6 +146,7 @@ export default function TrainingView({
         : "adaptive";
     return { mode, theme: params.get("theme") };
   };
+  const [italian,showItalian] = useState(location.hash === "#italian");
   const [train, setTrain] = useState(location.hash === "#train");
   const [catalog, setCatalog] = useState(location.hash === "#openings");
   const [puzzleRoute, setPuzzleRoute] = useState(parsePuzzleHash);
@@ -154,6 +156,7 @@ export default function TrainingView({
       if (current && location.hash === "#home") returnHome(current);
       else if (current?.welcome && location.hash)
         save({ ...current, welcome: false });
+      showItalian(location.hash === "#italian");
       setTrain(location.hash === "#train");
       setCatalog(location.hash === "#openings");
       setPuzzleRoute(parsePuzzleHash());
@@ -255,7 +258,7 @@ export default function TrainingView({
           Progress could not be saved. Reload to recover the last saved session.
         </p>
       )}
-      {puzzleRoute ? (
+      {italian ? <Italian t={state} save={save} theme={theme} sound={sound}/> : puzzleRoute ? (
         <Suspense fallback={<p role="status">Loading puzzles…</p>}>
           <PuzzlesView
             training={state}
@@ -503,7 +506,7 @@ function Home({
       return;
     }
     if (t.unitPending && !ready.length) {
-      location.hash = currCue?.href || "#curriculum";
+      location.hash = "#italian";
       return;
     }
     save(startSession(t, today.tasks, Date.now()));
@@ -618,7 +621,7 @@ function Home({
               ? "Mistake Lab"
               : endingFirst
                 ? "Endgame Lab"
-                : currCue?.nextTitle || "Chess Curriculum"}
+                : curriculumFirst ? currCue?.nextTitle : "Italian Game"}
           </h2>
           <button className="primary" onClick={begin}>
             Start Today's Training <ArrowRight size={18} />
@@ -637,6 +640,7 @@ function Home({
             </a>
           </div>
           <h2>{unit.title}</h2>
+          <a className="it-link" href="#italian">{t.italian ? "Continue Italian Game" : "Try Italian Game"} →</a>
           <Unit
             unitId={unit.id}
             log={t.log}
