@@ -77,3 +77,39 @@ test('tempo',[...root,bishop('h6')],[
  ['Nxd4 Nf6','Recapture with Nxd4. The knight on c6 would chase a queen on d4.','Which recapture develops pressure?','Centralize the piece from f3.'],
  ['Nc3','The knight on f6 attacks e4. Play Nc3 to defend it without a pawn move.','How can you meet the new threat with development?','Use your last undeveloped knight.']
 ],'You gained time in the center. Get your king ready for the open files.')
+
+const attack=reply=>[...two,['Ng5 '+reply,'With the knight on f6 blocking the queen’s diagonal to g5, play Ng5. Your knight and bishop both target f7.','What is different from the bishop-first defense?','Add a second attacker to f7.']]
+const fork=reply=>[...attack('d5'),['exd5 '+reply,'Black’s d-pawn cuts your bishop off from f7. Play exd5, then check which piece Black moves.','What blocks the bishop’s diagonal?','Use the e-pawn to remove the blocker.']]
+const sac=reply=>[...fork('Nxd5'),
+ ['Nxf7 Kxf7','The knight on d5 blocks the bishop, but it also gives you a target. Play Nxf7 to fork queen and rook. Calculate the king capture and your next check.','Can the king be drawn onto an exposed file?','Look for a knight fork of d8 and h8.'],
+ ['Qf3+ '+reply,'The king took your knight. Play Qf3+ before developing. The check gains time while your queen and bishop both attack d5.','What forcing move also attacks the blocker?','Use the open f-file to give check.']]
+function tactical(id,title,goal,plan,turns){line(id,title,'tactics',goal,plan,turns,3)}
+tactical('liver','The Fried Liver Attack','Draw the king out, then calculate a second threat.','Count the attackers on d5. Black may counterattack c2, so calculate the reply before taking the knight.',[...sac('Ke6'),
+ ['Nc3','The king came to e6 to defend d5. Play Nc3, bringing a third attacker into play. The king is exposed, but the game is not over.','Which defender just joined the fight?','Add a third attacker to d5.']])
+tactical('polerio','When the sacrifice fails','Recognize the Polerio Defense and save the bishop.','There is no knight on d5 to win back after a sacrifice. Your bishop is safe. Plan to castle and watch Black’s pressure on the g5 knight.',[...fork('Na5'),
+ ['Bb5+ c6','The knight on a5 attacks your bishop. Unlike the Fried Liver, no knight sits on d5. Play Bb5+ to move with check instead of sacrificing on f7.','Which of your pieces is under attack?','Save the bishop with check.'],
+ ['dxc6 bxc6','Black blocks with a pawn and attacks your bishop again. Play dxc6 to remove that pawn before retreating.','Can you remove the blocker?','Use the pawn that left e4.'],
+ ['Be2','The b-pawn recaptured and now attacks b5. Retreat with Be2 to keep the bishop and leave the way clear for castling.','Which piece is still attacked?','Retreat along the diagonal toward your king.']])
+tactical('retreat','If the king retreats','Convert a double attack into material.','The knight is recovered. Keep your queen and bishop coordinated while the black king is stuck in the center.',[...sac('Ke8'),
+ ['Bxd5','The king stepped away from d5. Play Bxd5 to recover the knight with your queen supporting the bishop.','Did the king defend the blocker?','Which bishop can capture with queen support?']])
+tactical('ulvestad','The Ulvestad Defense','Meet a pawn attack on your bishop.','Your bishop is safe and the knight must answer the pawn attack. Check d5 before resuming development.',[...fork('b5'),
+ ['Bf1 Nd4','The b-pawn drives your bishop away. Play Bf1 to shelter it beyond the reach of a knight jump to d4.','Where is the immediate threat?','Take the bishop back along its original diagonal.'],
+ ['c3','The knight lands on d4 near c2. Play c3 to attack it and move the pawn out of its reach.','Which advanced piece can you drive back?','Attack the knight with a pawn.']])
+tactical('fritz','The Fritz Variation','See the same structure through a different move order.','The move order has converged with the Ulvestad line. Your c-pawn is already attacking the knight.',[...fork('Nd4'),
+ ['c3 b5','Black centralized the knight instead of taking on d5. Play c3 to challenge it before pursuing f7.','Which enemy piece advanced twice?','Attack the knight with the c-pawn.'],
+ ['Bf1','Black ignores the attack and threatens your bishop. Play Bf1 so your bishop stays out of the central tactics.','Which of your pieces needs to move first?','Return the bishop along its starting diagonal.']])
+tactical('traxler','The Traxler counterattack','Choose a check when Black attacks f2.','Black has lost castling rights. Secure your own king and watch the diagonal to f2 before collecting more pawns.',[...attack('Bc5'),
+ ['Bxf7+ Ke7','The bishop on c5 threatens counterplay against f2. Choose Bxf7+ to force a king move while your knight protects f7.','Whose king is exposed if you ignore f2?','Which capture on f7 gives check?'],
+ ['Bb3','The king on e7 attacks your bishop. Play Bb3 to keep it on the long diagonal and out of the king’s reach.','Which piece did the king attack?','Retreat along the diagonal toward a2.']])
+choices.push(
+ ['knights',3,'Ng5','Valid Alternative','Ng5 adds pressure on f7. In the positional line, d3 defends e4. Explore Ng5 under Lines.'],
+ ['liver',3,'d3','Valid Alternative','This is the positional repertoire. Here we are calculating a second attack on f7.'],
+ ['liver',5,'d4','Valid Alternative','The central break opens lines. Here we’re practicing the knight fork on f7.'],
+ ['liver',6,'Nc3','Blunder','Black can reinforce d5 with Be6. Give check before the king finds shelter.'],
+ ['polerio',5,'Nxf7','Mistake','After Kxf7 there is no knight on d5 to win back, and the a5 knight still attacks your bishop.']
+)
+choices.push(
+ ['traxler',4,'Nxf7','Valid Alternative','The knight fork is playable but allows Bxf2+ with check. The bishop capture makes Black answer your check first.'],
+ ['fritz',5,'Nxf7','Blunder','After Kxf7 the knight on d4 still threatens c2. There is no knight on d5 to recover.'],
+ ['ulvestad',5,'Nxf7','Blunder','Kxf7 removes your knight while the b5 pawn still attacks your bishop. Save the bishop first.']
+)
