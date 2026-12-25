@@ -3,7 +3,7 @@ import { Chess } from "chess.js";
 import Board from "../Board";
 import { playSound } from "../audio";
 import type { Training } from "../training";
-import { first as line, questions } from "./course";
+import { first as line, classify } from "./course";
 import "./italian.css";
 
 export default function Italian({
@@ -24,7 +24,7 @@ export default function Italian({
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const lock = useRef(false);
-  const end = i === line.notes.length && !pending;
+  const end = i === line.steps.length && !pending;
   const index = pending ? i - 1 : i;
   const game = new Chess();
   for (const san of line.moves.slice(0, 2 * i - Number(pending)))
@@ -33,7 +33,7 @@ export default function Italian({
   const guide = game.moves({ verbose: true }).find((m) => m.san === target);
   const help = guide
     ? [
-        ...questions[index],
+        line.steps[index].q,line.steps[index].h,
         "Use the " +
           {
             p: "pawn",
@@ -66,11 +66,8 @@ export default function Italian({
       .find((m) => m.from === from && m.to === to);
     if (!m) return false;
     if (m.san !== target) {
-      setMessage(
-        !i && m.san === "d4"
-          ? "Valid Alternative · d4 opens your c1 bishop. Try the other central pawn for this line."
-          : "Unverified Alternative · Try the indicated move.",
-      );
+      const feedback=classify(line.steps[index],m.san)
+      setMessage(feedback.kind+" · "+feedback.reason)
       return false;
     }
     lock.current = true;
@@ -119,7 +116,7 @@ export default function Italian({
           <h1>{end ? "Line complete" : line.title}</h1>
           <div className="it-copy" role="status">
             {message && <strong>{message}</strong>}
-            <p>{end ? line.plan : line.notes[index]}</p>
+            <p>{end ? line.plan : line.steps[index].note}</p>
             {!!hint && (
               <p>
                 Hint {hint}/5 · {help[hint - 1]}
@@ -157,9 +154,9 @@ export default function Italian({
       <dialog className="it-dialog" ref={history}>
         <h2>Move history</h2>
         <p>{game.history().join(" ") || "Starting position"}</p>
-        {line.notes.slice(0, i).map((note, n) => (
+        {line.steps.slice(0, i).map((note, n) => (
           <p key={n}>
-            {n + 1}. {note}
+            {n + 1}. {note.note}
           </p>
         ))}
         <button onClick={() => history.current?.close()}>Close</button>

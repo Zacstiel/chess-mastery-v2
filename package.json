@@ -13,7 +13,8 @@
     "validate:puzzles": "node scripts/validate-puzzles.mjs",
     "validate:review": "node scripts/validate-review.mjs && vitest run src/review",
     "validate:endgames": "node scripts/kpk.mjs && node scripts/validate-endgames.mjs && vitest run src/endgame",
-    "validate:curriculum": "node scripts/curriculum.mjs --check && vitest run src/modules"
+    "validate:curriculum": "node scripts/curriculum.mjs --check && vitest run src/modules",
+    "validate:italian": "node scripts/italian.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
