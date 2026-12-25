@@ -108,3 +108,11 @@
 - Workbox membatasi precache pada 1.280 KiB. Inventaris dari worker terpasang memakai pola URL yang sama dengan CacheFirst. Periksa ukuran dan SHA-256 aset statis lokal, unduh berurutan, simpan hasil selesai bila dibatalkan. Paket puzzle opsional masuk IndexedDB. Status siap diperiksa ulang saat Settings dibuka.
 - Pembaruan menunggu persetujuan di luar permainan dan dialog. Update now menunggu antrean tulis, meminta aktivasi worker dan memuat ulang tab peminta. Later menunda pembaruan.
 - Logo kuda putih berlatar penuh #174d39 mengikuti arah visual Chess Mentor. Sumber `public/mark.svg` dan generator `node scripts/icons.mjs` menghasilkan favicon 48, Apple 180 serta any dan maskable 192/512. Generator memeriksa opasitas dan radius aman 40% pada maskable.
+
+## P10.5 · Italian Game
+
+- Pilot White dimuat terpisah di `/#italian`. Home tanpa unit dapat memulai Italian. Pengguna dengan unit aktif punya jalan masuk tersendiri sehingga pilihan lamanya tetap berlaku. Pilihan kedalaman hanya memfilter daftar.
+- Gunakan satu target per posisi dan konteks. Posisi yang dicapai lewat urutan berbeda memakai kartu sama. Latihan opsional Ng5 punya konteks terpisah agar d3 dan Ng5 tidak berebut target. Alternatif yang valid berbeda dari ingatan tepat. Langkah legal tanpa bukti tetap Unverified Alternative.
+- Catat jawaban pertama, jumlah percobaan, hint, durasi dan bantuan. Learn dan Guided menjadwalkan recall pertama setelah 10 menit. Review jatuh tempo memutakhirkan FSRS sekali. Enam keputusan pertama memakai identitas kartu Italian lama. Kemajuan tambahan berada di training.italian opsional dalam Dexie dan JSON v5. Impor v1–v4 tetap tersedia.
+- Simpan posisi berikut sebelum animasi balasan selesai. Periksa revisi dalam transaksi Dexie untuk mencegah tab lama menimpa progres. Sinkronisasi hanya di penyimpanan origin yang sama. Gunakan backup untuk pindah perangkat.
+- Kompilasi chess.js dan Stockfish saat authoring. Antarmuka membaca hasil terverifikasi secara lokal. Sampel Lichess yang terbatas membantu memilih cabang awal. Variasi lanjut dikurasi. Uji transfer memakai lima skenario yang posisinya terpisah dari pelajaran.

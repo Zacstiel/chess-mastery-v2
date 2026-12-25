@@ -98,3 +98,10 @@
 - Lulus TypeScript, build produksi, 141 tes unit (28 file), kelima perintah validasi konten dan 39 tes Playwright, termasuk restore v1–v5, penolakan v5 tidak lengkap, update tertunda dan buka ulang offline di tab baru.
 - QA Chromium mencakup sembilan layar × enam viewport (360×800, 390×844, 412×915, 768×1024, 1366×768, 1920×1080). Simulasi 360×680 dan 390×720 memakai inset bawah 24 px. Ikon lolos pemeriksaan opasitas dan zona aman. Launcher Android fisik belum diuji.
 - Precache Workbox 68 entri, 1.240,79 KiB dari batas 1.280 KiB. Sebanyak 26 aset runtime terverifikasi terpisah dari precache. Entry 235,39 kB (75,20 kB gzip).
+
+## Pilot Italian Game · P10.5 setelah P11.8
+
+- Masuk melalui `/#italian`, Home atau Openings. Delapan jalur posisi, enam jalur taktis opsional dan lima tes transfer. Langkah Hitam otomatis, hint bertingkat, koreksi langsung, FSRS dan pemulihan sesi tersedia.
+- Validasi chess.js dan Stockfish untuk 53 keputusan unik, 14 alternatif dan 132 pencarian. Bukti di `docs/research/italian-evidence.json`.
+- Build produksi dan TypeScript lulus. 151 tes unit, 46 tes Playwright dan semua validator lulus. Uji sentuh tambahan menuntaskan 96 keputusan. QA Chromium 390×844 dan 1366×768 mencatat nol klik di luar papan pada jalur benar dan saat mengulang langkah keliru.
+- Precache Workbox 69 entri, 1.246,62 KiB dari batas 1.280 KiB. Modul Italian dimuat terpisah dan masuk Prepare for offline. Evaluasi pengguna berikutnya. Semua checkpoint hanya lokal.

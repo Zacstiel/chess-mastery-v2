@@ -1,3 +1,4 @@
+import { Chess } from "chess.js";
 import { it, expect } from "vitest";
 import { board, lines, positions, classify } from "./course";
 it("replays every decision and reply and excludes every transfer position from training", () => {
@@ -39,4 +40,47 @@ it("keeps one positional response and a separate calculation goal for the same p
   expect(
     classify(lines.find((l) => l.id === "liver")!.steps[2], "Nxf7").kind,
   ).toBe("Repertoire Move");
+});
+
+it("verifies the fork, the check and the difference between Nxd5 and Na5", () => {
+  const attack = board(
+    lines.find((l) => l.id === "liver")!,
+    2,
+  );
+  expect(attack.get("d5")).toMatchObject({ color: "b", type: "n" });
+  attack.move("Nxf7");
+  for (const square of ["d8", "h8"] as const)
+    expect(attack.attackers(square, "w")).toContain("f7");
+  attack.move("Kxf7");
+  attack.move("Qf3+");
+  expect(attack.isCheck()).toBe(true);
+  attack.move("Ke6");
+  attack.move("Nc3");
+  expect(attack.attackers("d5", "w").sort()).toEqual(["c3", "c4", "f3"]);
+  const defense = board(
+    lines.find((l) => l.id === "polerio")!,
+    2,
+  );
+  expect(defense.get("d5")).toMatchObject({ color: "w", type: "p" });
+  expect(defense.attackers("c4", "b")).toContain("a5");
+});
+
+it("replays every graded exception and the recorded engine reply", () => {
+  for (const pos of Object.values(positions)) {
+    for (const [san, option] of Object.entries(pos.options)) {
+      const game = new Chess(pos.fen + " 0 1");
+      expect(game.move(san).san).toBe(san);
+      expect(game.move(option.reply).san).toBe(option.reply);
+    }
+  }
+});
+
+it("keeps the c2 bishop behind the d3 pawn at the middlegame transition", () => {
+  const line = lines.find((l) => l.id === "route")!;
+  const g = board(line, line.steps.length);
+  expect(g.get("c2")).toMatchObject({ color: "w", type: "b" });
+  expect(g.attackers("e4", "w")).toContain("d3");
+  expect(g.attackers("e4", "w")).not.toContain("c2");
+  g.remove("d3");
+  expect(g.attackers("e4", "w")).toContain("c2");
 });

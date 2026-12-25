@@ -71,6 +71,25 @@ export default function Italian({
   const reply = line.moves[2 * (line.offset + p.i) - 1];
   const soundOn = useRef(sound);
   soundOn.current = sound;
+  // A cold AudioContext can take longer than an entire board animation.
+  // Paint the first accepted move before starting audio. Cancel on line changes.
+  const audioStarted = useRef(false);
+  const cancelCue = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => cancelCue.current?.(), [p.run]);
+  function whiteSound(san: string) {
+    if (!sound) return;
+    if (audioStarted.current) return playSound(san);
+    const frame = requestAnimationFrame(() => {
+      const timer = window.setTimeout(() => {
+        cancelCue.current = undefined;
+        if (!soundOn.current) return;
+        audioStarted.current = true;
+        playSound(san);
+      }, 0);
+      cancelCue.current = () => window.clearTimeout(timer);
+    });
+    cancelCue.current = () => cancelAnimationFrame(frame);
+  }
   function write(pilot: Pilot) {
     save({ ...t, italian: pilot });
   }
@@ -100,8 +119,9 @@ export default function Italian({
     const id = setTimeout(
       () => {
         if (phase === "reply") {
-          if (soundOn.current) playSound(reply);
           phaseTo("settle");
+          cancelCue.current?.();
+          if (soundOn.current) playSound(reply);
         } else {
           guard.current = false;
           started.current = Date.now();
@@ -141,9 +161,9 @@ export default function Italian({
     }
     guard.current = true;
     say("");
-    if (sound) playSound(m.san);
     phaseTo(line.moves[2 * (line.offset + p.i) + 1] ? "reply" : "settle");
     save(updated);
+    whiteSound(m.san);
     return true;
   }
   const prompt = learn
@@ -161,7 +181,7 @@ export default function Italian({
     p.mode === "Review" ||
     p.mode === "Drill";
   const answer = recent && positions[recent.key].san;
-  const finish = review ? line.steps[p.i - 1].note : line.plan;
+  const finish = review && end ? line.steps[p.i - 1].note : line.plan;
   return (
     <main className="it-run">
       <header className="it-head">

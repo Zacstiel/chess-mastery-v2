@@ -2,6 +2,12 @@
 
 A local-first chess trainer for mobile and desktop. Choose **Play** for a game against the local engine, **Train** for courses, drills and game review, or **Analyze** to move both sides freely. **Home** keeps your daily session and active unit together. The first-run quick check is optional.
 
+## Italian Game pilot
+
+Open `/#italian` or choose **Try Italian Game** from Home or Openings. Play the indicated White move and Black replies automatically. Turn Guide off to work from the note alone. Open History to revisit an explanation. **Lines** lets you switch between Essentials and Full Mastery without clearing progress.
+
+Start with the positional course. Compare **The Fried Liver Attack** with **When the sacrifice fails** under **Ng5 tactics**. Look for the location of Black’s queen knight before sacrificing. Finish two core lines to unlock the transfer quiz. Practice hides the answers. Your first review after Learn is due in ten minutes.
+
 ## Run locally
 
 Use a current Node.js LTS release and npm. From the repository root run `npm ci`, then `npm run dev`. For the production PWA, stop the dev server and run `npm run build` followed by `npm run preview`. Open http://localhost:3000. Serve the contents of `dist/` at the site root over HTTPS for phone installation. Plain HTTP over a LAN does not enable service workers.
@@ -25,6 +31,7 @@ npm run validate:puzzles
 npm run validate:review
 npm run validate:endgames
 npm run validate:curriculum
+npm run validate:italian
 npm run build
 npm run e2e -- --workers=2
 ```

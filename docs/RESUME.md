@@ -1,6 +1,8 @@
 # Lanjutkan sesi
 
-Phase 11 selesai sampai P11.8 di master. Berhenti sampai ada arahan baru.
+Pilot Italian Game P10.5 berjalan di atas P11.8 (`de54b46`). Semua checkpoint pilot hanya lokal. Tunggu evaluasi pengguna. Jangan push, deploy, merge atau memperluas kursus.
+
+- Baca `docs/next-session-handoff.md`, `docs/phase-10-5-progress.md` dan bagian pilot di `docs/DECISIONS.md`. Gunakan `/#italian` pada preview build produksi.
 
 - Awali dengan `git status -sb`, `git fetch origin`, `git log -8 --oneline`, protokol AGENTS.md, dan bagian spesifikasi yang relevan saja. Perintah lokal dan regresi ada di README.md.
 - Navigasi utama Home, Play, Train, Analyze. Pengguna baru dapat melewati quick check, masuk Play, atau memilih pembukaan sendiri. Sesi lama tetap dapat dilanjutkan.
