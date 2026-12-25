@@ -25,7 +25,7 @@
   margin-right: auto;
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 
 .it-stage {
@@ -79,7 +79,7 @@
   color: var(--muted);
   font-size: 11px;
   font-weight: 650;
-  letter-spacing: .07em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .it-meta progress {
@@ -93,14 +93,20 @@
   background: var(--line);
   overflow: hidden;
 }
-.it-meta progress::-webkit-progress-bar { background: var(--line); }
-.it-meta progress::-webkit-progress-value { background: var(--accent); }
-.it-meta progress::-moz-progress-bar { background: var(--accent); }
+.it-meta progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.it-meta progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.it-meta progress::-moz-progress-bar {
+  background: var(--accent);
+}
 .it-panel h1 {
   display: block;
   font-size: clamp(25px, 2.4vw, 34px);
   line-height: 1.12;
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
 }
 .it-copy {
   display: grid;
@@ -114,8 +120,12 @@
   color: var(--accent);
   font-size: 13px;
 }
-.it-copy p { margin: 0; }
-.it-copy p + p { font-size: 12px; }
+.it-copy p {
+  margin: 0;
+}
+.it-copy p + p {
+  font-size: 12px;
+}
 .it-actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -137,7 +147,9 @@
   background: var(--button);
   color: #1e2b13;
 }
-.it-actions button.primary:hover:not(:disabled) { background: #c6efa0; }
+.it-actions button.primary:hover:not(:disabled) {
+  background: #c6efa0;
+}
 
 .it-run .it-dialog {
   width: min(440px, calc(100vw - 32px));
@@ -149,11 +161,28 @@
   color: var(--text);
   overflow: auto;
 }
-.it-dialog::backdrop { background: #080909b5; }
-.it-dialog h2 { margin: 0 0 16px; font-size: 22px; }
-.it-dialog p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
-.it-dialog ul { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.65; }
-.it-dialog button { min-height: 40px; padding: 0 12px; }
+.it-dialog::backdrop {
+  background: #080909b5;
+}
+.it-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.it-dialog p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.it-dialog ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.it-dialog button {
+  min-height: 40px;
+  padding: 0 12px;
+}
 
 @media (max-width: 800px) {
   .it-run {
@@ -161,8 +190,14 @@
     min-height: calc(100dvh - 56px);
     padding: 0 16px 18px;
   }
-  .it-run > .it-head { height: 50px; gap: 10px; }
-  .it-head button { min-height: 38px; padding: 0 7px; }
+  .it-run > .it-head {
+    height: 50px;
+    gap: 10px;
+  }
+  .it-head button {
+    min-height: 38px;
+    padding: 0 7px;
+  }
   .it-stage {
     display: flex;
     flex-direction: column;
@@ -172,19 +207,80 @@
     min-height: 0;
     padding: 10px 0 0;
   }
-  .it-play { width: var(--it-board-size); flex: none; }
-  .it-turn { height: 32px; }
+  .it-play {
+    width: var(--it-board-size);
+    flex: none;
+  }
+  .it-turn {
+    height: 32px;
+  }
   .it-panel {
     width: min(100%, 560px);
     gap: 9px;
   }
-  .it-panel h1 { font-size: 22px; }
-  .it-copy { min-height: 45px; gap: 4px; font-size: 12px; line-height: 1.38; }
-  .it-copy p + p { font-size: 11px; }
-  .it-actions { gap: 7px; }
-  .it-actions button { min-height: 39px; font-size: 11px; }
+  .it-panel h1 {
+    font-size: 22px;
+  }
+  .it-copy {
+    min-height: 45px;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  .it-copy p + p {
+    font-size: 11px;
+  }
+  .it-actions {
+    gap: 7px;
+  }
+  .it-actions button {
+    min-height: 39px;
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 360px) {
-  .it-run { --it-board-size: min(calc(100vw - 24px), calc(100dvh - 442px)); padding-inline: 12px; }
+  .it-run {
+    --it-board-size: min(calc(100vw - 24px), calc(100dvh - 442px));
+    padding-inline: 12px;
+  }
+}
+.it-meta span {
+  white-space: nowrap;
+}
+.it-head {
+  align-items: center;
+}
+.it-panel {
+  align-self: center;
+}
+.it-turn button,
+.it-head button {
+  color: var(--accent);
+}
+.it-copy p {
+  font-size: 15px;
+  line-height: 1.48;
+}
+.it-actions button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.it-actions button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.it-actions button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 800px) {
+  .it-run {
+    --it-board-size: min(calc(100vw - 24px), max(240px, calc(100dvh - 400px)));
+    padding-inline: 12px;
+  }
+  .it-copy p {
+    font-size: 14px;
+  }
+  .it-panel {
+    gap: 12px;
+  }
 }
